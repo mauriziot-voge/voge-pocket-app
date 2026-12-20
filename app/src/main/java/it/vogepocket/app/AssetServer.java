@@ -154,6 +154,35 @@ final class AssetServer {
         }
     }
 
+    // ---------- community library (Google Drive, read-only listing) ----------
+    static boolean isDriveList(WebResourceRequest request) {
+        Uri url = request.getUrl();
+        return "GET".equalsIgnoreCase(request.getMethod()) && "https".equals(url.getScheme())
+                && "www.googleapis.com".equals(url.getHost()) && "/drive/v3/files".equals(url.getPath());
+    }
+
+    WebResourceResponse drive(WebResourceRequest request) {
+        HttpURLConnection connection = null;
+        try {
+            connection = (HttpURLConnection) new URL(request.getUrl().toString()).openConnection();
+            connection.setConnectTimeout(10000);
+            connection.setReadTimeout(15000);
+            connection.setRequestProperty("Referer", "https://voge-pocket-sr450x.netlify.app/");
+            connection.setRequestProperty("Accept", "application/json");
+            int code = connection.getResponseCode();
+            InputStream body = code >= 400 ? connection.getErrorStream() : connection.getInputStream();
+            if (body == null) body = new ByteArrayInputStream(new byte[0]);
+            Map<String, String> out = new HashMap<>();
+            out.put("Access-Control-Allow-Origin", "https://" + MainActivity.HOST);
+            out.put("Cache-Control", "no-store");
+            String reason = connection.getResponseMessage();
+            return new WebResourceResponse("application/json", "utf-8", code, reason == null || reason.isEmpty() ? "OK" : reason, out, body);
+        } catch (IOException e) {
+            if (connection != null) connection.disconnect();
+            return null;
+        }
+    }
+
     // ---------- clips streamed from the dashcam ----------
     private WebResourceResponse dvr(String path, Map<String, String> headers) {
         if (!DVR_PATH.matcher(path).matches()) return status(404, "Not found");

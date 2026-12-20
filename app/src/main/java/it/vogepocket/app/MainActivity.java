@@ -221,6 +221,7 @@ public final class MainActivity extends Activity {
 
             @Override public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
                 Uri url = request.getUrl();
+                if (AssetServer.isDriveList(request)) return server.drive(request);
                 if (!HOST.equals(url.getHost())) return null;
                 return server.handle(request);
             }
@@ -356,8 +357,9 @@ public final class MainActivity extends Activity {
 
     // ---------- back ----------
     private void handleBack() {
-        web.evaluateJavascript("(window.VogeApp&&VogeApp.back)?VogeApp.back():'exit'", value -> {
+        web.evaluateJavascript("(window.VogeApp&&VogeApp.back)?VogeApp.back():'none'", value -> {
             if (value != null && value.contains("handled")) return;
+            if (value != null && value.contains("exit")) { finish(); return; }
             if (web.canGoBack()) { web.goBack(); return; }
             finish();
         });
