@@ -411,7 +411,7 @@ final class Dashcam {
         PixelCopy.request(activity.live, bitmap, result -> {
             thread.quitSafely();
             if (result != PixelCopy.SUCCESS) { activity.reply(callback, error("Foto non riuscita: attendi che la diretta sia visibile.")); return; }
-            worker.execute(() -> saveSnapshot(bitmap, callback));
+            new Thread(() -> saveSnapshot(bitmap, callback), "snapshot-save").start();
         }, new Handler(thread.getLooper()));
     }
 
