@@ -101,7 +101,9 @@ final class AvcPreview implements RtspStream.Video, AutoCloseable {
     }
 
     private static ByteBuffer annexB(byte[] nal) {
-        return ByteBuffer.allocate(nal.length + 4).putInt(1).put(nal).rewind();
+        ByteBuffer buffer = ByteBuffer.allocate(nal.length + 4).putInt(1).put(nal);
+        buffer.rewind();
+        return buffer;
     }
 
     @Override public void close() {
