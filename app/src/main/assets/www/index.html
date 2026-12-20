@@ -1,0 +1,694 @@
+<!doctype html>
+<html lang="it" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0e0d">
+<title>Voge Pocket</title>
+<link rel="stylesheet" href="css/app.css">
+<script>try{var t=localStorage.getItem('vogePocket26.appearanceTheme')||'dark';var l=t==='light'||t==='auto'&&matchMedia('(prefers-color-scheme: light)').matches;document.documentElement.dataset.theme=l?'light':'dark';if(window.VogeNative)document.documentElement.classList.add('native')}catch(e){}</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<symbol id="i-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 8 12l7 7"/></symbol>
+<symbol id="i-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></symbol>
+<symbol id="i-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></symbol>
+<symbol id="i-cam" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="13.5" height="12" rx="2.5"/><path d="m16 10.5 5.5-3v9l-5.5-3"/><circle cx="6.5" cy="10" r="1" fill="currentColor"/></symbol>
+<symbol id="i-photo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.5-2.5h7L17 8h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.8"/></symbol>
+<symbol id="i-image" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="9.5" r="1.8"/><path d="m21 16-5-5-9 9"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></symbol>
+<symbol id="i-wifi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 9a14 14 0 0 1 19 0M5.5 12.5a9.5 9.5 0 0 1 13 0M8.6 16a5 5 0 0 1 6.8 0"/><circle cx="12" cy="19.3" r="1.2" fill="currentColor"/></symbol>
+<symbol id="i-film" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3.5" width="18" height="17" rx="2.5"/><path d="M7.5 3.5v17m9-17v17M3 8h4.5M3 12h4.5M3 16h4.5m9-8H21m-4.5 4H21m-4.5 4H21"/></symbol>
+<symbol id="i-cut" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6.5" r="2.8"/><circle cx="6" cy="17.5" r="2.8"/><path d="M8.4 8 20 18M8.4 16 20 6"/></symbol>
+<symbol id="i-share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="m8.2 10.8 7.6-4.1m-7.6 6.5 7.6 4.1"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="8.5" width="12" height="12" rx="2.5"/><path d="M15.5 8.5V6a2.5 2.5 0 0 0-2.5-2.5H6A2.5 2.5 0 0 0 3.5 6v7A2.5 2.5 0 0 0 6 15.5h2.5"/></symbol>
+<symbol id="i-print" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 9V3.5h11V9M6.5 17.5h-2a1.5 1.5 0 0 1-1.5-1.5v-5.5A1.5 1.5 0 0 1 4.5 9h15a1.5 1.5 0 0 1 1.5 1.5V16a1.5 1.5 0 0 1-1.5 1.5h-2"/><rect x="6.5" y="14" width="11" height="6.5" rx="1"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9.5 7V4.5h5V7m-8 0 .8 12a1.5 1.5 0 0 0 1.5 1.5h6.4a1.5 1.5 0 0 0 1.5-1.5l.8-12"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.3-4.6L4 8.5M4 4v4.5h4.5M4 13a8 8 0 0 0 14.3 4.6l1.7-2.1M20 20v-4.5h-4.5"/></symbol>
+<symbol id="i-gps" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21.5s-7-6.3-7-11.5a7 7 0 0 1 14 0c0 5.2-7 11.5-7 11.5z"/><circle cx="12" cy="10" r="2.6"/></symbol>
+<symbol id="i-map" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m9 4.5-5.5 2v13l5.5-2 6 2 5.5-2v-13l-5.5 2z"/><path d="M9 4.5v13m6-11v13"/></symbol>
+<symbol id="i-walk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="4.5" r="2"/><path d="m9 21 2.5-6.5 3 3V21m-6-11.5 3-2.5 3 1 2 3.5 2.5 1M11.5 14.5l1-5.5"/></symbol>
+<symbol id="i-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16.6v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 1.1 3.9 2 2 0 0 1 3.1 1.7h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L7.1 9.6a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7.5v.2"/></symbol>
+<symbol id="i-warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18.5A2 2 0 0 0 3.5 21.5h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9.5v4.5M12 17.5v.2"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8.5a6 6 0 1 1 12 0c0 6.5 2.5 8.5 2.5 8.5h-17S6 15 6 8.5zM10 20.5a2.2 2.2 0 0 0 4 0"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+<symbol id="i-star" viewBox="0 0 24 24" fill="currentColor"><path d="m12 2.8 2.9 5.9 6.5.9-4.7 4.6 1.1 6.4L12 17.6l-5.8 3 1.1-6.4-4.7-4.6 6.5-.9z"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+<symbol id="i-folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H10l2 2.5h6.5A2.5 2.5 0 0 1 21 10v7.5a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/></symbol>
+<symbol id="i-doc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6m-6 4h6"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21.5s8-3.5 8-10V5l-8-2.5L4 5v6.5c0 6.5 8 10 8 10z"/><path d="M12 8.5v6m-3-3h6"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></symbol>
+<symbol id="i-cloud" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 19a4.5 4.5 0 1 1 .9-8.9A6.5 6.5 0 0 1 20 11.8 3.6 3.6 0 0 1 18.4 19z"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10.5" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></symbol>
+<symbol id="i-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
+<symbol id="i-swap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4 3.5 7.5 7 11M3.5 7.5h13M17 13l3.5 3.5L17 20m3.5-3.5h-13"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2" fill="currentColor"/><circle cx="4.5" cy="12" r="1.2" fill="currentColor"/><circle cx="4.5" cy="18" r="1.2" fill="currentColor"/></symbol>
+<symbol id="i-backup" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v10m-4-4 4 4 4-4M4 15v3.5A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5V15"/></symbol>
+<symbol id="i-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4.5m-4 4 4-4 4 4M4 15v3.5A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5V15"/></symbol>
+<symbol id="i-scooter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="17" r="3"/><circle cx="18.5" cy="17" r="3"/><path d="M8.5 17h6l2.5-8.5 1.5-4M15 4.5h4M2 12.5c2-1.5 6-1.5 8.5 1L14.5 17"/></symbol>
+</defs>
+</svg>
+
+<div id="app">
+
+<!-- ============ HOME ============ -->
+<section class="screen active" id="home" data-title="Home">
+  <div class="home-top">
+    <button class="avatar" id="riderEdit" type="button" aria-label="Modifica profilo"><img id="riderPhoto" alt="" hidden><svg id="riderPlaceholder"><use href="#i-scooter"/></svg></button>
+    <div class="who"><small>Community Voge SR450X Italia</small><h1 id="riderGreeting">Benvenuto, Rider!</h1></div>
+    <button class="iconbtn" type="button" data-go="settings" aria-label="Impostazioni"><svg><use href="#i-gear"/></svg></button>
+  </div>
+  <div class="brand">
+    <div class="logo">Voge <b>Pocket</b></div>
+    <time id="pocketClockDate"><b id="pocketClockTime">--:--</b><span id="pocketClockDay"></span></time>
+  </div>
+  <button class="fav" id="quickFavorite" type="button" hidden><svg><use href="#i-star"/></svg><span id="quickFavoriteText"></span><svg><use href="#i-chev"/></svg></button>
+
+  <div class="stack" style="margin-top:12px">
+    <div class="card wx" id="weatherCard">
+      <div class="wx-main">
+        <div class="wx-ico" id="icIcon"><svg><use href="#i-cloud"/></svg></div>
+        <div style="flex:1;min-width:0">
+          <div class="wx-temp" id="icTemp">— °C</div>
+          <div class="wx-cond" id="icCondition">Meteo non configurato</div>
+          <div class="wx-place" id="icPlace">Scegli una località o il GPS</div>
+        </div>
+      </div>
+      <div class="wx-grid">
+        <div class="stat"><small>Pioggia 1h</small><b id="icRain">—</b></div>
+        <div class="stat"><small>Vento</small><b id="icWind">—</b></div>
+        <div class="stat"><small>Alba</small><b id="icRise">—</b></div>
+        <div class="stat"><small>Tramonto</small><b id="icSet">—</b></div>
+      </div>
+      <div class="wx-foot"><span class="netdot" id="icNet">Rete</span><span style="display:flex;gap:8px"><button class="btn sm ghost" type="button" id="icOpen">Previsioni</button><button class="btn sm soft" type="button" id="icRefresh"><svg><use href="#i-refresh"/></svg>Aggiorna</button></span></div>
+      <p class="status" id="icStatus"></p>
+    </div>
+
+    <button class="feature" type="button" data-go="dashcam" style="--fp:50% 62%">
+      <img src="art/sunset.webp" alt="">
+      <span class="rec"><i></i>REC</span><span class="rec-ts" id="dcHomeTs">--:--:--</span>
+      <span class="pip" style="--fp:40% 70%"><img src="art/trip.webp" alt=""><span>POST.</span></span>
+      <span class="fcopy"><span class="eyebrow" style="color:var(--ac)">Novità · Dashcam</span><h2>Dashcam SR450X</h2><p>Diretta anteriore e posteriore, archivio dei viaggi e Studio video.</p><span class="fbtns"><span class="pri"><svg><use href="#i-play"/></svg>Diretta</span><span><svg><use href="#i-film"/></svg>Archivio</span><span><svg><use href="#i-cut"/></svg>Studio</span></span></span>
+    </button>
+
+    <div class="card">
+      <div class="moto">
+        <div class="mph"><img id="homeMotoImg" src="art/garage.webp" alt="" style="object-position:50% 60%"></div>
+        <div class="mtx">
+          <span class="eyebrow">Il mio SR450X</span>
+          <h3 id="homeName">Il mio SR450X</h3>
+          <div class="stats two">
+            <div class="stat"><small>Chilometri</small><b id="homeKm">—</b></div>
+            <div class="stat"><small>Al tagliando</small><b id="homeService">—</b></div>
+          </div>
+        </div>
+      </div>
+      <button class="btn ghost block sm" type="button" data-go="garage" style="margin-top:14px">Apri il Garage<svg><use href="#i-chev"/></svg></button>
+    </div>
+  </div>
+
+  <div class="sec-title"><div><div class="eyebrow">Pocket tools</div><h2>Cosa vuoi fare?</h2><p>Controlli, assistenza, viaggi e ricordi.</p></div></div>
+  <div class="tiles" id="homeTools">
+    <button class="tile" data-go="check" type="button"><div class="tim"><img src="art/check.webp" alt="" style="--fp:50% 30%"></div><div class="tco"><strong>Parto adesso</strong><small>Check in un minuto</small></div></button>
+    <button class="tile" data-go="assist" type="button"><div class="tim"><img src="art/assist.webp" alt="" style="--fp:50% 38%"></div><div class="tco"><strong>Ho un problema</strong><small>Indicazioni per sintomo</small></div></button>
+    <button class="tile" data-go="tools" type="button"><div class="tim"><img src="art/tools.webp" alt="" style="--fp:50% 45%"></div><div class="tco"><strong>Autonomia &amp; costi</strong><small>Con i tuoi consumi reali</small></div></button>
+    <button class="tile" data-go="report" type="button"><div class="tim"><img src="art/report.webp" alt="" style="--fp:50% 55%"></div><div class="tco"><strong>Scheda officina</strong><small>Prepara la segnalazione</small></div></button>
+    <button class="tile" data-go="parking" type="button"><div class="tim"><img class="crop-bottom" src="art/dove-ho-parcheggiato.webp" alt="" style="--fp:50% 100%"></div><div class="tco"><strong>Dove ho parcheggiato?</strong><small>Salva e ritrova il Voge</small></div></button>
+    <button class="tile" data-go="timer" type="button"><div class="tim"><span class="tbadge timer-tile-status">Imposta</span><img src="art/timer.webp" alt="" style="--fp:50% 62%"></div><div class="tco"><strong>Timer parcheggio</strong><small>Avviso a fine sosta</small></div></button>
+    <button class="tile" data-go="library" type="button"><div class="tim"><img src="art/library.webp" alt="" style="--fp:50% 60%"></div><div class="tco"><strong>Biblioteca Voge</strong><small>Guide, accessori, video</small></div></button>
+    <button class="tile" data-go="garage" type="button"><div class="tim"><img src="art/garage.webp" alt="" style="--fp:50% 58%"></div><div class="tco"><strong>Il mio SR450X</strong><small>Promemoria e contatti</small></div></button>
+    <button class="tile adv" data-go="trip" type="button"><div class="tim"><img src="art/trip.webp" alt="" style="--fp:50% 55%"></div><div class="tco"><strong>Voge Trip Lab</strong><small>Organizza il viaggio</small></div></button>
+    <button class="tile adv" data-go="duo" type="button"><div class="tim"><img src="art/duo.webp" alt="" style="--fp:50% 12%"></div><div class="tco"><strong>Voge Duo</strong><small>Due persone, un'avventura</small></div></button>
+    <button class="tile adv" data-go="sunset" type="button"><div class="tim"><img src="art/sunset.webp" alt="" style="--fp:50% 55%"></div><div class="tco"><strong>Voge Sunset</strong><small>Scegli quando partire</small></div></button>
+    <button class="tile adv" data-go="memories" type="button"><div class="tim"><img src="art/memories.webp" alt="" style="--fp:50% 40%"></div><div class="tco"><strong>Voge Memories</strong><small>Conserva i tuoi ricordi</small></div></button>
+  </div>
+
+  <div class="sec-title"><div><div class="eyebrow" style="color:var(--rd)">Sicurezza</div><h2>Voge Rescue</h2><p>Primo soccorso su due ruote.</p></div></div>
+  <button class="banner" type="button" data-go="rescue"><img src="art/voge-rescue.webp" alt="Voge Rescue, primo soccorso su due ruote"><span class="bcta"><span><b>Apri Voge Rescue</b><small>SOS 112, posizione GPS e schede rapide</small></span><svg><use href="#i-chev"/></svg></span></button>
+
+  <div class="sec-title"><div><div class="eyebrow">Community SR450X Italia</div><h2>Ultime novità</h2><p id="newsCount">Aggiornamenti della biblioteca</p></div><button class="iconbtn" style="background:var(--s2);color:var(--tx)" type="button" id="newsRefresh" aria-label="Aggiorna novità"><svg><use href="#i-refresh"/></svg></button></div>
+  <div class="card news" id="homeNews"></div>
+  <button class="btn ghost block" type="button" data-go="library" style="margin-top:12px">Tutta la biblioteca<svg><use href="#i-chev"/></svg></button>
+
+  <div class="foot"><div class="logo">Voge Pocket</div>Organizza, parti, vivi, ricorda.<br>Progetto indipendente della community «Possessori Voge Sfida SR450X Italia».<br>Nessun collegamento elettronico allo scooter. Consulta l'app a veicolo fermo.</div>
+</section>
+
+<!-- ============ HUB / STRUMENTI ============ -->
+<section class="screen" id="hub" data-title="Strumenti">
+  <div class="sbar"><span class="stitle">Strumenti</span></div>
+  <div style="margin:-30px 2px 4px"><div class="eyebrow">Pocket tools</div><h1 class="display" style="font-size:44px;margin-top:4px">Tutti gli <span style="color:var(--ac-tx)">strumenti</span></h1><p class="lead" style="margin-top:6px">Controlli, assistenza e funzioni personali, sempre a portata di mano.</p></div>
+  <div class="group"><h3>Dashcam</h3><div class="card list">
+    <button class="row" data-go="dashcam" type="button"><span class="thumb"><img src="art/sunset.webp" alt="" style="object-position:50% 60%"></span><span class="txt"><strong>Dashcam SR450X</strong><small>Diretta, archivio, download e Studio video</small></span><svg class="chev"><use href="#i-chev"/></svg></button>
+  </div></div>
+  <div class="group"><h3>Prima di partire</h3><div class="card list">
+    <button class="row" data-go="check" type="button"><span class="thumb"><img src="art/check.webp" alt=""></span><span class="txt"><strong>Parto adesso</strong><small>Check interattivo in un minuto</small></span><svg class="chev"><use href="#i-chev"/></svg></button>
+    <button class="row" data-go="tools" type="button"><span class="thumb"><img src="art/tools.webp" alt=""></span><span class="txt"><strong>Autonomia &amp; costi</strong><small>Calcoli con i tuoi consumi reali</small></span><svg class="chev"><use href="#i-chev"/></svg></button>
+    <button class="row" data-go="trip" type="button"><span class="thumb"><img src="art/trip.webp" alt=""></span><span class="txt"><strong>Voge Trip Lab</strong><small>Organizza e simula il viaggio</small></span><svg class="chev"><use href="#i-chev"/></svg></button>
+    <button class="row" data-go="sunset" type="button"><span class="thumb"><img src="art/sunset.webp" alt=""></span><span class="txt"><strong>Voge Sunset</strong><small>Le ore migliori per partire</small></span><svg class="chev"><use href="#i-chev"/></svg></button>
+    <button class="row" data-go="duo" type="button"><span class="thumb"><img src="art/duo.webp" alt="" style="object-position:50% 10%"></span><span class="txt"><strong>Voge Duo</strong><small>Due persone, una sola avventura</small></span><svg class="chev"><use href="#i-chev"/></svg></button>
+  </div></div>
+  <div class="group"><h3>Durante e dopo il viaggio</h3><div class="card list">
+    <button class="row" data-go="parking" type="button"><span class="thumb"><img src="art/dove-ho-parcheggiato.webp" alt="" style="object-position:50% 100%;transform:scale(1.5);transform-origin:50% 100%"></span><span class="txt"><strong>Dove ho parcheggiato?</strong><small>Salva e ritrova il tuo Voge</small></span><svg class="chev"><use href="#i-chev"/></svg></button>
+    <button class="row" data-go="timer" type="button"><span class="thumb"><img src="art/timer.webp" alt=""></span><span class="txt"><strong>Timer parcheggio</strong><small class="timer-tile-status">Imposta la durata della sosta</small></span><svg class="chev"><use href="#i-chev"/></svg></button>
+    <button class="row" data-go="memories" type="button"><span class="thumb"><img src="art/memories.webp" alt=""></span><span class="txt"><strong>Voge Memories</strong><small>Conserva i tuoi ricordi</small></span><svg class="chev"><use href="#i-chev"/></svg></button>
+  </div></div>
+  <div class="group"><h3>Assistenza e documenti</h3><div class="card list">
+    <button class="row" data-go="assist" type="button"><span class="thumb"><img src="art/assist.webp" alt=""></span><span class="txt"><strong>Ho un problema</strong><small>Indicazioni per sintomo e priorità</small></span><svg class="chev"><use href="#i-chev"/></svg></button>
+    <button class="row" data-go="report" type="button"><span class="thumb"><img src="art/report.webp" alt=""></span><span class="txt"><strong>Scheda officina</strong><small>Prepara e stampa la segnalazione</small></span><svg class="chev"><use href="#i-chev"/></svg></button>
+    <button class="row" data-go="library" type="button"><span class="thumb"><img src="art/library.webp" alt=""></span><span class="txt"><strong>Biblioteca Voge</strong><small>Guide, accessori e video</small></span><svg class="chev"><use href="#i-chev"/></svg></button>
+    <button class="row" data-go="garage" type="button"><span class="thumb"><img src="art/garage.webp" alt=""></span><span class="txt"><strong>Il mio SR450X</strong><small>Promemoria, contatti e backup</small></span><svg class="chev"><use href="#i-chev"/></svg></button>
+  </div></div>
+  <div class="group"><h3>Sicurezza</h3><div class="card list">
+    <button class="row" data-go="rescue" type="button"><span class="thumb"><img src="art/rescue-quick.webp" alt=""></span><span class="txt"><strong>Voge Rescue</strong><small>SOS 112 e primo soccorso su due ruote</small></span><svg class="chev"><use href="#i-chev"/></svg></button>
+  </div></div>
+  <div class="group"><h3>App</h3><div class="card list">
+    <button class="row" data-go="settings" type="button"><span class="thumb"><img src="art/settings.webp" alt=""></span><span class="txt"><strong>Impostazioni</strong><small>Tema, profilo, backup e informazioni</small></span><svg class="chev"><use href="#i-chev"/></svg></button>
+  </div></div>
+  <div class="foot">Progetto indipendente di «Possessori Voge Sfida SR450X Italia». Nessuna affiliazione tecnica ufficiale con Voge. Nessun collegamento elettronico al veicolo, nessuna diagnosi remota. Priorità al manuale del mezzo, agli avvisi ufficiali e al personale qualificato.</div>
+</section>
+
+<!-- ============ DASHCAM ============ -->
+<section class="screen" id="dashcam" data-title="Dashcam">
+  <div class="sbar"><button class="iconbtn" data-back type="button" aria-label="Indietro"><svg><use href="#i-back"/></svg></button><span class="stitle">Dashcam</span></div>
+  <div class="hero" style="--fp:50% 60%"><img src="art/sunset.webp" alt=""><span class="rec" style="top:auto;bottom:auto;top:70px"><i></i>REC</span><div class="hcopy"><div class="eyebrow">Dashcam SR450X</div><h1>Dashcam <b>Studio</b></h1><p>Collegati, guarda la diretta, scarica i viaggi e crea i tuoi video.</p></div></div>
+  <div class="stack" style="margin-top:14px">
+    <div class="card">
+      <div class="dc-status"><div class="dc-dot" id="dcDot"><svg><use href="#i-wifi"/></svg></div><div style="flex:1;min-width:0"><b id="dcState" style="font-size:16px">Dashcam non collegata</b><p class="small" id="dcStateSub">Collega il telefono al Wi-Fi della dashcam.</p></div></div>
+      <div id="dcHelp" style="margin-top:16px">
+        <ol class="steps">
+          <li>Accendi lo scooter: la dashcam crea una rete Wi-Fi (di solito inizia con «wifi_camera_»).</li>
+          <li>Apri il Wi-Fi del telefono, scegli la rete della dashcam e inserisci la password.</li>
+          <li>Se Android avvisa che la rete è senza Internet, scegli di restare connesso. Poi torna qui.</li>
+        </ol>
+        <div class="btn-grid" style="margin-top:16px"><button class="btn pri" type="button" id="dcWifi"><svg><use href="#i-wifi"/></svg>Apri Wi-Fi</button><button class="btn ghost" type="button" id="dcRecheck"><svg><use href="#i-refresh"/></svg>Ricontrolla</button></div>
+        <button class="linkbtn" type="button" id="dcDual" style="margin-top:14px">Collegamento rapido, senza lasciare il Wi-Fi di casa<svg style="width:16px;height:16px"><use href="#i-chev"/></svg></button>
+      </div>
+      <p class="status" id="dcMsg"></p>
+    </div>
+
+    <div class="card">
+      <div class="chead"><div class="cico"><svg><use href="#i-cam"/></svg></div><div class="grow"><h2>Diretta</h2><p>Guarda cosa riprende la dashcam, a scooter fermo.</p></div></div>
+      <button class="liveprev" type="button" id="dcLiveOpen"><img src="art/sunset.webp" alt=""><span class="play"><svg><use href="#i-play"/></svg></span><span class="lbl">Anteriore · Posteriore</span></button>
+    </div>
+
+    <div class="card" id="dcArchiveCard">
+      <div class="chead"><div class="cico"><svg><use href="#i-film"/></svg></div><div class="grow"><h2>Archivio della dashcam</h2><p>I filmati sulla microSD, raggruppati per viaggio.</p></div></div>
+      <div class="seg" id="dcFolder"><button class="on" data-v="normal" type="button">Normali</button><button data-v="event" type="button">Eventi</button></div>
+      <div class="seg" id="dcCam" style="margin-top:8px"><button class="on" data-v="front" type="button">Anteriore</button><button data-v="rear" type="button">Posteriore</button></div>
+      <div class="search" style="margin-top:12px"><svg><use href="#i-search"/></svg><input type="search" id="dcSearch" placeholder="Cerca per data o ora, es. 20/12 o 18:30"></div>
+      <div class="btn-row" style="margin-top:12px"><button class="btn soft sm" type="button" id="dcLoad"><svg><use href="#i-refresh"/></svg>Carica elenco</button><button class="btn ghost sm" type="button" id="dcSelect"><svg><use href="#i-check"/></svg>Seleziona</button></div>
+      <div id="dcList" class="clips" style="margin-top:6px"></div>
+    </div>
+
+    <div class="card">
+      <div class="chead"><div class="cico"><svg><use href="#i-down"/></svg></div><div class="grow"><h2>Sul telefono</h2><p>Filmati scaricati e video creati con lo Studio.</p></div><button class="iconbtn" style="background:var(--s2);color:var(--tx)" type="button" id="dcSavedRefresh" aria-label="Aggiorna"><svg><use href="#i-refresh"/></svg></button></div>
+      <div id="dcSaved" class="clips"></div>
+    </div>
+
+    <button class="feature" type="button" id="dcStudio" style="aspect-ratio:16/8;--fp:50% 50%"><img src="art/tools.webp" alt=""><span class="fcopy"><span class="eyebrow" style="color:var(--ac)">Montaggio</span><h2>Studio video</h2><p>Unisci anteriore e posteriore, taglia, oscura targhe e volti, esporta e condividi.</p></span></button>
+    <div class="notice info"><svg><use href="#i-info"/></svg><span>Usa la dashcam e l'app <b>solo a scooter fermo</b>. I filmati scaricati sono in <b>Download/Voge Pocket</b>, i video dello Studio in <b>Download/Voge Pocket/Studio</b>.</span></div>
+  </div>
+</section>
+
+<!-- ============ CHECK ============ -->
+<section class="screen" id="check" data-title="Parto adesso">
+  <div class="sbar"><button class="iconbtn" data-back type="button" aria-label="Indietro"><svg><use href="#i-back"/></svg></button><span class="stitle">Parto adesso</span></div>
+  <div class="hero" style="--fp:50% 28%"><img src="art/check.webp" alt=""><div class="hcopy"><div class="eyebrow">01 · Prima di partire</div><h1>Il check da <b>60 secondi</b></h1><p>Una verifica guidata da fare a mezzo fermo.</p></div></div>
+  <div class="stack" style="margin-top:14px">
+    <div class="card">
+      <div class="checkhead"><div class="ring" id="checkRing"><div id="checkCount">0 / 8</div></div><div><h2 class="h2">Controlli completati</h2><p class="small" style="margin-top:4px">Tocca ogni voce dopo averla verificata davvero. Non sostituisce i controlli previsti dal manuale.</p></div></div>
+      <div class="progress" style="margin:16px 0 14px"><i id="checkProgress"></i></div>
+      <div class="checks" id="checkItems"></div>
+      <div class="done-banner hide" id="checkDone" style="margin-top:14px"><span class="dk"><svg><use href="#i-check"/></svg></span><div><b>Check completato</b><p class="small" style="color:var(--tx2)">Verifica ancora eventuali spie o anomalie prima di partire. Buon viaggio!</p></div></div>
+      <button class="btn ghost block" type="button" id="resetCheck" style="margin-top:14px"><svg><use href="#i-refresh"/></svg>Ricomincia il check</button>
+    </div>
+    <div class="notice warn"><svg><use href="#i-warn"/></svg><span>Selezionare una voce significa averla effettivamente verificata, non che il componente sia automaticamente in ordine.</span></div>
+  </div>
+</section>
+
+<!-- ============ ASSIST ============ -->
+<section class="screen" id="assist" data-title="Ho un problema">
+  <div class="sbar"><button class="iconbtn" data-back type="button" aria-label="Indietro"><svg><use href="#i-back"/></svg></button><span class="stitle">Ho un problema</span></div>
+  <div class="hero" style="--fp:50% 36%"><img src="art/assist.webp" alt=""><div class="hcopy"><div class="eyebrow">02 · Quando qualcosa non va</div><h1>Trova il <b>problema</b></h1><p>Cerca per sintomo. Le indicazioni sono orientative e privilegiano la sicurezza.</p></div></div>
+  <div class="stack" style="margin-top:14px">
+    <div class="search"><svg><use href="#i-search"/></svg><input type="search" id="symptomSearch" placeholder="Es. benzina, pinza, TPMS, Carbit, sella…"></div>
+    <div class="topics" id="symptomList"></div>
+    <div class="notice"><svg><use href="#i-info"/></svg><span>Le schede non stabiliscono la causa del guasto e non sostituiscono diagnosi, richiami o comunicazioni ufficiali.</span></div>
+    <button class="btn pri block" type="button" data-go="report"><svg><use href="#i-doc"/></svg>Documenta il problema per l'officina</button>
+  </div>
+</section>
+
+<!-- ============ TOOLS ============ -->
+<section class="screen" id="tools" data-title="Autonomia e costi">
+  <div class="sbar"><button class="iconbtn" data-back type="button" aria-label="Indietro"><svg><use href="#i-back"/></svg></button><span class="stitle">Autonomia e costi</span></div>
+  <div class="hero" style="--fp:50% 45%"><img src="art/tools.webp" alt=""><div class="hcopy"><div class="eyebrow">03 · Strumenti rapidi</div><h1>Autonomia <b>&amp; budget</b></h1><p>Stime con i dati misurati sul tuo scooter.</p></div></div>
+  <div class="stack" style="margin-top:14px">
+    <div class="card">
+      <div class="chead"><div class="cico"><svg><use href="#i-map"/></svg></div><div class="grow"><h2>Calcola il percorso</h2><p>I valori iniziali sono esempi: sostituiscili con i tuoi.</p></div></div>
+      <div class="fgrid">
+        <label class="field"><span>Carburante (litri)</span><input type="number" id="fuel" inputmode="decimal" min="0" max="50" step=".1" value="8"></label>
+        <label class="field"><span>Consumo (L/100 km)</span><input type="number" id="consume" inputmode="decimal" min="0.1" max="20" step=".1" value="4"></label>
+        <label class="field"><span>Margine prudenziale (%)</span><input type="number" id="buffer" inputmode="decimal" min="0" max="80" step="5" value="20"></label>
+        <label class="field"><span>Prezzo (€/L)</span><input type="number" id="price" inputmode="decimal" min="0" max="10" step=".01" value="1.80"></label>
+      </div>
+      <label class="field"><span>Lunghezza del tragitto (km)</span><input type="number" id="distance" inputmode="decimal" min="0" max="5000" step="1" value="120"></label>
+      <button class="btn pri block" type="button" id="calcFuel" style="margin-top:16px">Calcola percorso</button>
+      <div class="bigresult" id="fuelResult" style="margin-top:14px"></div>
+      <p class="hint">Stima matematica, non un'indicazione ufficiale.</p>
+    </div>
+    <div class="card">
+      <div class="chead"><div class="cico"><svg><use href="#i-list"/></svg></div><div class="grow"><h2>Il tuo consumo reale</h2><p>Dopo un pieno, registra km e litri: il consumo passa nel calcolatore.</p></div></div>
+      <div class="fgrid">
+        <label class="field"><span>Km dal pieno</span><input type="number" id="consKm" inputmode="numeric" min="1" step="1" placeholder="Es. 280"></label>
+        <label class="field"><span>Litri al nuovo pieno</span><input type="number" id="consLitri" inputmode="decimal" min="0.1" step=".1" placeholder="Es. 11,5"></label>
+      </div>
+      <button class="btn soft block" type="button" id="calcCons" style="margin-top:14px">Calcola consumo rilevato</button>
+      <p class="status" id="consResult"></p>
+      <p class="hint">Non è disponibile alcuna lettura diretta dal TFT.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ REPORT ============ -->
+<section class="screen" id="report" data-title="Scheda officina">
+  <div class="sbar"><button class="iconbtn" data-back type="button" aria-label="Indietro"><svg><use href="#i-back"/></svg></button><span class="stitle">Scheda officina</span></div>
+  <div class="hero" style="--fp:50% 55%"><img src="art/report.webp" alt=""><div class="hcopy"><div class="eyebrow">04 · Dall'esperienza ai dati utili</div><h1>Scheda guasto <b>in un tocco</b></h1><p>Un resoconto chiaro per il tecnico, senza dati personali nel gruppo.</p></div></div>
+  <div class="stack" style="margin-top:14px">
+    <div class="card">
+      <label class="field"><span>Categoria</span><select id="issueKind"><option>Alimentazione / carburante</option><option>Impianto frenante</option><option>Motore / lubrificazione</option><option>Raffreddamento</option><option>TPMS / pneumatici</option><option>Carbit Ride / telefono</option><option>Keyless</option><option>Dashcam / microSD</option><option>Riscaldamento sella</option><option>Parabrezza elettrico</option><option>Sospensioni / avantreno</option><option>Altro</option></select></label>
+      <div class="fgrid"><label class="field"><span>Km sul contachilometri</span><input type="number" id="issueKm" inputmode="numeric" min="0" placeholder="Es. 1800"></label><label class="field"><span>Data osservazione</span><input type="date" id="issueDate"></label></div>
+      <label class="field"><span>Che cosa succede?</span><textarea id="issueText" placeholder="Descrivi il comportamento in modo preciso, senza attribuire cause non verificate."></textarea></label>
+      <label class="field"><span>Quando si verifica?</span><textarea id="issueWhen" placeholder="A freddo, in marcia, dopo il rifornimento, sempre o saltuariamente…"></textarea></label>
+      <label class="field"><span>Interventi o controlli già eseguiti (facoltativo)</span><textarea id="issueActions" placeholder="Indica soltanto fatti osservati e interventi documentati."></textarea></label>
+      <button class="btn pri block" type="button" id="createReport" style="margin-top:16px"><svg><use href="#i-doc"/></svg>Genera testo per l'officina</button>
+    </div>
+    <div class="card report-out hide" id="reportOutput">
+      <div class="chead"><div class="cico"><svg><use href="#i-check"/></svg></div><div class="grow"><h2>Testo pronto</h2><p>Puoi modificarlo prima di inviarlo.</p></div></div>
+      <textarea id="reportText"></textarea>
+      <div class="btn-grid" style="margin-top:12px"><button class="btn soft" type="button" id="copyReport"><svg><use href="#i-copy"/></svg>Copia</button><button class="btn soft" type="button" id="shareReport"><svg><use href="#i-share"/></svg>Condividi</button><button class="btn ghost" type="button" id="saveReport"><svg><use href="#i-down"/></svg>Salva .txt</button><button class="btn ghost" type="button" id="printReport"><svg><use href="#i-print"/></svg>Stampa / PDF</button></div>
+      <p class="status" id="copyStatus"></p>
+    </div>
+    <div class="notice warn"><svg><use href="#i-warn"/></svg><span>Non includere targa, numero di telaio, nome completo o recapiti nelle segnalazioni condivise pubblicamente. Per pericolo immediato, non aspettare di compilare la scheda.</span></div>
+  </div>
+</section>
+
+<!-- ============ GARAGE ============ -->
+<section class="screen" id="garage" data-title="Il mio SR450X">
+  <div class="sbar"><span class="stitle">Il mio SR450X</span></div>
+  <div class="hero" style="--fp:50% 58%"><img src="art/garage.webp" alt=""><div class="hcopy"><div class="eyebrow">05 · La tua configurazione</div><h1>Il mio <b>SR450X</b></h1><p>Promemoria personali, salvati solo su questo telefono.</p></div></div>
+  <div class="stack" style="margin-top:14px">
+    <div class="card">
+      <div class="chead"><div class="cico"><svg><use href="#i-scooter"/></svg></div><div class="grow"><h2>I tuoi riferimenti</h2><p>Controlla sul manuale i valori corretti per carico e configurazione.</p></div></div>
+      <div class="stats two"><div class="stat"><small>Km al tagliando</small><b id="nextService">—</b></div><div class="stat"><small>Pressione ant./post.</small><b id="pressureKpi">—</b></div></div>
+      <div class="btn-row" id="garageLinks" style="margin-top:12px"></div>
+    </div>
+    <div class="card">
+      <div class="chead"><div class="cico"><svg><use href="#i-list"/></svg></div><div class="grow"><h2>Dati del mezzo</h2><p>I campi non sono preimpostati.</p></div></div>
+      <label class="field"><span>Soprannome scooter</span><input type="text" id="gName" placeholder="Il mio Voge"></label>
+      <div class="fgrid"><label class="field"><span>Km attuali</span><input type="number" id="gKm" inputmode="numeric" min="0" placeholder="1500"></label><label class="field"><span>Prossimo tagliando (km)</span><input type="number" id="gNext" inputmode="numeric" min="0" placeholder="Da libretto"></label></div>
+      <label class="field"><span>Contatto assistenza</span><input type="tel" id="gPhone" placeholder="Numero di telefono"></label>
+      <div class="fgrid"><label class="field"><span>Pressione ant. (bar)</span><input type="number" id="gFront" inputmode="decimal" min="0" max="5" step=".1" placeholder="Da manuale"></label><label class="field"><span>Pressione post. (bar)</span><input type="number" id="gRear" inputmode="decimal" min="0" max="5" step=".1" placeholder="Da manuale"></label></div>
+      <label class="field"><span>Link alla guida generale</span><input type="url" id="gGuide" placeholder="https://…"></label>
+      <label class="field"><span>Link al catalogo accessori</span><input type="url" id="gCatalog" placeholder="https://…"></label>
+      <button class="btn pri block" type="button" id="saveGarage" style="margin-top:16px"><svg><use href="#i-check"/></svg>Salva sul telefono</button>
+      <p class="status ok" id="savedMsg"></p>
+    </div>
+    <div class="card">
+      <div class="chead"><div class="cico" style="background:var(--rd-soft);color:var(--rd)"><svg><use href="#i-phone"/></svg></div><div class="grow"><h2>Numeri utili</h2><p>112 solo per emergenze reali. Per un guasto ordinario chiama l'assistenza o la tua officina.</p></div></div>
+      <div class="btn-grid"><a class="btn danger" href="tel:112"><svg><use href="#i-phone"/></svg>112 Emergenze</a><a class="btn soft hide" id="callGarage" href="#"><svg><use href="#i-phone"/></svg>Assistenza</a></div>
+    </div>
+    <div class="card">
+      <div class="chead"><div class="cico"><svg><use href="#i-backup"/></svg></div><div class="grow"><h2>Backup del tuo Pocket</h2><p>Un file con profilo e dati del mezzo. Compatibile con il backup del sito Voge Pocket.</p></div></div>
+      <div class="btn-grid"><button class="btn soft" type="button" id="backup"><svg><use href="#i-backup"/></svg>Esporta</button><button class="btn ghost" type="button" id="restoreBtn"><svg><use href="#i-upload"/></svg>Importa</button></div>
+      <input type="file" id="restoreFile" accept="application/json,.json" hidden>
+      <p class="status" id="backupStatus"></p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ RESCUE ============ -->
+<section class="screen" id="rescue" data-title="Voge Rescue">
+  <div class="sbar"><button class="iconbtn" data-back type="button" aria-label="Indietro"><svg><use href="#i-back"/></svg></button><span class="stitle">Voge Rescue</span></div>
+  <div class="hero" style="--fp:50% 40%;aspect-ratio:1448/1086"><img src="art/voge-rescue.webp" alt="Voge Rescue"></div>
+  <div class="stack" style="margin-top:14px">
+    <div class="rescue-hero">
+      <div class="eyebrow" style="color:#ffb3ab">Sicurezza su due ruote · 2.2</div>
+      <h2 style="margin-top:6px">Emergenza reale?</h2>
+      <p>Fermati in sicurezza e chiama subito il 112. Non consultare l'app durante la guida. Le indicazioni della centrale prevalgono su questa guida.</p>
+      <a class="btn sos block" href="tel:112"><svg><use href="#i-phone"/></svg>SOS 112</a>
+      <p class="small" style="color:rgba(255,255,255,.7);margin:10px 0 0;text-align:center">Apre il telefono per chiamare i soccorsi</p>
+    </div>
+    <div class="card">
+      <div class="chead"><div class="cico" style="background:var(--bl-soft);color:var(--bl)"><svg><use href="#i-gps"/></svg></div><div class="grow"><h2>La mia posizione</h2><p>Rilevazione solo su richiesta. Comunica anche riferimenti stradali. Non è inviata automaticamente al 112.</p></div></div>
+      <div class="btn-grid"><button class="btn pri" type="button" id="rGps"><svg><use href="#i-gps"/></svg>Rileva GPS</button><button class="btn ghost" type="button" id="rCopy" disabled><svg><use href="#i-copy"/></svg>Copia</button></div>
+      <p class="pre" id="rGpsStatus" style="margin-top:12px">Nessuna posizione rilevata.</p>
+      <a class="linkbtn" style="margin-top:12px" href="https://www.areu.lombardia.it/web/home/faq-where-are-u" target="_blank" rel="noopener noreferrer">Where ARE U · informazioni ufficiali ↗</a>
+    </div>
+    <div class="card">
+      <div class="chead"><div class="cico" style="background:var(--rd-soft);color:var(--rd)"><svg><use href="#i-shield"/></svg></div><div class="grow"><h2>Assistente guidato</h2><p>Promemoria per soccorritori occasionali, non un sistema diagnostico. In emergenza chiama prima il 112.</p></div></div>
+      <div class="rstep" id="rStep"></div>
+      <button class="btn ghost block sm" type="button" id="rResetGuide" style="margin-top:12px"><svg><use href="#i-refresh"/></svg>Ricomincia</button>
+    </div>
+    <div class="sec-title" style="margin-top:10px"><div><div class="eyebrow" style="color:var(--rd)">Schede rapide</div><h2>Primo soccorso</h2><p>Apri la scheda di interesse. Materiale per adulti, da leggere prima di un viaggio.</p></div></div>
+    <div>
+      <details class="acc" id="r-scene"><summary>Incidente e autoprotezione</summary><div class="accb"><ol><li>Fermati in un luogo sicuro. Prima di avvicinarti valuta traffico, fiamme, carburante e altri pericoli. Non entrare in una scena pericolosa.</li><li>Chiama il 112 appena possibile; comunica posizione, numero dei coinvolti, pericoli e condizioni osservate. Attiva il vivavoce se puoi.</li><li>Non spostare il ferito per comodità: fallo solo se necessario per sottrarlo a un pericolo immediato o consentire manovre salvavita. Segui le indicazioni della centrale.</li></ol><a class="src" href="https://www.gov.uk/guidance/the-highway-code/annex-7-first-aid-on-the-road" target="_blank" rel="noopener noreferrer">Fonte: Indicazioni di primo soccorso stradale ↗</a></div></details>
+      <details class="acc" id="r-call"><summary>Cosa dire al 112</summary><div class="accb"><ol><li>Indica strada, direzione, località, chilometro o riferimenti riconoscibili. Comunica le coordinate se disponibili.</li><li>Descrivi l'accaduto, quanti sono i feriti e se qualcuno non risponde, respira in modo anomalo o sanguina molto.</li><li>Rimani in linea e rispondi alle domande. Non ritardare la chiamata per cercare dati nell'app.</li></ol><a class="src" href="https://www.salute.gov.it/new/it/tema/112-118-e-pronto-soccorso/il-numero-di-emergenza-unico-europeo-nue-112/" target="_blank" rel="noopener noreferrer">Fonte: Ministero della Salute · NUE 112 ↗</a></div></details>
+      <details class="acc" id="r-bls"><summary>Arresto cardiaco · RCP e DAE (adulto)</summary><div class="accb"><ol><li>Se la persona non risponde, chiama subito il 112 in vivavoce. Controlla se respira normalmente. Respiri sporadici, rumorosi o boccheggianti non sono respirazione normale.</li><li>Se non respira normalmente, avvia la RCP: mani sovrapposte al centro del torace, braccia tese; comprimi 5–6 cm, 100–120 volte al minuto, lasciando riespandere il torace. Se non sei addestrato alle ventilazioni, esegui compressioni continue. Se addestrato, alterna 30 compressioni e 2 ventilazioni.</li><li>Fai portare un DAE, accendilo e segui le istruzioni vocali. Nessuno deve toccare la persona durante analisi e scarica. Riprendi subito le compressioni quando indicato. Continua fino al subentro dei soccorritori, alla ripresa di segni di vita o se non puoi proseguire in sicurezza.</li></ol><a class="src" href="https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/adult-basic-life-support-guidelines" target="_blank" rel="noopener noreferrer">Fonte: RCUK · Adult BLS 2025 ↗</a></div></details>
+      <details class="acc" id="r-bleed"><summary>Emorragia grave</summary><div class="accb"><ol><li>Chiama subito il 112. Se puoi, usa guanti senza ritardare l'aiuto.</li><li>Esercita pressione diretta, forte e continua sulla ferita con garza o materiale pulito. Se è presente un oggetto conficcato non estrarlo: comprimi intorno.</li><li>Per un'emorragia di un arto non controllata con pressione diretta, può essere necessario un tourniquet commerciale: usa quello per cui sei addestrato o fatti guidare dalla centrale. Non allentarlo dopo l'applicazione; segnala l'ora ai soccorritori.</li></ol><a class="src" href="https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/first-aid-guidelines" target="_blank" rel="noopener noreferrer">Fonte: RCUK · First Aid 2025 ↗</a></div></details>
+      <details class="acc" id="r-helmet"><summary>Casco e vie aeree</summary><div class="accb"><ol><li>Se il motociclista è cosciente e respira normalmente, non togliere il casco senza necessità. Invitalo a non muoversi; non forzare il collo.</li><li>Se il casco ostacola la valutazione o l'apertura delle vie aeree in una persona incosciente, avvisa subito la centrale. La respirazione e la RCP hanno priorità sulla protezione del rachide.</li><li>Se è indispensabile rimuoverlo per garantire le vie aeree o la rianimazione, segui la centrale; preferisci due soccorritori addestrati quando disponibili, senza ritardare le manovre salvavita.</li></ol><a class="src" href="https://www.stjohn.org.nz/first-aid/first-aid-library/immediate-first-aid1/environmental-safety/" target="_blank" rel="noopener noreferrer">Fonte: St John · Sicurezza e casco ↗</a></div></details>
+      <details class="acc" id="r-unresponsive"><summary>Persona incosciente</summary><div class="accb"><ol><li>Se non risponde, attiva subito il 112 e controlla la respirazione.</li><li>Se il respiro è assente o anomalo, inizia le compressioni e usa un DAE appena disponibile. Se respira normalmente, sorveglia le vie aeree e il respiro.</li><li>In caso di trauma non usare automaticamente la posizione laterale: limita i movimenti, salvo necessità per mantenere le vie aeree aperte o per sicurezza. Segui il 112.</li></ol><a class="src" href="https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/first-aid-guidelines" target="_blank" rel="noopener noreferrer">Fonte: RCUK · First Aid 2025 ↗</a></div></details>
+      <details class="acc" id="r-trauma"><summary>Traumi, fratture e rachide</summary><div class="accb"><ol><li>Non raddrizzare arti deformati e non far alzare il ferito. Sostieni la parte nella posizione in cui si trova, senza manovre forzate.</li><li>In caso di sospetto trauma al collo o alla schiena, riduci i movimenti non indispensabili; non applicare collari improvvisati.</li><li>Dopo un incidente importante, difficoltà respiratoria, dolore toracico, perdita di coscienza, vomito ripetuto, confusione o debolezza richiedono soccorso urgente. Non somministrare cibo o bevande al traumatizzato grave.</li></ol><a class="src" href="https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/first-aid-guidelines" target="_blank" rel="noopener noreferrer">Fonte: RCUK · First Aid 2025 ↗</a></div></details>
+      <details class="acc" id="r-head"><summary>Trauma cranico</summary><div class="accb"><ol><li>Dopo un urto importante, chiama il 112 se ci sono alterazione della coscienza, convulsioni, deficit neurologici, vomito ripetuto o peggioramento.</li><li>Non far riprendere la guida dopo un sospetto trauma cranico. Mantieni la persona sotto osservazione e chiedi valutazione sanitaria.</li></ol><a class="src" href="https://www.nhs.uk/conditions/head-injury-and-concussion/" target="_blank" rel="noopener noreferrer">Fonte: NHS · Head injury ↗</a></div></details>
+      <details class="acc" id="r-burn"><summary>Ustioni e abrasioni</summary><div class="accb"><ol><li>Allontana dalla fonte di calore solo se sicuro. Raffredda l'ustione termica con acqua corrente fresca per 20 minuti; non usare ghiaccio, creme o rimedi casalinghi.</li><li>Non staccare vestiti aderenti alla cute; proteggi la lesione con medicazione pulita non aderente e mantieni caldo il resto del corpo.</li><li>Per ustioni estese, profonde, al volto o difficoltà respiratoria chiama il 112. Per abrasioni lievi, sciacqua con acqua pulita e copri; ferite profonde o sporche richiedono valutazione.</li></ol><a class="src" href="https://www.nhs.uk/conditions/burns-and-scalds/" target="_blank" rel="noopener noreferrer">Fonte: NHS · Burns and scalds ↗</a></div></details>
+      <details class="acc" id="r-cold"><summary>Freddo e ipotermia</summary><div class="accb"><ol><li>Proteggi dal vento e dall'umidità, isola dal terreno e copri con indumenti asciutti o telo termico, limitando i movimenti.</li><li>Se la persona è confusa, molto sonnolenta o respira in modo anomalo, chiama il 112; controlla la respirazione. Non somministrare alcol e non usare calore diretto intenso.</li></ol><a class="src" href="https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/first-aid-guidelines" target="_blank" rel="noopener noreferrer">Fonte: RCUK · First Aid 2025 ↗</a></div></details>
+      <details class="acc" id="r-heat"><summary>Caldo e colpo di calore</summary><div class="accb"><ol><li>Interrompi la guida e spostati al fresco, togli gli indumenti superflui se sicuro.</li><li>Confusione, collasso o alterazione della coscienza in ambiente caldo possono indicare colpo di calore: chiama il 112 e inizia subito a raffreddare con acqua fresca e ventilazione.</li><li>Non dare da bere a chi non è pienamente vigile o non deglutisce normalmente. Segui le istruzioni della centrale.</li></ol><a class="src" href="https://www.nhs.uk/conditions/heat-exhaustion-heatstroke/" target="_blank" rel="noopener noreferrer">Fonte: NHS · Heatstroke ↗</a></div></details>
+      <details class="acc" id="r-ill"><summary>Malore durante la guida</summary><div class="accb"><ol><li>Accosta appena puoi farlo in sicurezza e non riprendere la guida se hai sintomi importanti.</li><li>Dolore toracico, difficoltà respiratoria, perdita di coscienza, disturbi improvvisi del linguaggio o debolezza di un lato del corpo richiedono chiamata al 112.</li><li>Non improvvisare farmaci o manovre non conosciute; segui il soccorso telefonico.</li></ol><a class="src" href="https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/first-aid-guidelines" target="_blank" rel="noopener noreferrer">Fonte: RCUK · First Aid 2025 ↗</a></div></details>
+    </div>
+    <div class="card" id="r-kit">
+      <div class="chead"><div class="cico" style="background:var(--rd-soft);color:var(--rd)"><svg><use href="#i-plus"/></svg></div><div class="grow"><h2>Kit personale di primo soccorso</h2><p>Dotazione orientativa: verifica condizioni, scadenze e addestramento. Non è una lista obbligatoria di legge.</p></div></div>
+      <div class="rkit" id="rKitList"></div>
+      <p class="small" id="rKitCount" style="margin-top:10px"></p>
+      <form id="rKitAdd" style="display:flex;gap:8px;margin-top:12px;align-items:flex-end"><label class="field" style="flex:1"><span>Aggiungi materiale</span><input id="rKitName" maxlength="70" placeholder="Es. garze sterili" required></label><button class="btn soft" style="min-height:50px">Aggiungi</button></form>
+      <p class="status" id="rKitStatus"></p>
+    </div>
+    <div class="card" id="r-ice">
+      <div class="chead"><div class="cico" style="background:var(--rd-soft);color:var(--rd)"><svg><use href="#i-user"/></svg></div><div class="grow"><h2>Scheda ICE facoltativa</h2><p>Questi dati non sono disponibili a telefono bloccato: per una scheda accessibile ai soccorritori usa anche le funzioni di emergenza native del telefono.</p></div></div>
+      <div class="notice" style="margin-bottom:14px"><svg><use href="#i-lock"/></svg><span>Per tutelare i dati sanitari, questa versione non salva la scheda ICE in modo permanente: puoi compilarla e leggerla durante la sessione. Non viene inviata né inclusa nel backup Garage.</span></div>
+      <form id="rIceForm">
+        <label class="field"><span>Nome (facoltativo)</span><input id="rIceName" maxlength="100"></label>
+        <label class="field"><span>Contatto ICE · nome e numero</span><input id="rIceContact" maxlength="120"></label>
+        <label class="field"><span>Allergie, patologie, terapie e dispositivi rilevanti</span><textarea id="rIceHealth" maxlength="600" rows="4"></textarea></label>
+        <div class="btn-grid" style="margin-top:14px"><button class="btn soft">Visualizza scheda</button><button class="btn ghost" type="button" id="rIceClear">Cancella</button></div>
+      </form>
+      <p class="pre" id="rIceResult" hidden style="margin-top:12px"></p>
+    </div>
+    <div class="card">
+      <div class="chead"><div class="cico"><svg><use href="#i-star"/></svg></div><div class="grow"><h2>Impara a soccorrere</h2><p>Allenamento prima di partire. Non sostituisce un corso pratico certificato.</p></div></div>
+      <form id="rQuiz" class="quiz"></form>
+      <p class="pre" id="rQuizResult" style="margin-top:12px" hidden></p>
+    </div>
+    <details class="acc"><summary>Fonti e avvertenze</summary><div class="accb">
+      <p><b>Edizione sperimentale · 6 dicembre 2026.</b> Contenuti informativi elaborati a partire dalle linee guida ERC 2025 e riferimenti complementari. Da sottoporre a revisione sanitaria prima della distribuzione pubblica. Nessuna approvazione istituzionale implicita.</p>
+      <p style="margin-top:10px"><a href="https://www.ircouncil.it/linee-guida-rcp-2025/" target="_blank" rel="noopener noreferrer">Italian Resuscitation Council · Linee guida RCP 2025 ↗</a></p>
+      <p style="margin-top:6px"><a href="https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/first-aid-guidelines" target="_blank" rel="noopener noreferrer">Resuscitation Council UK · First Aid 2025 ↗</a></p>
+      <p style="margin-top:6px"><a href="https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/adult-basic-life-support-guidelines" target="_blank" rel="noopener noreferrer">Resuscitation Council UK · Adult BLS 2025 ↗</a></p>
+      <p style="margin-top:6px"><a href="https://www.salute.gov.it/new/it/tema/112-118-e-pronto-soccorso/il-numero-di-emergenza-unico-europeo-nue-112/" target="_blank" rel="noopener noreferrer">Ministero della Salute · NUE 112 ↗</a></p>
+      <p style="margin-top:10px">Le schede sono incluse nell'app e consultabili anche senza Internet. Chiamate, localizzazione e siti esterni dipendono da dispositivo, autorizzazioni e connettività.</p>
+    </div></details>
+    <div class="foot" style="margin-top:16px"><div class="logo" style="color:var(--rd)">Voge Rescue · 2.2</div>Progetto ideato da Maurizio T., infermiere del Servizio di Emergenza Territoriale 118 e fondatore della community Voge SR450X Italia.<br>Progetto indipendente, non ufficiale VOGE, non sostituisce il soccorso sanitario.</div>
+  </div>
+</section>
+
+<!-- ============ PARKING ============ -->
+<section class="screen" id="parking" data-title="Parcheggio">
+  <div class="sbar"><span class="stitle">Dove ho parcheggiato?</span></div>
+  <div class="hero" style="--fp:50% 100%"><img class="crop-bottom" src="art/dove-ho-parcheggiato.webp" alt=""><div class="hcopy"><div class="eyebrow">Pocket GPS</div><h1>Dove ho <b>parcheggiato?</b></h1><p>Il tuo Voge, sempre ritrovabile.</p></div></div>
+  <div class="stack" style="margin-top:14px">
+    <div class="card" id="parkSaved" hidden>
+      <div class="parkmap"><span class="grid"></span><span class="road"></span><span class="road b"></span><span class="pin"><b>P</b></span></div>
+      <div class="kv" style="margin-top:12px">
+        <div><span>Salvato</span><b id="parkDate">—</b></div>
+        <div><span>Coordinate</span><b id="parkCoords">—</b></div>
+        <div><span>Promemoria</span><b id="parkMemo">—</b></div>
+        <div><span>Precisione</span><b id="parkAccuracy">—</b></div>
+      </div>
+      <div class="btn-grid" style="margin-top:14px"><a class="btn pri" id="parkWalk" target="_blank" rel="noopener noreferrer"><svg><use href="#i-walk"/></svg>A piedi</a><a class="btn soft" id="parkMaps" target="_blank" rel="noopener noreferrer"><svg><use href="#i-map"/></svg>Mappa</a><button class="btn ghost" type="button" id="parkDistance"><svg><use href="#i-gps"/></svg>Distanza</button><button class="btn ghost" type="button" id="parkCopy"><svg><use href="#i-copy"/></svg>Coordinate</button></div>
+      <p class="status" id="parkDistanceResult"></p>
+    </div>
+    <div class="card">
+      <div class="chead"><div class="cico"><svg><use href="#i-pin"/></svg></div><div class="grow"><h2>Memorizza il parcheggio</h2><p>Quando sei accanto allo scooter e sei fermo, salva la posizione del telefono.</p></div></div>
+      <label class="field"><span>Promemoria facoltativo</span><input type="text" id="parkNote" maxlength="160" placeholder="Es. piano -1, settore B, vicino all'ingresso"></label>
+      <button class="btn pri block" type="button" id="parkSave" style="margin-top:14px"><svg><use href="#i-pin"/></svg>Salva posizione GPS</button>
+      <div class="btn-grid" style="margin-top:10px"><button class="btn ghost sm" type="button" id="parkUpdateNote">Aggiorna promemoria</button><button class="btn danger-soft sm" type="button" id="parkDelete">Elimina parcheggio</button></div>
+      <p class="status" id="parkStatus"></p>
+    </div>
+    <button class="row card" type="button" data-go="timer" style="padding:12px"><span class="thumb"><img src="art/timer.webp" alt=""></span><span class="txt"><strong>Timer parcheggio</strong><small class="timer-tile-status">Imposta la durata della sosta</small></span><svg class="chev"><use href="#i-chev"/></svg></button>
+    <details class="acc"><summary>Come funziona</summary><div class="accb">Salva manualmente la posizione del telefono, non quella trasmessa dallo scooter. Non è un localizzatore antifurto e non traccia il mezzo. Posizione e nota restano sul telefono, anche senza Internet. Non sono incluse nel backup del Garage per riservatezza. Le mappe esterne ricevono le coordinate solo quando scegli di aprirle. La precisione GPS può essere ridotta al chiuso: usa il promemoria per piano e settore.</div></details>
+  </div>
+</section>
+
+<!-- ============ LIBRARY ============ -->
+<section class="screen" id="library" data-title="Biblioteca">
+  <div class="sbar"><span class="stitle">Biblioteca Voge</span></div>
+  <div class="hero" style="--fp:50% 62%"><img src="art/library.webp" alt=""><div class="hcopy"><div class="eyebrow">06 · Biblioteca della community</div><h1>Guide, accessori <b>&amp; tutorial</b></h1><p>Sincronizzata con la cartella Google Drive del gruppo.</p></div></div>
+  <div class="stack" style="margin-top:14px">
+    <div class="card tight">
+      <div style="display:flex;align-items:center;gap:10px"><p class="syncline" id="syncStatus" style="flex:1">Elenco locale pronto. Verifica del collegamento Drive…</p><button class="btn soft sm" type="button" id="syncDrive"><svg><use href="#i-refresh"/></svg>Aggiorna</button></div>
+    </div>
+    <div class="search"><svg><use href="#i-search"/></svg><input type="search" id="librarySearch" placeholder="Es. itinerari, bauletti, Voge Care, keyless…"></div>
+    <div style="display:flex;gap:10px;align-items:center"><select id="libraryCategory" style="flex:1"><option value="">Tutte le categorie</option></select><label class="toggle" style="flex:none;font-size:13px;font-weight:650;color:var(--tx2)"><input type="checkbox" id="libraryNewOnly">Novità</label></div>
+    <p class="small" id="libraryCount"></p>
+    <div class="libitems" id="libraryItems"></div>
+    <a class="btn ghost block" href="https://drive.google.com/drive/folders/1tG9Rxl-Mw9_FG-uvyjxUicNuq2aIvcVq" target="_blank" rel="noopener noreferrer"><svg><use href="#i-folder"/></svg>Apri la cartella Google Drive</a>
+    <details class="acc"><summary>Note sui documenti</summary><div class="accb">Guide indipendenti realizzate dalla community. Verifica sempre le indicazioni nel manuale ufficiale e con l'officina. I tutorial non sono procedure di riparazione autorizzate. I documenti si aprono con connessione Internet; offline resta disponibile l'ultimo elenco. L'elenco si aggiorna da solo quando apri la biblioteca (al massimo ogni 5 minuti).</div></details>
+  </div>
+</section>
+
+<!-- ============ SETTINGS ============ -->
+<section class="screen" id="settings" data-title="Impostazioni">
+  <div class="sbar"><button class="iconbtn" data-back type="button" aria-label="Indietro"><svg><use href="#i-back"/></svg></button><span class="stitle">Impostazioni</span></div>
+  <div style="margin:4px 2px 4px"><div class="eyebrow">Personalizzazione</div><h1 class="display" style="font-size:44px;margin-top:4px">Impostazioni</h1><p class="lead" style="margin-top:6px">Il tuo Pocket, le tue preferenze.</p></div>
+  <div class="stack" style="margin-top:16px">
+    <div class="card" style="padding:6px 16px">
+      <div class="setrow"><span class="si"><svg><use href="#i-moon"/></svg></span><span class="st"><b>Tema</b><small>Resta su questo telefono</small></span><select id="themeSelect"><option value="dark">Scuro</option><option value="light">Chiaro</option><option value="auto">Automatico</option></select></div>
+      <div class="setrow"><span class="si"><svg><use href="#i-star"/></svg></span><span class="st"><b>Preferito in Home</b><small>Scorciatoia sotto il saluto</small></span><select id="favoriteSelect"><option value="">Nessuno</option><option value="check">Parto adesso</option><option value="assist">Ho un problema</option><option value="tools">Autonomia e costi</option><option value="library">Biblioteca Voge</option><option value="garage">Il mio SR450X</option><option value="report">Scheda officina</option><option value="parking">Dove ho parcheggiato?</option><option value="timer">Timer parcheggio</option><option value="trip">Voge Trip Lab</option><option value="duo">Voge Duo</option><option value="sunset">Voge Sunset</option><option value="memories">Voge Memories</option><option value="dashcam">Dashcam</option></select></div>
+      <button class="setrow" type="button" id="settingsProfile"><span class="si"><svg><use href="#i-user"/></svg></span><span class="st"><b>Profilo</b><small>Foto, nickname e inquadratura</small></span><svg class="chev" style="width:20px;height:20px;color:var(--mu)"><use href="#i-chev"/></svg></button>
+      <button class="setrow" type="button" id="settingsWeather"><span class="si"><svg><use href="#i-cloud"/></svg></span><span class="st"><b>Località e meteo</b><small>GPS o ricerca della località</small></span><svg class="chev" style="width:20px;height:20px;color:var(--mu)"><use href="#i-chev"/></svg></button>
+      <button class="setrow" type="button" id="settingsNotify"><span class="si"><svg><use href="#i-bell"/></svg></span><span class="st"><b>Notifiche del timer</b><small id="notifyState">Avviso a fine sosta anche ad app chiusa</small></span><svg class="chev" style="width:20px;height:20px;color:var(--mu)"><use href="#i-chev"/></svg></button>
+      <p class="status" id="settingsStatus"></p>
+    </div>
+    <div class="card">
+      <div class="chead"><div class="cico"><svg><use href="#i-backup"/></svg></div><div class="grow"><h2>Backup</h2><p>Due file separati: Garage (profilo e mezzo) e Avventure (Trip Lab, Duo, Sunset e Memories con le foto).</p></div></div>
+      <button class="btn ghost block" type="button" id="settingsBackup" style="margin-bottom:10px"><svg><use href="#i-scooter"/></svg>Backup del Garage</button>
+      <div class="btn-grid"><button class="btn soft" type="button" id="adExport"><svg><use href="#i-backup"/></svg>Esporta avventure</button><button class="btn ghost" type="button" id="adImport"><svg><use href="#i-upload"/></svg>Importa avventure</button></div>
+      <input type="file" id="adFile" accept="application/json,.json" hidden>
+      <p class="hint">Il file contiene anche foto e dati personali: conservalo privatamente. I backup creati sul sito Voge Pocket si importano qui.</p>
+      <p class="status" id="adStatus"></p>
+    </div>
+    <details class="acc"><summary>Privacy e dati locali</summary><div class="accb">Non è richiesto un account. Foto, nickname, Garage, preferenze, posizione del parcheggio e timer restano sul telefono. Il meteo invia coordinate approssimate a Open-Meteo solo se attivato. I documenti Drive e le mappe richiedono rete e possono aprire servizi esterni. La dashcam viene raggiunta solo sulla sua rete Wi-Fi locale. Il backup del Garage non include meteo, parcheggio o timer. Nessun tracciamento continuo.</div></details>
+    <div class="card about">
+      <img src="art/icon-512.png" alt="">
+      <h2>Voge <b>Pocket</b></h2>
+      <p class="small" id="appVersion">Versione 3.0 · App Android</p>
+      <p class="small" style="margin-top:10px">Organizza, parti, vivi, ricorda. Progetto indipendente della community «Possessori Voge Sfida SR450X Italia». Nessuna affiliazione con Voge. Nessun collegamento elettronico allo scooter: consulta l'app a veicolo fermo.</p>
+      <button class="btn ghost block sm" type="button" id="licBtn" style="margin-top:16px">Licenza e crediti</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TIMER ============ -->
+<section class="screen" id="timer" data-title="Timer parcheggio">
+  <div class="sbar"><button class="iconbtn" data-back type="button" aria-label="Indietro"><svg><use href="#i-back"/></svg></button><span class="stitle">Timer parcheggio</span></div>
+  <div class="hero" style="--fp:50% 62%"><img src="art/timer.webp" alt=""><div class="hcopy"><div class="eyebrow">Pocket Parking Timer</div><h1>Goditi la tua <b>sosta</b></h1><p>Ti avvisiamo noi, anche ad app chiusa.</p></div></div>
+  <div class="stack" style="margin-top:14px">
+    <div class="card">
+      <div class="clock"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="none" stroke="var(--s3)" stroke-width="7"/><circle id="timerArc" cx="50" cy="50" r="45" fill="none" stroke="var(--ac)" stroke-width="7" stroke-linecap="round" stroke-dasharray="282.7" stroke-dashoffset="282.7" style="transition:stroke-dashoffset .6s"/></svg><div><div class="tv" id="icTimerValue">--:--:--</div><div class="tl" id="icTimerEnd">Nessun timer attivo.</div></div></div>
+      <form id="icTimerForm" style="margin-top:12px">
+        <div class="quick"><button type="button" data-ic-min="30">30 min</button><button type="button" data-ic-min="60">1 ora</button><button type="button" data-ic-min="120">2 ore</button><button type="button" data-ic-min="240">4 ore</button></div>
+        <label class="field" style="margin-top:12px"><span>Durata in minuti (1–1440)</span><input type="number" id="icMinutes" min="1" max="1440" step="1" value="60" required></label>
+        <button class="btn pri block" style="margin-top:14px"><svg><use href="#i-clock"/></svg>Avvia timer</button>
+      </form>
+      <div class="btn-grid" style="margin-top:10px"><button class="btn soft" type="button" id="extendTimer" disabled>+15 minuti</button><button class="btn danger-soft" type="button" id="icTimerStop" disabled>Annulla</button></div>
+      <p class="status" id="icTimerNotice"></p>
+    </div>
+    <div class="notice info"><svg><use href="#i-bell"/></svg><span id="timerNoteText">Riceverai una notifica 10 minuti prima della scadenza e alla scadenza, anche con l'app chiusa. L'estensione non rinnova il pagamento del parcheggio.</span></div>
+    <button class="row card" type="button" data-go="parking" style="padding:12px"><span class="thumb"><img src="art/dove-ho-parcheggiato.webp" alt="" style="object-position:50% 100%;transform:scale(1.5);transform-origin:50% 100%"></span><span class="txt"><strong>Dove ho parcheggiato?</strong><small>Salva la posizione del tuo Voge</small></span><svg class="chev"><use href="#i-chev"/></svg></button>
+  </div>
+</section>
+
+<!-- ============ TRIP LAB ============ -->
+<section class="screen" id="trip" data-title="Voge Trip Lab">
+  <div class="sbar"><button class="iconbtn" data-back type="button" aria-label="Indietro"><svg><use href="#i-back"/></svg></button><span class="stitle">Voge Trip Lab</span></div>
+  <div class="hero" style="--fp:50% 52%"><img src="art/trip.webp" alt=""><div class="hcopy"><div class="eyebrow">Organizza, parti, vivi, ricorda</div><h1>Voge <b>Trip Lab</b></h1><p>Progetta la tua prossima avventura.</p></div></div>
+  <div class="stack" style="margin-top:14px">
+    <form class="card" id="tripForm">
+      <div class="chead"><div class="cico"><svg><use href="#i-map"/></svg></div><div class="grow"><h2>Progetto di viaggio</h2><p>Valori dimostrativi: inserisci capacità e consumi reali.</p></div></div>
+      <label class="field"><span>Nome del viaggio</span><input type="text" id="trName" maxlength="90" required value="La mia prossima avventura"></label>
+      <div class="fgrid"><label class="field"><span>Data prevista</span><input type="date" id="trDate"></label><label class="field"><span>Distanza totale (km)</span><input type="number" id="trKm" min="1" max="10000" step="any" required value="300"></label></div>
+      <div class="fgrid"><label class="field"><span>Consumo (km/l)</span><input type="number" id="trCons" min="1" max="100" step="any" required value="25"></label><label class="field"><span>Benzina (€/l)</span><input type="number" id="trPrice" min="0" max="20" step="any" required value="1.8"></label></div>
+      <div class="fgrid"><label class="field"><span>Velocità media (km/h)</span><input type="number" id="trSpeed" min="1" max="150" step="any" required value="55"></label><label class="field"><span>Soste totali (min)</span><input type="number" id="trStop" min="0" max="10080" step="any" required value="60"></label></div>
+      <div class="fgrid"><label class="field"><span>Carburante a bordo (l)</span><input type="number" id="trFuel" min="0" max="100" step="any" required value="10"></label><label class="field"><span>Dopo rifornimento (l)</span><input type="number" id="trTank" min="0.1" max="100" step="any" required value="10"></label></div>
+      <div class="fgrid"><label class="field"><span>Riserva da tenere (l)</span><input type="number" id="trReserve" min="0" max="99" step="any" required value="2"></label><label class="field"><span>Pedaggi (€)</span><input type="number" id="trToll" min="0" max="100000" step="any" required value="0"></label></div>
+      <div class="fgrid"><label class="field"><span>Traghetti (€)</span><input type="number" id="trFerry" min="0" max="100000" step="any" required value="0"></label><label class="field"><span>Pernottamenti (€)</span><input type="number" id="trHotel" min="0" max="100000" step="any" required value="0"></label></div>
+      <div class="fgrid"><label class="field"><span>Ristorazione (€)</span><input type="number" id="trFood" min="0" max="100000" step="any" required value="0"></label><label class="field"><span>Altre spese (€)</span><input type="number" id="trExtra" min="0" max="100000" step="any" required value="0"></label></div>
+      <div style="margin-top:16px" id="trResult"></div>
+      <button class="btn pri block" style="margin-top:16px"><svg><use href="#i-check"/></svg>Salva progetto</button>
+      <div class="btn-grid" style="margin-top:10px"><button class="btn ghost" type="button" id="trNew"><svg><use href="#i-plus"/></svg>Nuovo</button><button class="btn ghost" type="button" id="trPrint"><svg><use href="#i-print"/></svg>Stampa / PDF</button></div>
+      <p class="status" id="trMsg"></p>
+    </form>
+    <div class="btn-grid"><button class="btn soft" type="button" data-go="duo">Viaggiamo in due?</button><button class="btn soft" type="button" data-go="sunset">Quando partire?</button></div>
+    <div class="card">
+      <div class="chead"><div class="cico"><svg><use href="#i-folder"/></svg></div><div class="grow"><h2>Progetti salvati</h2></div></div>
+      <div class="ad-list" id="trList"></div>
+      <label class="field" style="margin-top:14px"><span>Confronta con un altro viaggio salvato</span><select id="trCompare"><option value="">Nessuno</option></select></label>
+      <div id="trComparison" style="margin-top:10px"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ DUO ============ -->
+<section class="screen" id="duo" data-title="Voge Duo">
+  <div class="sbar"><button class="iconbtn" data-back type="button" aria-label="Indietro"><svg><use href="#i-back"/></svg></button><span class="stitle">Voge Duo</span></div>
+  <div class="hero" style="--fp:50% 8%"><img src="art/duo.webp" alt=""><div class="hcopy"><div class="eyebrow">Organizza, parti, vivi, ricorda</div><h1>Voge <b>Duo</b></h1><p>Due persone, una sola avventura.</p></div></div>
+  <div class="stack" style="margin-top:14px">
+    <form class="card" id="duoForm">
+      <div class="chead"><div class="cico"><svg><use href="#i-user"/></svg></div><div class="grow"><h2>La nostra configurazione</h2><p>Carico, spese condivise e pause.</p></div></div>
+      <label class="field"><span>Nickname del passeggero</span><input type="text" id="duNick" maxlength="60"></label>
+      <label class="field"><span>Regolazioni e comfort preferiti</span><input type="text" id="duComfort" maxlength="180"></label>
+      <div class="fgrid"><label class="field"><span>Conducente equip. (kg)</span><input type="number" id="duRider" min="0" max="400" step="any" required value="0"></label><label class="field"><span>Passeggero equip. (kg)</span><input type="number" id="duPassenger" min="0" max="400" step="any" required value="0"></label></div>
+      <div class="fgrid"><label class="field"><span>Bagagli e accessori (kg)</span><input type="number" id="duBag" min="0" max="300" step="any" required value="0"></label><label class="field"><span>Carico utile (kg)</span><input type="number" id="duLimit" min="1" max="1000" step="any" placeholder="Da libretto"></label></div>
+      <div class="fgrid"><label class="field"><span>Spese complessive (€)</span><input type="number" id="duBudget" min="0" max="100000" step="any" required value="0"></label><label class="field"><span>Quota conducente (%)</span><input type="number" id="duShare" min="0" max="100" step="any" required value="50"></label></div>
+      <label class="field"><span>Pausa ogni (min)</span><input type="number" id="duPause" min="15" max="240" step="any" required value="90"></label>
+      <div class="field" style="margin-top:14px"><span class="flabel">Foto facoltativa del passeggero</span>
+        <div class="duophoto" id="duPhotoPreview"></div>
+        <div class="btn-grid" style="margin-top:10px"><label class="btn soft" for="duPhotoFile"><svg><use href="#i-photo"/></svg>Scegli foto</label><button class="btn ghost" type="button" id="duPhotoRemove">Rimuovi foto</button></div>
+        <input type="file" id="duPhotoFile" accept="image/*" hidden>
+      </div>
+      <div id="duResult" style="margin-top:16px"></div>
+      <div class="notice warn" style="margin-top:14px"><svg><use href="#i-warn"/></svg><span>Il limite va ricavato dai documenti del proprio mezzo e dalla configurazione effettiva. Il calcolo non certifica la sicurezza del carico.</span></div>
+      <button class="btn pri block" style="margin-top:16px"><svg><use href="#i-check"/></svg>Salva configurazione</button>
+      <button class="btn ghost block" type="button" id="duTrip" style="margin-top:10px">Usa il costo del Trip Lab aperto</button>
+      <p class="status" id="duMsg"></p>
+    </form>
+    <div class="card">
+      <div class="chead"><div class="cico"><svg><use href="#i-check"/></svg></div><div class="grow"><h2>Equipaggiamento per entrambi</h2><p>La checklist resta salvata sul telefono.</p></div></div>
+      <div id="duChecks"></div>
+      <button class="btn ghost block sm" type="button" id="duReset" style="margin-top:12px">Azzera checklist</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SUNSET ============ -->
+<section class="screen" id="sunset" data-title="Voge Sunset">
+  <div class="sbar"><button class="iconbtn" data-back type="button" aria-label="Indietro"><svg><use href="#i-back"/></svg></button><span class="stitle">Voge Sunset</span></div>
+  <div class="hero" style="--fp:50% 52%"><img src="art/sunset.webp" alt=""><div class="hcopy"><div class="eyebrow">Organizza, parti, vivi, ricorda</div><h1>Voge <b>Sunset</b></h1><p>Ogni giornata ha il suo momento migliore per partire.</p></div></div>
+  <div class="stack" style="margin-top:14px">
+    <form class="card" id="suForm">
+      <div class="chead"><div class="cico" style="background:rgba(255,138,61,.15);color:var(--or)"><svg><use href="#i-cloud"/></svg></div><div class="grow"><h2>Le tue preferenze</h2><p id="suPlace">Utilizza la località del meteo in Home.</p></div></div>
+      <button class="btn ghost block sm" type="button" id="suLocation"><svg><use href="#i-gps"/></svg>Cambia località / aggiorna meteo</button>
+      <div class="fgrid" style="margin-top:14px"><label class="field"><span>Temp. minima (°C)</span><input type="number" id="suMin" min="-30" max="50" step="any" required value="10"></label><label class="field"><span>Temp. massima (°C)</span><input type="number" id="suMax" min="-30" max="60" step="any" required value="28"></label></div>
+      <div class="fgrid"><label class="field"><span>Pioggia max (%)</span><input type="number" id="suRain" min="0" max="100" step="any" required value="20"></label><label class="field"><span>Raffiche max (km/h)</span><input type="number" id="suGust" min="0" max="200" step="any" required value="30"></label></div>
+      <div class="fgrid"><label class="field"><span>Durata minima (ore)</span><input type="number" id="suDuration" min="1" max="12" step="1" required value="2"></label><label class="field"><span>Giorno</span><select id="suDay"><option value="0">Oggi</option><option value="1">Domani</option><option value="2">Dopodomani</option></select></label></div>
+      <button class="btn pri block" style="margin-top:16px">Salva e trova le fasce</button>
+      <p class="hint">Filtra le ore diurne secondo le soglie scelte. Non valuta strada, ghiaccio, visibilità reale o sicurezza. Dati Open-Meteo: previsioni, non garanzie.</p>
+    </form>
+    <div class="card suwin">
+      <div class="chead"><div class="cico" style="background:rgba(255,138,61,.15);color:var(--or)"><svg><use href="#i-clock"/></svg></div><div class="grow"><h2>Le finestre della giornata</h2></div></div>
+      <div class="ad-list" id="suResult"></div>
+      <div class="pre" id="suPhoto" style="margin-top:12px"></div>
+      <p class="hint">Finestre fotografiche orientative: prima ora dopo l'alba, ultima ora prima del tramonto; ora blu indicativa 30 minuti prima/dopo.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ MEMORIES ============ -->
+<section class="screen" id="memories" data-title="Voge Memories">
+  <div class="sbar"><button class="iconbtn" data-back type="button" aria-label="Indietro"><svg><use href="#i-back"/></svg></button><span class="stitle">Voge Memories</span></div>
+  <div class="hero" style="--fp:50% 40%"><img src="art/memories.webp" alt=""><div class="hcopy"><div class="eyebrow">Organizza, parti, vivi, ricorda</div><h1>Voge <b>Memories</b></h1><p>Non soltanto chilometri, ma ricordi.</p></div></div>
+  <div class="stack" style="margin-top:14px">
+    <form class="card" id="meForm">
+      <div class="chead"><div class="cico"><svg><use href="#i-image"/></svg></div><div class="grow"><h2>Una nuova avventura</h2><p>Le foto restano sul telefono, non vengono pubblicate.</p></div></div>
+      <label class="field"><span>Titolo</span><input type="text" id="meTitle" maxlength="90" required></label>
+      <div class="fgrid"><label class="field"><span>Data</span><input type="date" id="meDate" required></label><label class="field"><span>Chilometri</span><input type="number" id="meKm" min="0" max="100000" step="any"></label></div>
+      <label class="field"><span>Luogo</span><input type="text" id="mePlace" maxlength="120"></label>
+      <label class="field"><span>Compagni di viaggio</span><input type="text" id="mePeople" maxlength="120"></label>
+      <label class="field"><span>Il tuo racconto</span><textarea id="meStory" maxlength="4000" placeholder="Quello che vuoi ricordare…"></textarea></label>
+      <div class="field" style="margin-top:14px"><span class="flabel">Foto (fino a 4 per ricordo)</span>
+        <label class="photo-drop" for="meFiles"><svg><use href="#i-photo"/></svg>Aggiungi foto</label>
+        <input type="file" id="meFiles" accept="image/*" multiple hidden>
+        <div class="ad-photos" id="mePreview" style="margin-top:10px"></div>
+      </div>
+      <label class="field"><span>Foto di copertina</span><select id="meCover"><option value="0">Prima foto</option></select></label>
+      <button class="btn pri block" id="meSave" style="margin-top:16px"><svg><use href="#i-check"/></svg>Salva ricordo</button>
+      <button class="btn ghost block" type="button" id="meNew" style="margin-top:10px"><svg><use href="#i-plus"/></svg>Nuovo ricordo</button>
+      <p class="status" id="meMsg"></p>
+    </form>
+    <div class="card">
+      <div class="chead"><div class="cico"><svg><use href="#i-folder"/></svg></div><div class="grow"><h2>Il mio album</h2><p id="meCount"></p></div></div>
+      <div style="display:flex;gap:10px"><select id="meYear" style="flex:1"><option value="">Tutti gli anni</option></select><button class="btn ghost" type="button" id="mePrint"><svg><use href="#i-print"/></svg>Album PDF</button></div>
+      <div class="ad-list" id="meList" style="margin-top:14px"></div>
+    </div>
+  </div>
+</section>
+
+</div><!-- #app -->
+
+<nav class="tabbar" aria-label="Navigazione"><div class="tb">
+  <button class="active" data-go="home" type="button"><img src="icons/nav-home.png" alt=""><span>Home</span></button>
+  <button data-go="hub" type="button"><img src="icons/nav-tools.png" alt=""><span>Strumenti</span></button>
+  <button data-go="parking" type="button"><img src="icons/nav-parking.png" alt=""><span>Parcheggio</span></button>
+  <button data-go="garage" type="button"><img src="icons/nav-garage.png" alt=""><span>Garage</span></button>
+  <button data-go="library" type="button"><img src="icons/nav-guide.png" alt=""><span>Guide</span></button>
+</div></nav>
+
+<!-- live view: the native video is drawn under the transparent .lvideo -->
+<div class="live" id="live">
+  <div class="ltop"><button class="iconbtn" type="button" id="liveClose" aria-label="Chiudi" style="background:#1d1d1d"><svg><use href="#i-close"/></svg></button><div class="tt"><b>Diretta dashcam</b><small id="liveSub">Collegamento…</small></div></div>
+  <div class="lvideo" id="liveVideo"><span class="rec"><i></i>LIVE</span><button class="iconbtn lexit" type="button" id="liveExitFull" aria-label="Esci da schermo intero"><svg><use href="#i-close"/></svg></button><div class="lmsg" id="liveMsg"></div></div>
+  <div class="lctl">
+    <div class="seg" id="liveCam"><button class="on" data-v="front" type="button">Anteriore</button><button data-v="rear" type="button">Posteriore</button></div>
+    <div class="lbtns"><button class="btn pri" type="button" id="liveShot"><svg><use href="#i-photo"/></svg>Foto</button><button class="btn" type="button" id="liveFull"><svg><use href="#i-expand"/></svg>Schermo intero</button></div>
+    <p class="lnote">Guarda la diretta solo a scooter fermo. La dashcam continua a registrare sulla microSD.</p>
+  </div>
+</div>
+
+<!-- weather sheet -->
+<div class="sheet" id="weatherSheet" role="dialog" aria-label="Meteo">
+  <div class="grab"></div>
+  <h3>Previsioni e località</h3>
+  <p class="small">Posizione facoltativa: a Open-Meteo inviamo coordinate arrotondate a circa 1 km. La posizione del parcheggio non viene condivisa.</p>
+  <div class="hours" id="icForecast"></div>
+  <div class="divider"></div>
+  <button class="btn pri block" type="button" id="icGPS"><svg><use href="#i-gps"/></svg>Usa la mia posizione GPS</button>
+  <form id="icCityForm" style="display:flex;gap:8px;margin-top:10px"><input type="search" id="icCity" maxlength="80" placeholder="Oppure cerca, es. Bari" required style="flex:1"><button class="btn soft" style="min-height:50px">Cerca</button></form>
+  <p class="status" id="icSearchStatus"></p>
+  <div class="chips" id="icCityResults" style="margin-top:10px"></div>
+  <button class="btn danger-soft block sm" type="button" id="icClear" style="margin-top:14px">Disattiva meteo e cancella località</button>
+  <p class="hint">Previsioni modellistiche, non allerte ufficiali. Consulta la <a href="https://www.protezionecivile.gov.it/it/" target="_blank" rel="noopener noreferrer">Protezione Civile</a> prima di partire in condizioni avverse. Dati meteo: <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> (CC BY 4.0).</p>
+</div>
+
+<!-- profile sheet -->
+<form class="sheet" id="riderEditor" role="dialog" aria-label="Profilo">
+  <div class="grab"></div>
+  <h3>Il tuo profilo</h3>
+  <p class="small" style="margin-bottom:14px">Foto e nickname restano sul telefono. Il backup del Garage include anche il profilo.</p>
+  <label class="field"><span>Il tuo nickname</span><input type="text" id="riderNickname" maxlength="40" autocomplete="nickname" placeholder="Es. VogeRider"></label>
+  <div class="field" style="margin-top:14px"><span class="flabel">Foto dello scooter</span>
+    <div class="pframe" id="photoFrame" hidden><img id="riderPreview" alt=""></div>
+    <div class="btn-grid" style="margin-top:10px"><button class="btn soft" type="button" id="riderChoose"><svg><use href="#i-photo"/></svg>Scegli foto</button><button class="btn ghost" type="button" id="riderRemove">Rimuovi</button></div>
+    <input type="file" id="riderFile" accept="image/*" hidden>
+  </div>
+  <div id="photoControls" hidden style="margin-top:12px">
+    <label class="field"><span>Inquadratura</span><select id="photoFit"><option value="contain">Foto intera</option><option value="cover">Riempi il riquadro</option></select></label>
+    <label class="field"><span>Zoom</span><input type="range" id="photoZoom" min="1" max="2.5" step="0.05" value="1"></label>
+    <div class="fgrid"><label class="field"><span>Orizzontale</span><input type="range" id="photoX" min="0" max="100" value="50"></label><label class="field"><span>Verticale</span><input type="range" id="photoY" min="0" max="100" value="50"></label></div>
+    <button class="linkbtn" type="button" id="photoReset" style="margin-top:8px">Ripristina inquadratura</button>
+  </div>
+  <p class="status" id="riderStatus"></p>
+  <div class="btn-grid" style="margin-top:14px"><button class="btn ghost" type="button" id="riderCancel">Annulla</button><button class="btn pri" id="riderSave">Salva profilo</button></div>
+</form>
+
+<!-- generic sheet (dialogs, actions, player) -->
+<div class="sheet" id="sheet" role="dialog"><div class="grab"></div><div id="sheetBody"></div></div>
+<div class="scrim" id="scrim"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="selbar" id="selbar" hidden><div class="in"><span id="selCount">0 selezionati</span><button class="btn ghost sm" type="button" id="selCancel">Annulla</button><button class="btn pri sm" type="button" id="selDownload"><svg><use href="#i-down"/></svg>Scarica</button></div></div>
+
+<div id="printArea"><pre id="printBody"></pre><div id="journeyPrint"></div></div>
+
+<script src="js/platform.js"></script>
+<script src="js/core.js"></script>
+<script src="js/weather.js"></script>
+<script src="js/rescue.js"></script>
+<script src="js/adventure.js"></script>
+<script src="js/dashcam.js"></script>
+</body>
+</html>

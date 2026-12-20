@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="it" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Licenza e crediti · Voge Pocket</title>
+<link rel="stylesheet" href="../css/app.css">
+<style>
+.screen{display:block;padding-top:8px}
+pre{white-space:pre-wrap;word-break:break-word;font:12.5px/1.5 ui-monospace,"Roboto Mono",monospace;color:var(--tx2);background:var(--s2);border-radius:16px;padding:14px;max-height:none}
+</style>
+<script>try{var t=localStorage.getItem('vogePocket26.appearanceTheme')||'dark';document.documentElement.dataset.theme=t==='light'?'light':'dark';if(window.VogeNative)document.documentElement.classList.add('native')}catch(e){}</script>
+</head>
+<body>
+<div id="app"><section class="screen">
+  <div style="display:flex;align-items:center;gap:10px;margin:6px 0 14px"><a class="iconbtn" href="../index.html#settings" style="background:var(--s2);color:var(--tx)" aria-label="Indietro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 8 12l7 7"/></svg></a><h1 class="h2">Licenza e crediti</h1></div>
+  <div class="stack">
+    <div class="card">
+      <h2 class="h2">Voge Pocket</h2>
+      <p class="small" style="margin-top:8px">Progetto indipendente della community «Possessori Voge Sfida SR450X Italia». Voge e SR450X sono marchi dei rispettivi titolari; l'app non è affiliata né approvata da Voge.</p>
+      <p class="small" style="margin-top:8px">Voge Pocket è software libero: puoi ridistribuirlo e modificarlo secondo la GNU Affero General Public License versione 3 o successiva. Il codice sorgente completo è disponibile su richiesta agli amministratori della community e nel repository del progetto.</p>
+      <p class="small" style="margin-top:8px">Il collegamento alla dashcam usa codice adattato da progetti open source distribuiti con la stessa licenza: le attribuzioni sono riportate qui sotto.</p>
+    </div>
+    <div class="card"><h2 class="h2">Componenti</h2><p class="small" style="margin-top:8px;white-space:pre-line">Studio video: Mediabunny (Mozilla Public License 2.0).
+Caratteri: Inter e Barlow Condensed (SIL Open Font License 1.1).
+Dati meteo: Open-Meteo (CC BY 4.0).
+Voge Rescue: progetto ideato da Maurizio T.</p></div>
+    <details class="acc"><summary>Attribuzioni (NOTICE)</summary><div class="accb"><pre id="notice">Caricamento…</pre></div></details>
+    <details class="acc"><summary>GNU Affero General Public License v3</summary><div class="accb"><pre id="license">Caricamento…</pre></div></details>
+    <details class="acc"><summary>Licenza dei caratteri (OFL)</summary><div class="accb"><pre id="ofl">Caricamento…</pre></div></details>
+  </div>
+</section></div>
+<script>
+for(const [id,f] of [['notice','NOTICE.txt'],['license','LICENSE.txt'],['ofl','LICENSE-Inter.txt']])fetch(f).then(r=>r.text()).then(t=>{document.getElementById(id).textContent=t}).catch(()=>{document.getElementById(id).textContent='Testo non disponibile.'});
+window.VogeApp={back(){location.replace('../index.html#settings');return 'handled'}};
+try{window.VogeNative&&VogeNative.setTheme(document.documentElement.dataset.theme==='light'?'#eff2ec':'#0a0e0d',document.documentElement.dataset.theme)}catch(e){}
+</script>
+</body>
+</html>
