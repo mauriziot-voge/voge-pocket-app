@@ -86,6 +86,7 @@ public final class MainActivity extends Activity {
             getOnBackInvokedDispatcher().registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, backCallback);
         }
         TimerAlarm.createChannels(this);
+        DeadlineAlarm.createChannel(this);
         web.loadUrl(ORIGIN + "index.html" + pageFrom(getIntent()));
     }
 

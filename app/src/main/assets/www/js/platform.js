@@ -59,7 +59,7 @@ function closeFixedSheets(){document.querySelectorAll('.sheet.on').forEach(s=>{i
 function closeAll(){if($('sheet').classList.contains('on'))Pocket.sheet.close();closeFixedSheets();$('scrim').classList.remove('on');openSheet=null}
 $('scrim').addEventListener('click',()=>{if(openSheet&&openSheet.id==='sheet')Pocket.sheet.close();else if(openSheet){openSheet.classList.remove('on');$('scrim').classList.remove('on');const f=openSheet._onClose;openSheet=null;if(f)f()}});
 
-const TAB_OF={home:'home',hub:'hub',parking:'parking',garage:'garage',library:'library'};
+const TAB_OF={home:'home',hub:'hub',parking:'parking',garage:'garage',library:'library',deadline:'garage'};
 const ROOTS=new Set(Object.keys(TAB_OF));
 const stack=[];
 function show(page){

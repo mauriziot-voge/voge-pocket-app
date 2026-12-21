@@ -235,6 +235,10 @@ final class Bridge {
         } catch (NumberFormatException ignored) { }
     }
 
+    @JavascriptInterface public void deadlinesSet(String json) {
+        DeadlineAlarm.update(activity, json);
+    }
+
     @JavascriptInterface public void timerCancel() {
         TimerAlarm.cancel(activity);
     }

@@ -53,6 +53,7 @@
 <symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2" fill="currentColor"/><circle cx="4.5" cy="12" r="1.2" fill="currentColor"/><circle cx="4.5" cy="18" r="1.2" fill="currentColor"/></symbol>
 <symbol id="i-backup" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v10m-4-4 4 4 4-4M4 15v3.5A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5V15"/></symbol>
 <symbol id="i-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4.5m-4 4 4-4 4 4M4 15v3.5A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5V15"/></symbol>
+<symbol id="i-cal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4m8-4v4"/><rect x="7" y="13" width="3.2" height="3.2" rx=".8" fill="currentColor" stroke="none"/></symbol>
 <symbol id="i-scooter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="17" r="3"/><circle cx="18.5" cy="17" r="3"/><path d="M8.5 17h6l2.5-8.5 1.5-4M15 4.5h4M2 12.5c2-1.5 6-1.5 8.5 1L14.5 17"/></symbol>
 </defs>
 </svg>
@@ -90,6 +91,19 @@
       </div>
       <div class="wx-foot"><span class="netdot" id="icNet">Rete</span><span style="display:flex;gap:8px"><button class="btn sm ghost" type="button" id="icOpen">Previsioni</button><button class="btn sm soft" type="button" id="icRefresh"><svg><use href="#i-refresh"/></svg>Aggiorna</button></span></div>
       <p class="status" id="icStatus"></p>
+    </div>
+
+    <div class="card dl-home" id="dlHome">
+      <button class="dl-head" id="dlToggle" type="button">
+        <span class="dl-ico"><svg><use href="#i-cal"/></svg></span>
+        <span class="dl-main"><small>Voge Deadline <span class="pill danger" id="dlHomeBadge" hidden></span></small><b id="dlHomeTitle">Le tue scadenze</b><span class="dl-sub" id="dlHomeSub"></span></span>
+        <span class="dl-count" id="dlHomeCount"></span>
+        <svg class="dl-chev" id="dlHomeChev"><use href="#i-chev"/></svg>
+      </button>
+      <div class="dl-more" id="dlHomeMore" hidden>
+        <div id="dlHomeList" class="dl-list"></div>
+        <div class="btn-grid" style="margin-top:10px"><button class="btn soft sm" id="dlHomeOpen" type="button">Apri scadenzario</button><button class="btn ghost sm" id="dlHomeAdd" type="button"><svg><use href="#i-plus"/></svg>Aggiungi</button></div>
+      </div>
     </div>
 
     <button class="feature" type="button" data-go="dashcam" style="--fp:50% 62%">
@@ -161,6 +175,7 @@
     <button class="row" data-go="memories" type="button"><span class="thumb"><img src="art/memories.webp" alt=""></span><span class="txt"><strong>Voge Memories</strong><small>Conserva i tuoi ricordi</small></span><svg class="chev"><use href="#i-chev"/></svg></button>
   </div></div>
   <div class="group"><h3>Assistenza e documenti</h3><div class="card list">
+    <button class="row" data-go="deadline" type="button"><span class="thumb"><img src="art/deadline.webp" alt=""></span><span class="txt"><strong>Voge Deadline</strong><small>Scadenze, rinnovi e avvisi sul telefono</small></span><svg class="chev"><use href="#i-chev"/></svg></button>
     <button class="row" data-go="assist" type="button"><span class="thumb"><img src="art/assist.webp" alt=""></span><span class="txt"><strong>Ho un problema</strong><small>Indicazioni per sintomo e priorità</small></span><svg class="chev"><use href="#i-chev"/></svg></button>
     <button class="row" data-go="report" type="button"><span class="thumb"><img src="art/report.webp" alt=""></span><span class="txt"><strong>Scheda officina</strong><small>Prepara e stampa la segnalazione</small></span><svg class="chev"><use href="#i-chev"/></svg></button>
     <button class="row" data-go="library" type="button"><span class="thumb"><img src="art/library.webp" alt=""></span><span class="txt"><strong>Biblioteca Voge</strong><small>Guide, accessori e video</small></span><svg class="chev"><use href="#i-chev"/></svg></button>
@@ -311,6 +326,11 @@
       <div class="btn-row" id="garageLinks" style="margin-top:12px"></div>
     </div>
     <div class="card">
+      <div class="chead"><div class="cico"><svg><use href="#i-cal"/></svg></div><div class="grow"><h2>Scadenze</h2><p>Le prossime da Voge Deadline.</p></div></div>
+      <div class="dl-list" id="dlGarageList"></div>
+      <button class="btn soft block sm" type="button" data-go="deadline" style="margin-top:12px">Apri Voge Deadline<svg><use href="#i-chev"/></svg></button>
+    </div>
+    <div class="card">
       <div class="chead"><div class="cico"><svg><use href="#i-list"/></svg></div><div class="grow"><h2>Dati del mezzo</h2><p>I campi non sono preimpostati.</p></div></div>
       <label class="field"><span>Soprannome scooter</span><input type="text" id="gName" placeholder="Il mio Voge"></label>
       <div class="fgrid"><label class="field"><span>Km attuali</span><input type="number" id="gKm" inputmode="numeric" min="0" placeholder="1500"></label><label class="field"><span>Prossimo tagliando (km)</span><input type="number" id="gNext" inputmode="numeric" min="0" placeholder="Da libretto"></label></div>
@@ -326,11 +346,29 @@
       <div class="btn-grid"><a class="btn danger" href="tel:112"><svg><use href="#i-phone"/></svg>112 Emergenze</a><a class="btn soft hide" id="callGarage" href="#"><svg><use href="#i-phone"/></svg>Assistenza</a></div>
     </div>
     <div class="card">
-      <div class="chead"><div class="cico"><svg><use href="#i-backup"/></svg></div><div class="grow"><h2>Backup del tuo Pocket</h2><p>Un file con profilo e dati del mezzo. Compatibile con il backup del sito Voge Pocket.</p></div></div>
+      <div class="chead"><div class="cico"><svg><use href="#i-backup"/></svg></div><div class="grow"><h2>Backup del tuo Pocket</h2><p>Un file con profilo, dati del mezzo e scadenze. Compatibile con il backup del sito Voge Pocket.</p></div></div>
       <div class="btn-grid"><button class="btn soft" type="button" id="backup"><svg><use href="#i-backup"/></svg>Esporta</button><button class="btn ghost" type="button" id="restoreBtn"><svg><use href="#i-upload"/></svg>Importa</button></div>
       <input type="file" id="restoreFile" accept="application/json,.json" hidden>
       <p class="status" id="backupStatus"></p>
     </div>
+  </div>
+</section>
+
+<!-- ============ DEADLINE ============ -->
+<section class="screen" id="deadline" data-title="Voge Deadline">
+  <div class="sbar"><button class="iconbtn" data-back type="button" aria-label="Indietro"><svg><use href="#i-back"/></svg></button><span class="stitle">Voge Deadline</span></div>
+  <div class="hero" style="--fp:50% 58%"><img src="art/garage.webp" alt=""><div class="dl-cal"><span id="dlHeroMon">GEN</span><b id="dlHeroDay">1</b><small id="dlHeroLbl">Nessuna</small></div><div class="hcopy"><div class="eyebrow">Scadenzario intelligente</div><h1>Voge <b>Deadline</b></h1><p>Assicurazione, bollo, revisione, tagliando e tutto il resto, con avviso sul telefono.</p></div></div>
+  <div class="stack" style="margin-top:14px">
+    <div class="card">
+      <div class="stats"><div class="stat"><small>Prossima</small><b id="dlNext">—</b></div><div class="stat"><small>Entro 30 gg</small><b id="dlMonth">0</b></div><div class="stat" id="dlOverStat"><small>Scadute</small><b id="dlOver">0</b></div></div>
+      <p class="small" id="dlKm" style="margin-top:10px"></p>
+      <button class="btn pri block" type="button" id="dlAdd" style="margin-top:12px"><svg><use href="#i-plus"/></svg>Aggiungi scadenza</button>
+    </div>
+    <div class="sec-title" style="margin:10px 2px 0"><div><h2>In arrivo</h2><p>Tocca una scadenza per registrare il rinnovo o modificarla.</p></div></div>
+    <div class="dl-list" id="dlList"></div>
+    <div class="notice info"><svg><use href="#i-bell"/></svg><span id="dlNotify"></span></div>
+    <div class="card"><div class="chead"><div class="cico"><svg><use href="#i-folder"/></svg></div><div class="grow"><h2>Storico</h2><p>Rinnovi e interventi registrati, anno per anno.</p></div></div><div id="dlHistory"></div></div>
+    <p class="hint">Le scadenze restano sul telefono e sono incluse nel backup del Garage. Controlla sempre date e importi sui documenti ufficiali.</p>
   </div>
 </section>
 
@@ -459,14 +497,14 @@
   <div class="stack" style="margin-top:16px">
     <div class="card" style="padding:6px 16px">
       <div class="setrow"><span class="si"><svg><use href="#i-moon"/></svg></span><span class="st"><b>Tema</b><small>Resta su questo telefono</small></span><select id="themeSelect"><option value="dark">Scuro</option><option value="light">Chiaro</option><option value="auto">Automatico</option></select></div>
-      <div class="setrow"><span class="si"><svg><use href="#i-star"/></svg></span><span class="st"><b>Preferito in Home</b><small>Scorciatoia sotto il saluto</small></span><select id="favoriteSelect"><option value="">Nessuno</option><option value="check">Parto adesso</option><option value="assist">Ho un problema</option><option value="tools">Autonomia e costi</option><option value="library">Biblioteca Voge</option><option value="garage">Il mio SR450X</option><option value="report">Scheda officina</option><option value="parking">Dove ho parcheggiato?</option><option value="timer">Timer parcheggio</option><option value="trip">Voge Trip Lab</option><option value="duo">Voge Duo</option><option value="sunset">Voge Sunset</option><option value="memories">Voge Memories</option><option value="dashcam">Dashcam</option></select></div>
+      <div class="setrow"><span class="si"><svg><use href="#i-star"/></svg></span><span class="st"><b>Preferito in Home</b><small>Scorciatoia sotto il saluto</small></span><select id="favoriteSelect"><option value="">Nessuno</option><option value="check">Parto adesso</option><option value="assist">Ho un problema</option><option value="tools">Autonomia e costi</option><option value="library">Biblioteca Voge</option><option value="garage">Il mio SR450X</option><option value="report">Scheda officina</option><option value="parking">Dove ho parcheggiato?</option><option value="timer">Timer parcheggio</option><option value="trip">Voge Trip Lab</option><option value="duo">Voge Duo</option><option value="sunset">Voge Sunset</option><option value="memories">Voge Memories</option><option value="dashcam">Dashcam</option><option value="deadline">Voge Deadline</option></select></div>
       <button class="setrow" type="button" id="settingsProfile"><span class="si"><svg><use href="#i-user"/></svg></span><span class="st"><b>Profilo</b><small>Foto, nickname e inquadratura</small></span><svg class="chev" style="width:20px;height:20px;color:var(--mu)"><use href="#i-chev"/></svg></button>
       <button class="setrow" type="button" id="settingsWeather"><span class="si"><svg><use href="#i-cloud"/></svg></span><span class="st"><b>Località e meteo</b><small>GPS o ricerca della località</small></span><svg class="chev" style="width:20px;height:20px;color:var(--mu)"><use href="#i-chev"/></svg></button>
       <button class="setrow" type="button" id="settingsNotify"><span class="si"><svg><use href="#i-bell"/></svg></span><span class="st"><b>Notifiche del timer</b><small id="notifyState">Avviso a fine sosta anche ad app chiusa</small></span><svg class="chev" style="width:20px;height:20px;color:var(--mu)"><use href="#i-chev"/></svg></button>
       <p class="status" id="settingsStatus"></p>
     </div>
     <div class="card">
-      <div class="chead"><div class="cico"><svg><use href="#i-backup"/></svg></div><div class="grow"><h2>Backup</h2><p>Due file separati: Garage (profilo e mezzo) e Avventure (Trip Lab, Duo, Sunset e Memories con le foto).</p></div></div>
+      <div class="chead"><div class="cico"><svg><use href="#i-backup"/></svg></div><div class="grow"><h2>Backup</h2><p>Due file separati: Garage (profilo, mezzo e scadenze) e Avventure (Trip Lab, Duo, Sunset e Memories con le foto).</p></div></div>
       <button class="btn ghost block" type="button" id="settingsBackup" style="margin-bottom:10px"><svg><use href="#i-scooter"/></svg>Backup del Garage</button>
       <div class="btn-grid"><button class="btn soft" type="button" id="adExport"><svg><use href="#i-backup"/></svg>Esporta avventure</button><button class="btn ghost" type="button" id="adImport"><svg><use href="#i-upload"/></svg>Importa avventure</button></div>
       <input type="file" id="adFile" accept="application/json,.json" hidden>
@@ -689,6 +727,7 @@
 <script src="js/weather.js"></script>
 <script src="js/rescue.js"></script>
 <script src="js/adventure.js"></script>
+<script src="js/deadline.js"></script>
 <script src="js/dashcam.js"></script>
 </body>
 </html>
