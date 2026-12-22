@@ -37,6 +37,12 @@
             </intent-filter>
         </activity>
 
+        <activity
+            android:name=".PlayerActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode"
+            android:screenOrientation="fullSensor" />
+
         <receiver android:name=".TimerAlarm" android:exported="false" />
 
         <receiver android:name=".DeadlineAlarm" android:exported="false" />

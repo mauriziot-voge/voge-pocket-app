@@ -55,6 +55,8 @@ final class Dashcam {
     private final DvrMirrorConnection mirror;
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
     private final Map<String, CameraDvr.Clip> clips = new ConcurrentHashMap<>();
+    /** Last network that reached the dashcam, for the video player. */
+    static volatile Network lastCamera;
     private final Handler main = new Handler(Looper.getMainLooper());
     private ConnectivityManager.NetworkCallback watch;
     private Future<?> job;
@@ -110,7 +112,9 @@ final class Dashcam {
 
     Network network() throws IOException {
         Network requested = mirror.network();
-        return requested != null ? requested : DvrNetwork.requireCameraWifi(connections);
+        Network found = requested != null ? requested : DvrNetwork.requireCameraWifi(connections);
+        lastCamera = found;
+        return found;
     }
 
     String status() {

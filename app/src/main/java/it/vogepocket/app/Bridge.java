@@ -165,6 +165,20 @@ final class Bridge {
         activity.arm(uris);
     }
 
+    @JavascriptInterface public void playVideo(String json) {
+        try {
+            JSONObject item = new JSONObject(json);
+            String name = item.optString("title", "Filmato");
+            String uri = item.optString("uri", "");
+            String path = item.optString("path", "");
+            Intent intent;
+            if (uri.startsWith("content://")) intent = PlayerActivity.forUri(activity, uri, name);
+            else if (path.startsWith("/SD/")) intent = PlayerActivity.forDashcam(activity, path, name);
+            else return;
+            activity.runOnUiThread(() -> activity.startActivity(intent));
+        } catch (Exception ignored) { }
+    }
+
     @JavascriptInterface public String openLicense() {
         return "";
     }
