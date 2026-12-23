@@ -1,0 +1,89 @@
+=== 19:25:22 simulators
+=== 19:25:40 install
+
+Install command complete in 462 ms
+16: wlan0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc mq state UP group default qlen 1000
+    inet 10.0.2.16/24 brd 10.0.2.255 scope global wlan0
+       valid_lft forever preferred_lft forever
+  enabled: true
+  state: ON
+  time since enabled: 00:00:06.110
+phone ip 10.0.2.16
+=== 19:26:47 first launch
+NOT FOUND 'Strumenti'
+NOT FOUND 'Garage'
+NOT FOUND 'Guide'
+NOT FOUND 'Parcheggio'
+NOT FOUND 'Home'
+NOT FOUND 'Android Auto sul TFT'
+NOT FOUND 'Torna alla schermata'
+=== 19:29:53 connect
+NOT FOUND 'Home'
+NOT FOUND 'Android Auto sul TFT'
+NOT FOUND 'Collega al TFT'
+NOT FOUND 'Inquadra il QR'
+NOT FOUND 'Home'
+NOT FOUND 'Android Auto sul TFT'
+=== 19:32:40 voice
+NOT FOUND 'Prova il microfono'
+NOT FOUND 'Inizia la prova'
+=== 19:33:41 camera
+NOT FOUND 'Attiva la dashcam'
+NOT FOUND 'Anteriore'
+NOT FOUND 'Posteriore'
+NOT FOUND 'Tutte e due'
+NOT FOUND 'Home'
+NOT FOUND 'Android Auto sul TFT'
+NOT FOUND 'Wi‑Fi della dashcam'
+NOT FOUND 'Prova la diretta doppia'
+NOT FOUND 'Home'
+NOT FOUND 'Android Auto sul TFT'
+NOT FOUND 'Wi‑Fi della dashcam'
+NOT FOUND 'Prova la diretta doppia'
+NOT FOUND 'Home'
+NOT FOUND 'Android Auto sul TFT'
+NOT FOUND 'Mappa e retro'
+NOT FOUND 'Mappa'
+=== 19:42:08 Voge Pocket while the TFT is on
+NOT FOUND 'Mappa e davanti'
+NOT FOUND 'Torna a Voge Pocket'
+19:25:22.798 [PROBE] listening on 0.0.0.0:10930 - tap Connect in the app
+NOT FOUND 'Strumenti'
+NOT FOUND 'Dashcam SR450X'
+NOT FOUND 'Anteriore · Posteriore'
+NOT FOUND 'Lasciala sul TFT'
+NOT FOUND 'Anteriore · Posteriore'
+NOT FOUND 'Usala qui'
+19:25:22.798 [PROBE] listening on 0.0.0.0:10930 - tap Connect in the app
+NOT FOUND 'Home'
+NOT FOUND 'Android Auto sul TFT'
+NOT FOUND 'Home'
+NOT FOUND 'Android Auto sul TFT'
+=== 19:46:25 screen off for 20 s
+19:25:22.798 [PROBE] listening on 0.0.0.0:10930 - tap Connect in the app
+19:25:22 [fake-aa] head unit server on 5277
+=== 19:46:47 stop
+NOT FOUND 'Home'
+NOT FOUND 'Android Auto sul TFT'
+NOT FOUND 'Scollega'
+=== 19:47:47 settings pages
+NOT FOUND 'Impostazioni'
+NOT FOUND 'Comandi dal telefono'
+NOT FOUND 'Immagine sul TFT'
+NOT FOUND 'Collegamento'
+NOT FOUND 'Telecomandino e tasti'
+NOT FOUND 'Dashcam'
+NOT FOUND 'Scooter abbinato'
+NOT FOUND 'Filmati della dashcam'
+=== 19:49:47 second connection: Android Auto only, although the dashcam was on
+NOT FOUND 'Orologio del TFT'
+NOT FOUND 'Ora continua'
+NOT FOUND 'Home'
+NOT FOUND 'Android Auto sul TFT'
+NOT FOUND 'Collega al TFT'
+NOT FOUND 'Home'
+NOT FOUND 'Android Auto sul TFT'
+=== 19:52:45 activities
+=== 19:52:45 video received by the TFT
+-rw-r--r-- 1 runner runner 0 Dec 23 19:25 /home/runner/work/voge-pocket-app/voge-pocket-app/test-out/tft.h264
+stream,0,0,N/A

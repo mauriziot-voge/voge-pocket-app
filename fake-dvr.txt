@@ -1,0 +1,5 @@
+19:25:23 [DVR] fake Voge DVR up: http :80, rtsp :554/liveRTSP/v1 — Ctrl+C to quit
+19:36:09 [DVR] mode src2
+19:36:09 [HTTP] 127.0.0.1 "GET /mode?value=src2 HTTP/1.1" 200 -
+19:38:26 [DVR] mode live
+19:38:26 [HTTP] 127.0.0.1 "GET /mode?value=live HTTP/1.1" 200 -
