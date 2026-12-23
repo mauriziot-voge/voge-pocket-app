@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- v2.4: custom dashboard on the dash -->
+    <string name="dash_coolant">Refrigerante</string>
+    <string name="dash_throttle">Acceleratore</string>
+    <string name="dash_battery">Batteria</string>
+    <string name="dash_no_obd">Nessun dato OBD</string>
+    <string name="dash_need_stream">Collega prima la moto: Android Auto non è ancora sul quadro</string>
+    <string name="dash_shortcut">Dashboard</string>
+    <string name="controls_dash_title">Dashboard</string>
+    <string name="controls_dash_desc">Mostra sul quadro, al posto di Android Auto, velocità, orologio e viaggio dal GPS del telefono, batteria del telefono, temperatura esterna e altitudine.</string>
+    <string name="controls_dash_show">Mostra il dashboard sul quadro</string>
+    <string name="controls_dash_hide">Torna ad Android Auto</string>
+    <string name="controls_dash_start">Parti dal dashboard quando la moto si collega</string>
+    <string name="controls_dash_fields">Campi visibili</string>
+    <string name="controls_dash_design">Stile della dashboard</string>
+    <string name="dash_design_sport">Sport</string>
+    <string name="dash_design_racing">Racing</string>
+    <string name="dash_design_touring">Touring</string>
+    <string name="controls_dash_card_order">Ordine delle schede</string>
+    <string name="controls_dash_card_order_title">Ordine delle schede</string>
+    <string name="controls_dash_card_up">Sposta su</string>
+    <string name="controls_dash_card_down">Sposta giù</string>
+    <string name="controls_dash_accent">Colore principale</string>
+    <string name="controls_dash_accent_title">Colore principale</string>
+    <string name="controls_dash_accent_style">Colore dello stile</string>
+<string-array name="dash_obd_field_names">
+        <item>RPM</item><item>Velocità</item><item>Liquido refrigerante</item><item>Tensione</item><item>Carico calcolato</item><item>Temperatura aspirazione</item><item>Pressione barometrica</item><item>Carico assoluto</item><item>Throttle</item>
+    </string-array>
+    <string name="controls_dash_nav_arrow">Freccia della prossima svolta</string>
+    <string name="controls_dash_nav_arrow_hint">Legge la prossima svolta da Android Auto così che la dashboard possa mostrarla. Ha effetto la prossima volta che ti colleghi.</string>
+</resources>

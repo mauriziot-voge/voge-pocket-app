@@ -1,0 +1,59 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 Alexandru <https://alexandru.rocks> and the OpenCfMoto contributors.
+// Part of OpenCfMoto. Free software under the GNU AGPL v3 or later; see LICENSE and NOTICE.
+package dev.zanderp.opencfmoto
+
+import android.app.Application
+import android.content.Context
+
+/** Process entry — installs crash capture before any Activity runs. */
+class OpenCfMotoApp : Application() {
+    override fun attachBaseContext(base: Context) {
+        super.attachBaseContext(base)
+        try { EarlyCrash.install(base) } catch (_: Throwable) {}
+    }
+
+    /** 2.6.1 · log memory warnings and let picture caches go ([MemWatch]). */
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        try { MemWatch.onTrimMemory(level) } catch (_: Throwable) {}
+    }
+
+    override fun onCreate() {
+        super.onCreate()
+        try {
+            LogBus.includeSecrets = AppSettings.includeSecretsInLogs(this)
+        } catch (_: Exception) {
+        }
+        CrashGuard.install(this)
+        SearchKeyGuard.install(this)
+        RideThemeStore.install(this)
+        AppVisibility.init(this)
+        it.vogepocket.app.Tft.link = TftLink(this)
+        AutoPark.init(this)
+        // Throwable: a failure while loading the group classes is an Error, and it must never keep the app from opening.
+        CrashGuard.hydrateLogBus(this)
+        TriggerTrace.init(this)
+        DiskLog.init(this)
+        try {
+            AppSettings.applyToHolder(this)
+            TurnHaptics.load(this)
+            NavFeed.load(this)
+            RideStop.install()
+        } catch (_: Exception) {
+        }
+        // After hydrate so Share Logs still show prior crash, then stamp this process build.
+        LogBus.logSessionBanner()
+        LogBus.log(LogStoreLogic.startupLine(DiskLog.entries()))
+        TriggerTrace.replay(this)
+        try { LastExit.check(this) } catch (_: Exception) {}
+        try { TripRecorder.recoverAtStart(this) } catch (_: Exception) {}
+        AppHttp.init(this)
+        ConnectSound.init(this)
+        ConnectWidget.init(this)
+        try {
+            AnonymousTelemetry.onAppStart(this)
+        } catch (_: Exception) {
+        }
+    }
+}

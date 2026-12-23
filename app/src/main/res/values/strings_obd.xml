@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- v2.4 test: OBD reader (ELM327) -->
+    <string name="obd_entry">🔌 Lettore OBD (prova)</string>
+    <string name="obd_title">Lettore OBD (prova)</string>
+    <string name="obd_no_adapter">Nessun adattatore OBD associato trovato.\n\nAssocia prima l\'ELM327 in Android → Bluetooth (PIN di solito 1234 o 0000) e chiudi altre app OBD (Torque). Associati ora: %1$s</string>
+    <string name="obd_pick_other">Scegli dall\'elenco dei dispositivi associati</string>
+    <string name="obd_pick_title">Qual è l\'adattatore OBD?</string>
+    <string name="obd_intro">Legge la centralina motore tramite %1$s: quali dati offre, i valori attuali, i codici di errore memorizzati e 20 s di giri, velocità, temperatura e acceleratore dal vivo.\n\nSolo lettura: non cancella mai codici e non invia nulla alla moto. Quadro acceso (meglio a motore acceso) e Torque chiuso.</string>
+    <string name="obd_start">Avvia</string>
+    <string name="obd_connecting">Connessione all\'adattatore…</string>
+    <string name="obd_fail_link">Impossibile connettersi all\'adattatore. È associato, alimentato (quadro acceso) e non usato da un\'altra app?</string>
+    <string name="obd_fail_ecu">L\'adattatore ha risposto ma la centralina motore no. Accendi il quadro (o avvia il motore) e riprova.</string>
+    <string name="obd_share_hint">È tutto anche nel registro: ❓ Aiuto → Condividi registri.</string>
+    <string name="obd_live_on">Usa questo adattatore durante la proiezione</string>
+    <string name="obd_live_off">Non usarlo più durante la proiezione</string>
+    <string name="obd_live_enabled">Lettura di %1$s durante la proiezione: motore acceso/spento ora viene dai giri reali.</string>
+    <string name="obd_live_disabled">Lettura continua disattivata.</string>
+</resources>

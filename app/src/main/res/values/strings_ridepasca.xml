@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rp_tile_dashcam">Dashcam</string>
+    <string name="rp_tile_dashcam_sub">Diretta sul TFT, filmati registrati</string>
+    <string name="rp_tile_remote">Telecomandino</string>
+    <string name="rp_tile_remote_sub">Telecomando BT, tastiera, mappatura tasti</string>
+    <string name="rp_tile_settings">Impostazioni</string>
+    <string name="rp_tile_settings_sub">Collegamento, schermo del TFT, dashboard</string>
+    <string name="rp_tile_help">Aiuto e info</string>
+    <string name="rp_tile_help_sub">Log, segnala un problema, crediti</string>
+    <string name="rp_phone_hotspot_unsupported">Questo QR non è di un Voge SR450X.</string>
+    <string name="dvr_clips_http_error">Il DVR è collegato ma non ha dato l\'elenco dei filmati. Riprova tra qualche secondo; se continua, manda i log da Aiuto e info.</string>
+    <string name="rp_tile_pad">Pad</string>
+    <string name="rp_tile_pad_sub">Comanda Android Auto dal telefono, senza telecomando</string>
+</resources>

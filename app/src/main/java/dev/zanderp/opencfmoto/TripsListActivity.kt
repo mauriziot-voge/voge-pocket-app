@@ -1,0 +1,520 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 Alexandru <https://alexandru.rocks> and the OpenCfMoto contributors.
+// Part of OpenCfMoto. Free software under the GNU AGPL v3 or later; see LICENSE and NOTICE.
+package dev.zanderp.opencfmoto
+
+import android.content.Context
+import android.content.Intent
+import android.graphics.Outline
+import android.os.Bundle
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup
+import android.view.ViewOutlineProvider
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.TextView
+import android.widget.Toast
+import androidx.activity.enableEdgeToEdge
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
+import androidx.core.content.FileProvider
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import com.google.android.material.button.MaterialButton
+import com.google.android.material.card.MaterialCardView
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import java.io.File
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Date
+import java.util.Locale
+
+/**
+ * Saved rides grouped by calendar day. Prev/Next flips the day like a day calendar;
+ * each trip card can open the map, export GPX, or long-press delete.
+ */
+class TripsListActivity : AppCompatActivity() {
+    private val clipCounter = java.util.concurrent.Executors.newSingleThreadExecutor()
+
+
+    private lateinit var container: LinearLayout
+    private lateinit var empty: TextView
+    private lateinit var dayLabel: TextView
+    private lateinit var daySummary: TextView
+    private lateinit var todayBtn: MaterialButton
+
+    /** Local midnight of the day currently shown. */
+    private var dayStartMs: Long = 0L
+    private var allTrips: List<Trip> = emptyList()
+    private var didInitialDayPick = false
+    private var mergeSelectionMode = false
+    private val selectedForMerge = linkedSetOf<String>()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge(androidx.activity.SystemBarStyle.dark(0), androidx.activity.SystemBarStyle.dark(0))
+        setContentView(R.layout.activity_trips)
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.trips_root)) { v, insets ->
+            val b = insets.getInsets(SafeInsets.BARS)
+            v.setPadding(b.left, b.top, b.right, b.bottom)
+            insets
+        }
+        container = findViewById(R.id.trips_container)
+        empty = findViewById(R.id.trips_empty)
+        dayLabel = findViewById(R.id.trips_day_label)
+        daySummary = findViewById(R.id.trips_day_summary)
+        todayBtn = findViewById(R.id.trips_today)
+
+        findViewById<MaterialButton>(R.id.trips_day_prev).setOnClickListener {
+            shiftDay(-1)
+        }
+        findViewById<MaterialButton>(R.id.trips_merge).setOnClickListener {
+            if (!mergeSelectionMode) {
+                mergeSelectionMode = true
+                selectedForMerge.clear()
+                renderDay()
+            } else if (selectedForMerge.size >= 2) confirmMerge()
+            else {
+                mergeSelectionMode = false
+                selectedForMerge.clear()
+                renderDay()
+            }
+        }
+        findViewById<MaterialButton>(R.id.trips_day_next).setOnClickListener {
+            shiftDay(1)
+        }
+        findViewById<MaterialButton>(R.id.trips_all_map).visibility = View.GONE
+        findViewById<MaterialButton>(R.id.trips_year).setOnClickListener { YearInReviewActivity.start(this) }
+        findViewById<MaterialButton>(R.id.trips_traffic_lights).visibility = View.GONE
+        findViewById<MaterialButton?>(R.id.trips_import)?.setOnClickListener {
+            try { importLauncher.launch(arrayOf("*/*")) } catch (e: Exception) {
+                Toast.makeText(this, getString(R.string.trips_import_failed, e.message ?: "?"), Toast.LENGTH_LONG).show()
+            }
+        }
+        // v2.3 · 📊 this week so far (the same text as Sunday's notification).
+        findViewById<MaterialButton>(R.id.trips_week).setOnClickListener {
+            val w = WeeklySummary.compute(this)
+            com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.week_title_sofar)
+                .setMessage(if (w.rides == 0) getString(R.string.week_none) else WeeklySummary.text(this, w) + "\n\n" + getString(R.string.week_hint))
+                .setPositiveButton(android.R.string.ok, null)
+                .show()
+        }
+        findViewById<MaterialButton>(R.id.trips_logging_enable).setOnClickListener {
+            AppSettings.setLogTrips(this, true)
+            LogBus.log("[trip] logging turned on from the Trips screen")
+            renderLoggingBanner()
+            android.widget.Toast.makeText(this, R.string.trips_logging_enabled, android.widget.Toast.LENGTH_SHORT).show()
+        }
+        todayBtn.setOnClickListener {
+            dayStartMs = startOfDay(System.currentTimeMillis())
+            renderDay()
+        }
+
+        dayStartMs = startOfDay(System.currentTimeMillis())
+        // Rotation: restore the merge selection and the day on screen (onResume renders them).
+        if (savedInstanceState != null && savedInstanceState.containsKey(KEY_DAY)) {
+            dayStartMs = savedInstanceState.getLong(KEY_DAY)
+            didInitialDayPick = true
+            mergeSelectionMode = savedInstanceState.getBoolean(KEY_MERGE_MODE, false)
+            selectedForMerge.clear()
+            savedInstanceState.getStringArray(KEY_MERGE_IDS)?.let { selectedForMerge.addAll(it) }
+        }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putLong(KEY_DAY, dayStartMs)
+        outState.putBoolean(KEY_MERGE_MODE, mergeSelectionMode)
+        outState.putStringArray(KEY_MERGE_IDS, selectedForMerge.toTypedArray())
+    }
+
+    override fun onResume() {
+        super.onResume()
+        renderLoggingBanner()
+        // Summaries only (cheap index); full tracks are loaded just for the day on screen.
+        allTrips = TripStore.summaries(this)
+        // First open: if today has no rides, land on the most recent ride day.
+        if (!didInitialDayPick) {
+            didInitialDayPick = true
+            val today = startOfDay(System.currentTimeMillis())
+            if (allTrips.none { startOfDay(it.start) == today }) {
+                allTrips.firstOrNull()?.let { dayStartMs = startOfDay(it.start) }
+            }
+        }
+        renderDay()
+    }
+
+    private fun shiftDay(delta: Int) {
+        val cal = Calendar.getInstance().apply { timeInMillis = dayStartMs }
+        cal.add(Calendar.DAY_OF_YEAR, delta)
+        dayStartMs = startOfDay(cal.timeInMillis)
+        renderDay()
+    }
+
+    private fun renderDay() {
+        container.removeAllViews()
+        val dayEnd = dayStartMs + 24L * 60L * 60L * 1000L
+        val dayTrips = allTrips.filter { it.start in dayStartMs until dayEnd }
+            .sortedByDescending { it.start }
+            .map { TripStore.get(this, it.id) ?: it }
+        findViewById<MaterialButton>(R.id.trips_merge).apply {
+            visibility = if (allTrips.size >= 2 || mergeSelectionMode) View.VISIBLE else View.GONE
+            text = when {
+                !mergeSelectionMode -> getString(R.string.trips_merge_select)
+                selectedForMerge.size >= 2 -> getString(R.string.trips_merge_action, selectedForMerge.size)
+                else -> getString(R.string.trips_merge_cancel)
+            }
+        }
+
+        dayLabel.text = DAY_FMT.format(Date(dayStartMs))
+        val today = startOfDay(System.currentTimeMillis())
+        todayBtn.visibility = if (dayStartMs == today) View.GONE else View.VISIBLE
+
+        if (dayTrips.isEmpty()) {
+            empty.visibility = View.VISIBLE
+            empty.text = if (allTrips.isEmpty()) {
+                getString(R.string.trips_no_trips_yet)
+            } else {
+                getString(R.string.trips_no_rides_browse_days)
+            }
+            daySummary.text = getString(R.string.trips_no_rides_summary)
+        } else {
+            empty.visibility = View.GONE
+            val km = dayTrips.sumOf { it.distanceKm }
+            val n = dayTrips.size
+            daySummary.text = resources.getQuantityString(
+                R.plurals.trips_day_summary,
+                n,
+                n,
+                km,
+            )
+            for (trip in dayTrips) container.addView(buildCard(trip))
+            TripNames.ensure(this, dayTrips) { runOnUiThread { if (!isFinishing) renderDay() } }
+        }
+        renderRecords()
+    }
+
+    private fun renderLoggingBanner() {
+        findViewById<View?>(R.id.trips_logging_off)?.visibility =
+            if (AppSettings.logTrips(this)) View.GONE else View.VISIBLE
+    }
+
+    /** 🏆 card at the top: longest ride, top speed, best day, longest streak. */
+    private fun renderRecords() {
+        val tv = findViewById<TextView?>(R.id.trips_records) ?: return
+        if (allTrips.isEmpty()) {
+            tv.visibility = View.GONE
+            return
+        }
+        val (got, total) = Trophies.unlockedCount(allTrips)
+        val trophies = getString(R.string.tr_card_line, got, total)
+        tv.text = if (allTrips.size < 2) trophies else {
+            val r = Records.compute(allTrips)
+            getString(
+                R.string.records_line,
+                Records.km(r.longestKm), r.topKmh, Records.km(r.bestDayKm), r.bestStreak,
+            ) + "\n" + trophies
+        }
+        tv.setOnClickListener { TrophiesActivity.start(this) }
+        tv.visibility = View.VISIBLE
+    }
+
+    private fun buildCard(trip: Trip): View {
+        val card = MaterialCardView(this).apply {
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT,
+            ).apply { topMargin = dp(10) }
+            radius = dp(18).toFloat()
+            setCardBackgroundColor(RideColors.of(this@TripsListActivity, R.color.surface))
+            if (trip.id in selectedForMerge) {
+                strokeWidth = dp(2)
+                strokeColor = RideColors.of(this@TripsListActivity, R.color.brand_orange)
+            }
+            setContentPadding(dp(16), dp(14), dp(16), dp(14))
+            isClickable = true
+            setOnClickListener {
+                if (mergeSelectionMode) {
+                    if (!trip.archivedByMerge && trip.mergedFromIds.isEmpty()) {
+                        if (!selectedForMerge.add(trip.id)) selectedForMerge.remove(trip.id)
+                        renderDay()
+                    }
+                }
+            }
+            setOnLongClickListener { if (!mergeSelectionMode) confirmDelete(trip); true }
+        }
+
+        val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+
+        if (trip.points.size >= 2) {
+            val thumbH = dp(112)
+            val preview = ImageView(this).apply {
+                layoutParams = LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, thumbH,
+                ).apply { bottomMargin = dp(10) }
+                scaleType = ImageView.ScaleType.FIT_XY
+                contentDescription = getString(R.string.trips_route_preview)
+                clipToOutline = true
+                outlineProvider = object : ViewOutlineProvider() {
+                    override fun getOutline(view: View, outline: Outline) {
+                        outline.setRoundRect(0, 0, view.width, view.height, dp(12).toFloat())
+                    }
+                }
+                setBackgroundColor(RideColors.of(this@TripsListActivity, R.color.surface_high))
+            }
+            preview.post {
+                val w = preview.width.coerceAtLeast(dp(240))
+                preview.setImageBitmap(
+                    TripRouteThumb.render(
+                        trip = trip,
+                        widthPx = w,
+                        heightPx = thumbH,
+                        strokeColor = RideColors.of(this, R.color.brand_orange),
+                        bgColor = RideColors.of(this, R.color.surface_high),
+                        startColor = ContextCompat.getColor(this, R.color.status_live),
+                        endColor = RideColors.of(this, R.color.status_error),
+                    ),
+                )
+            }
+            col.addView(preview)
+        }
+
+        TripNames.cached(this, trip)?.let { name ->
+            col.addView(TextView(this).apply {
+                text = name
+                setTextColor(RideColors.of(this@TripsListActivity, R.color.brand_orange))
+                textSize = 13f
+                maxLines = 1
+                ellipsize = android.text.TextUtils.TruncateAt.END
+            })
+        }
+        col.addView(TextView(this).apply {
+            text = trip.timeRangeText()
+            setTextColor(ContextCompat.getColor(this@TripsListActivity, R.color.text_primary))
+            textSize = 17f
+            setTypeface(typeface, android.graphics.Typeface.BOLD)
+        })
+
+        val stats = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT,
+            ).apply { topMargin = dp(10) }
+        }
+        stats.addView(stat(getString(R.string.trip_distance), trip.distanceText(Fmt.imperial(this))))
+        stats.addView(stat(getString(R.string.trips_stat_time), trip.durationText()))
+        stats.addView(stat(getString(R.string.trips_stat_avg), Fmt.speed(this, trip.avgKmh)))
+        stats.addView(stat(getString(R.string.trips_stat_max), Fmt.speed(this, trip.maxKmh)))
+        col.addView(stats)
+
+        val actions = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT,
+            ).apply { topMargin = dp(8) }
+        }
+        actions.addView(
+            MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
+                text = getString(R.string.trips_export_gpx)
+                textSize = 13f
+                isSingleLine = true
+                setOnClickListener { exportGpx(trip) }
+                layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+            },
+        )
+        col.addView(actions)
+
+        if (trip.mergedFromIds.isNotEmpty()) {
+            col.addView(MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
+                text = getString(R.string.trips_merge_restore)
+                setOnClickListener { confirmUnmerge(trip) }
+            })
+        }
+
+        card.addView(col)
+        return card
+    }
+
+    private fun exportGpx(trip: Trip) {
+        try {
+            if (trip.points.isEmpty()) {
+                Toast.makeText(this, getString(R.string.trips_no_gps_points), Toast.LENGTH_SHORT).show()
+                return
+            }
+            val dir = File(cacheDir, "trip-export").apply { mkdirs() }
+            val file = File(dir, TripGpx.suggestedFileName(trip))
+            file.writeText(TripGpx.toXml(trip), Charsets.UTF_8)
+            val uri = FileProvider.getUriForFile(this, "$packageName.fileprovider", file)
+            val send = Intent(Intent.ACTION_SEND).apply {
+                type = "application/gpx+xml"
+                putExtra(Intent.EXTRA_SUBJECT, file.name)
+                putExtra(Intent.EXTRA_STREAM, uri)
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                clipData = android.content.ClipData.newUri(contentResolver, file.name, uri)
+            }
+            startActivity(Intent.createChooser(send, getString(R.string.trips_export_gpx)))
+            LogBus.log("→ Trip GPX exported: ${file.name}")
+        } catch (e: Exception) {
+            Toast.makeText(this, getString(R.string.trips_export_failed, e.toString()), Toast.LENGTH_LONG).show()
+        }
+    }
+
+    private fun stat(label: String, value: String): View {
+        val box = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+        }
+        box.addView(TextView(this).apply {
+            text = label.uppercase()
+            setTextColor(ContextCompat.getColor(this@TripsListActivity, R.color.text_secondary))
+            textSize = 10f
+            gravity = Gravity.START
+        })
+        box.addView(TextView(this).apply {
+            text = value
+            setTextColor(ContextCompat.getColor(this@TripsListActivity, R.color.text_primary))
+            textSize = 15f
+            setTypeface(typeface, android.graphics.Typeface.BOLD)
+        })
+        return box
+    }
+
+    /** Size of a picked document in bytes, or 0 if the provider does not say. */
+    private fun fileSize(uri: android.net.Uri): Long = try {
+        contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.SIZE), null, null, null)?.use { c ->
+            if (c.moveToFirst() && !c.isNull(0)) c.getLong(0) else 0L
+        } ?: 0L
+    } catch (_: Exception) { 0L }
+
+    /** v2.3: 📥 import a ride from a GPX file (any app's export, or a ride rebuilt from Google Timeline). */
+    private val importLauncher = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri == null) return@registerForActivityResult
+        val app = applicationContext
+        Thread({
+            val msg: String = try {
+                // A whole Google Timeline export can be hundreds of MB: reading it into one String ran
+                // the app out of memory (2.3: 5 crashes on 4 Nov with a 194 MB file). Refuse big files.
+                val size = fileSize(uri)
+                if (size > MAX_IMPORT_BYTES) {
+                    LogBus.log("[trip] GPX import refused: ${size / 1_048_576} MB")
+                    throw IllegalArgumentException("> ${MAX_IMPORT_BYTES / 1_048_576} MB")
+                }
+                val text = contentResolver.openInputStream(uri)?.use { it.readBytes().toString(Charsets.UTF_8) } ?: ""
+                val imp = TripGpx.fromXml(text)
+                when {
+                    imp == null -> getString(R.string.trips_import_empty)
+                    TripStore.get(app, imp.trip.id) != null -> getString(R.string.trips_import_exists)
+                    else -> {
+                        val t = imp.trip
+                        TripStore.save(app, t)
+                        LogBus.log("[trip] imported ride from GPX: ${t.distanceText()} in ${t.durationText()} (${imp.pointCount} points)")
+                        try { TripNames.ensure(app, listOf(t)) } catch (_: Exception) {}
+                        try { Records.onTripSaved(app, t) } catch (_: Exception) {}
+                        try { Trophies.onTripSaved(app) } catch (_: Exception) {}
+                        try { Maintenance.onTripSaved(app, t) } catch (_: Exception) {}
+                        runOnUiThread {
+                            allTrips = TripStore.summaries(this)
+                            dayStartMs = startOfDay(t.start)
+                            renderDay()
+                        }
+                        getString(R.string.trips_import_done, t.distanceText(Fmt.imperial(this)))
+                    }
+                }
+            } catch (e: Exception) {
+                LogBus.log("[trip] GPX import failed: $e")
+                getString(R.string.trips_import_failed, e.message ?: e.toString())
+            } catch (e: OutOfMemoryError) {
+                LogBus.log("[trip] GPX import ran out of memory")
+                getString(R.string.trips_import_failed, "> ${MAX_IMPORT_BYTES / 1_048_576} MB")
+            }
+            runOnUiThread { Toast.makeText(this, msg, Toast.LENGTH_LONG).show() }
+        }, "trip-import").start()
+    }
+
+    private fun confirmDelete(trip: Trip) {
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.trips_delete_trip_title)
+            .setMessage("${trip.dateText()} · ${trip.distanceText(Fmt.imperial(this))}")
+            .setPositiveButton(R.string.trips_delete) { _, _ ->
+                TripStore.delete(this, trip.id)
+                allTrips = TripStore.summaries(this)
+                renderDay()
+            }
+            .setNegativeButton(R.string.dash_cancel, null)
+            .show()
+    }
+
+    private fun confirmMerge() {
+        val chosen = allTrips.filter { it.id in selectedForMerge }.sortedBy { it.start }
+        if (chosen.size < 2) return
+        val km = chosen.sumOf { it.distanceKm }
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.trips_merge_title)
+            .setMessage(getString(R.string.trips_merge_confirm, chosen.size, Fmt.distance(this, km * 1000.0, 2)))
+            .setPositiveButton(getString(R.string.trips_merge_action, chosen.size), null)
+            .setNegativeButton(R.string.dash_cancel, null)
+            .create().also { dialog ->
+                dialog.setOnShowListener {
+                    dialog.getButton(-1).setOnClickListener {
+                        Thread {
+                            val merged = TripStore.merge(applicationContext, chosen.map { it.id })
+                            runOnUiThread {
+                                if (merged == null) Toast.makeText(this, R.string.trips_merge_failed, Toast.LENGTH_LONG).show()
+                                else {
+                                    mergeSelectionMode = false
+                                    selectedForMerge.clear()
+                                    allTrips = TripStore.summaries(this)
+                                    dayStartMs = startOfDay(merged.start)
+                                    renderDay()
+                                    Toast.makeText(this, R.string.trips_merge_done, Toast.LENGTH_LONG).show()
+                                }
+                                dialog.dismiss()
+                            }
+                        }.start()
+                    }
+                }
+                dialog.show()
+            }
+    }
+
+    private fun confirmUnmerge(trip: Trip) {
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.trips_merge_restore)
+            .setMessage(R.string.trips_merge_restore_confirm)
+            .setPositiveButton(R.string.trips_merge_restore) { _, _ ->
+                Thread {
+                    TripStore.unmerge(applicationContext, trip.id)
+                    runOnUiThread { allTrips = TripStore.summaries(this); renderDay() }
+                }.start()
+            }
+            .setNegativeButton(R.string.dash_cancel, null)
+            .show()
+    }
+
+    private fun dp(v: Int): Int = (v * resources.displayMetrics.density).toInt()
+
+    companion object {
+        /** Largest GPX we import in one piece (~30 MB ≈ a few hundred thousand points). */
+        private const val MAX_IMPORT_BYTES = 30L * 1_048_576
+        private const val KEY_DAY = "trips_day_start"
+        private const val KEY_MERGE_MODE = "trips_merge_mode"
+        private const val KEY_MERGE_IDS = "trips_merge_ids"
+        private val DAY_FMT = SimpleDateFormat("EEE d MMM yyyy", Locale.getDefault())
+
+        fun start(ctx: Context) {
+            ctx.startActivity(Intent(ctx, TripsListActivity::class.java))
+        }
+
+        fun startOfDay(epochMs: Long): Long {
+            val cal = Calendar.getInstance().apply {
+                timeInMillis = epochMs
+                set(Calendar.HOUR_OF_DAY, 0)
+                set(Calendar.MINUTE, 0)
+                set(Calendar.SECOND, 0)
+                set(Calendar.MILLISECOND, 0)
+            }
+            return cal.timeInMillis
+        }
+    }
+}

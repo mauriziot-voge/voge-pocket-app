@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Clock resync. Translated: en, es, ca; other locales fall back to English. -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+    <string name="setup_clock_resync">Risincronizza l\'orologio del TFT</string>
+    <string name="setup_clock_resync_desc">Interrompe il collegamento per qualche secondo e si ricollega, così il TFT riprende l\'ora.</string>
+    <string name="setup_clock_resync_smart">Intelligente</string>
+    <string name="setup_clock_resync_once">Sempre una volta</string>
+    <string name="clock_resyncing">⏱ Regolazione dell\'orologio del TFT…</string>
+</resources>

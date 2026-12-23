@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+
+    <!-- Visual test "verde mate": matte green ground, gold accents like the ZT125T-X's stock
+         decals. The accent keeps its old resource name (brand_orange) so every screen that tints
+         with it follows without touching code. -->
+    <color name="brand_orange">#C4F03B</color>
+    <color name="brand_orange_dark">#A6D61F</color>
+    <color name="on_brand">#11180A</color>
+    <color name="brand_gold">#C4F03B</color>
+
+    <!-- Matte green surfaces -->
+    <color name="bg">#0A0E0D</color>
+    <color name="surface">#141B19</color>
+    <color name="surface_high">#222D29</color>
+    <color name="outline">#2B3833</color>
+
+    <!-- Text -->
+    <color name="text_primary">#EEF3EF</color>
+    <color name="text_secondary">#BCC8C1</color>
+
+    <!-- Status semantics -->
+    <color name="status_live">#4FD88A</color>
+    <color name="status_busy">#FFC247</color>
+    <color name="status_error">#FF5D52</color>
+    <color name="status_idle">#86958D</color>
+    <color name="ic_launcher_background">#071D2A</color>
+</resources>

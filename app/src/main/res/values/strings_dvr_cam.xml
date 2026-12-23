@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dvr_cam_button_off">Telecamera moto (DVR) sul TFT: spenta [prova]</string>
+    <string name="dvr_cam_button_front">Telecamera sul TFT: ANTERIORE [prova]</string>
+    <string name="dvr_cam_button_rear">Telecamera sul TFT: POSTERIORE [prova]</string>
+    <string name="dvr_cam_title">Telecamera della moto (DVR) sul TFT</string>
+    <string name="dvr_cam_front">Telecamera anteriore</string>
+    <string name="dvr_cam_rear">Telecamera posteriore</string>
+    <string name="dvr_cam_off">Spegni (torna ad Android Auto)</string>
+    <string name="dvr_cam_host">Indirizzo DVR: %1$s</string>
+    <string name="dvr_cam_needs_aa">La telecamera compare sul TFT solo mentre c\'è Android Auto. Prima premi Collega.</string>
+    <string name="dvr_cam_host_title">Indirizzo del DVR</string>
+    <string name="dvr_cam_host_message">Il DVR Voge è 192.72.1.1 (il telefono deve essere sul Wi-Fi del DVR). Per le prove a casa: l\'IP del PC su cui gira fake_voge_dvr.py.</string>
+    <string name="dvr_cam_host_reset">DVR Voge</string>
+    <string name="dvr_cam_label_front">ANTERIORE</string>
+    <string name="dvr_cam_label_rear">POSTERIORE</string>
+    <string name="dvr_cam_label_connecting">%1$s · collegamento…</string>
+    <string name="dvr_cam_keys_hint">Telecomandino o tastiera: avanti / indietro = anteriore ↔ posteriore, OK / Indietro / Home = torna Android Auto. Per accendere la telecamera dal telecomandino, in Mappatura pulsanti dai a un gesto l\'azione \"Bike camera (DVR): on / off\".</string>
+    <string name="dvr_clips_title">Telecamera moto: filmati registrati</string>
+    <string name="dvr_cam_clips">Filmati registrati…</string>
+    <string name="dvr_clips_normal">Normali</string>
+    <string name="dvr_clips_event">Eventi</string>
+    <string name="dvr_clips_refresh">Aggiorna</string>
+    <string name="dvr_clips_loading">Leggo l\'elenco dal DVR…</string>
+    <string name="dvr_clips_count">%1$d filmati sul DVR (%2$s). Toccane uno per vederlo sul TFT.</string>
+    <string name="dvr_clips_unreachable">DVR non raggiungibile (%1$s): il telefono è collegato al Wi-Fi della dashcam?\n%2$s</string>
+    <string name="dvr_clips_downloading">Copio %1$s: %2$.1f di %3$.1f MB (%4$.2f MB/s, mancano %5$s)</string>
+    <string name="dvr_clips_on_phone">sul telefono: %1$s</string>
+    <string name="dvr_clips_get_front">Anteriore: copia e guarda sul TFT (~%1$d min)</string>
+    <string name="dvr_clips_play_front">▶ Anteriore sul TFT</string>
+    <string name="dvr_clips_get_rear">Posteriore: copia e guarda sul TFT</string>
+    <string name="dvr_clips_play_rear">▶ Posteriore sul TFT</string>
+    <string name="dvr_clips_delete">Elimina le copie sul telefono</string>
+    <string name="dvr_clips_busy">Sto già copiando un altro filmato: aspetta o annulla.</string>
+    <string name="dvr_clips_download_failed">Copia non riuscita: %1$s</string>
+    <string name="dvr_clips_playing">Sul TFT. Telecomandino: OK = pausa, avanti / indietro = ±10 s, Indietro = esci.</string>
+    <string name="dvr_clips_saved_no_dash">Copiato sul telefono. Si vede sul TFT quando c\'è Android Auto.</string>
+    <string name="dvr_clips_moving">I filmati registrati si guardano solo a moto ferma.</string>
+    <string name="dvr_clips_bad_file">La copia sul telefono non c\'è più.</string>
+    <string name="dvr_clip_label_loading">%1$s · caricamento…</string>
+</resources>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rs_about_tagline">Android Auto senza fili e dashcam sul TFT del Voge SR450X.</string>
+    <string name="rs_about_community">Domande o problemi? Scrivi nella community.</string>
+    <string name="rs_about_issues">Community</string>
+    <string name="rs_about_copyright">Licenza GNU AGPL v3</string>
+    <string name="rs_about_copyright_body">Software libero (GNU AGPL v3 o successiva). Autori e testo completo della licenza sono nel codice sorgente.</string>
+    <string name="rs_about_original"></string>
+    <string name="rs_about_source">Codice sorgente</string>
+    <string name="rs_about_credits">Software libero (GNU AGPL v3 o successiva). Autori e testo completo della licenza sono nel codice sorgente.</string>
+    <string name="rs_thanks_title"></string>
+    <string name="rs_thanks_body">Software libero (GNU AGPL v3 o successiva). Autori e testo completo della licenza sono nel codice sorgente.</string>
+    <string name="rs_thanks_kofi"></string>
+    <string name="rs_thanks_github"></string>
+    <string name="rs_thanks_discord"></string>
+    <string name="rs_bikes_tested_title">Scooter</string>
+    <string name="rs_bikes_tested">Voge SR450X</string>
+</resources>

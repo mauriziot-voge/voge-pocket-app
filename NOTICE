@@ -1,0 +1,151 @@
+Voge Pocket
+===========
+
+Voge Pocket is the app of the community «Possessori Voge Sfida SR450X Italia»
+(it.vogepocket.app; its test builds use the id it.vogepocket.tft). It has two
+parts:
+
+  - Voge Pocket's own sections (module pocket). Its dashcam code (CameraDvr,
+    DvrNetwork, RtspStream, RtpAvc, AvcPreview, DvrMirrorConnection,
+    DvrDownloads) comes from Voge DVR Studio 0.3, which adapts code from
+    RidePasca 0.6.3, RideScreen AA and OpenCfMoto, credited below.
+  - Android Auto and the dashcam on the TFT (module app), a modified version of
+    RidePasca 0.6.4 (commit 75f54d0, 21 December 2026), credited below. Changes
+    made in December 2026: new home, guided setup, help and licence screens
+    (assets/tft, TftHome.kt); Voge Pocket name, icon, colours and fonts; Italian
+    texts; intercom microphones; dashcam views, their Wi-Fi and the link that
+    brings them back; telemetry, self-update and donations turned off; trip
+    recording, rain notices and parking off unless asked; group rides, trips and
+    the design editor left out of the menus.
+
+Distributed under the GNU Affero General Public License version 3 or later
+(see LICENSE). The complete source code is in the public repository of the
+project «voge-pocket-app» and is available on request from the administrators
+of the community. Voge is a trademark of its respective owners; this app is not
+affiliated with or endorsed by Voge or Google.
+
+Fonts: Inter and Barlow Condensed (SIL Open Font License 1.1, see licenses/).
+
+RidePasca
+=========
+
+RidePasca is an unofficial app for Voge motorcycles, by hawak
+<https://github.com/hawak/ridepasca>. It is a modified version of:
+
+  - RideScreen AA, by mgb1982 and contributors
+    <https://github.com/mgb1982/ridescreen-aa>
+  - OpenCfMoto, by Alexandru (zanderp) and contributors
+    <https://github.com/zanderp/open-cfmoto>
+
+It is distributed under the same license, the GNU Affero General Public
+License version 3 (see LICENSE). Voge is a trademark of its respective owners;
+RidePasca is not affiliated with or endorsed by Voge.
+
+OpenCfMoto
+==========
+
+Copyright (C) 2026 Alexandru <https://alexandru.rocks> and the OpenCfMoto contributors.
+
+This program is free software: you can redistribute it and/or modify it under
+the terms of the GNU Affero General Public License as published by the Free
+Software Foundation, either version 3 of the License, or (at your option) any
+later version. See the LICENSE file for the full text.
+
+This program is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+PARTICULAR PURPOSE. See the GNU Affero General Public License for more details.
+
+--------------------------------------------------------------------------------
+Why AGPL-3.0
+--------------------------------------------------------------------------------
+
+OpenCfMoto's Android Auto receiver is derived from AGPLv3-licensed code (see
+"Incorporated code" below). Under the terms of that license, the combined work
+must be distributed under the AGPL-3.0. Anyone who redistributes OpenCfMoto (or
+runs a modified version as a network-accessible service) must make the complete
+corresponding source available under the same license and preserve the
+copyright and attribution notices in this file.
+
+--------------------------------------------------------------------------------
+Copyright holders
+--------------------------------------------------------------------------------
+
+Copyright is held by the respective authors of each contribution:
+
+  * OpenCfMoto original code (UI, connection orchestration, bike Wi-Fi handling,
+    reconnect/park/resume supervisor, trip computer & logging, compositor glue,
+    documentation): Copyright (C) 2026 Alexandru <https://alexandru.rocks> and
+    the OpenCfMoto contributors.
+
+  * Android Auto Projection receiver (the `dev.zanderp.opencfmoto.aa` package):
+    portions Copyright (C) their original authors, ported from headunit-revived
+    (see below). These files retain their original AGPLv3 attribution headers.
+
+Holding copyright on your own contributions does not grant OpenCfMoto the right
+to relicense the incorporated AGPLv3 code under any other terms.
+
+--------------------------------------------------------------------------------
+Incorporated code (bundled in this repository)
+--------------------------------------------------------------------------------
+
+headunit-revived — AGPL-3.0
+  The `dev.zanderp.opencfmoto.aa` package (AAP transport, SSL handshake, message
+  handling, video decoder, protobuf message definitions, and related helpers) is
+  ported and adapted from the headunit-revived project.
+  Original work Copyright (C) the headunit lineage authors — including the
+  original "headunit" (mikereidis), "headunit-reloaded", and "headunit-revived"
+  (andreknieriem) — and their respective contributors. Licensed under AGPL-3.0.
+  Upstream: https://github.com/andreknieriem/headunit-revived
+
+--------------------------------------------------------------------------------
+Project lineage (prior open-cfmoto forks studied / built upon)
+--------------------------------------------------------------------------------
+
+OpenCfMoto builds on research and code from the following open-cfmoto forks. At
+the time of writing these repositories did not ship an explicit LICENSE file;
+this project treats the shared AGPLv3 heritage of the Android Auto code as
+governing and credits the prior authors here:
+
+  * coletz / dcoletto  — dcoletto/open-cfmoto  (base app, QR/EasyConn work)
+  * richardbizik        — richardbizik/open-cfmoto  (1000MT-X support)
+  * BojanJ              — BojanJ/open-cfmoto  (Android Auto receiver integration)
+  * ionutradu252        — ionutradu252/open-cfmoto  (CFDL16/450SR handlebar-button
+                          control, on-screen D-pad/knob, navigate-to, Assistant mic)
+
+--------------------------------------------------------------------------------
+Third-party dependencies (fetched at build time, not vendored)
+--------------------------------------------------------------------------------
+
+  * AndroidX libraries (core-ktx, appcompat, activity-ktx, constraintlayout,
+    camera-x, test) ....................................... Apache License 2.0
+  * Material Components for Android ....................... Apache License 2.0
+  * osmdroid (trip history map) ......................... Apache License 2.0
+  * MapLibre Native Android (Map / GPX dash) ............ BSD-2-Clause
+  * jmDNS (mDNS/NSD) ..................................... Apache License 2.0
+  * Conscrypt (TLS provider) ............................. Apache License 2.0
+  * Google ML Kit — Barcode Scanning .................... Google APIs Terms of Service
+  * Protocol Buffers (protobuf-java) .................... BSD-3-Clause
+  * JUnit / Espresso (tests only) ....................... EPL-1.0 / Apache 2.0
+
+OpenStreetMap data used for Map / GPX (and via OpenFreeMap / OSRM / Overpass /
+Nominatim / Valhalla when online) is © OpenStreetMap contributors, available under the
+Open Database License (ODbL). OpenFreeMap styles/tiles: see openfreemap.org terms.
+Valhalla routing (avoid highways/tolls fallback): public instance at
+valhalla1.openstreetmap.de — please be polite with request volume.
+
+--------------------------------------------------------------------------------
+Trademarks
+--------------------------------------------------------------------------------
+
+CFMOTO, MotoPlay, EasyConn, Carbit, Android, Android Auto, Google, and Google
+Maps are trademarks of their respective owners. OpenCfMoto is an independent,
+unofficial project and is not affiliated with, endorsed by, or sponsored by any
+of them. These names are used only to describe interoperability.
+
+--------------------------------------------------------------------------------
+Fonts (visual test build)
+--------------------------------------------------------------------------------
+
+  * Archivo and Archivo Black, Copyright The Archivo Project Authors, licensed
+    under the SIL Open Font License 1.1 (licenses/OFL-Archivo.txt). Bundled as
+    static instances in app/src/main/res/font/.

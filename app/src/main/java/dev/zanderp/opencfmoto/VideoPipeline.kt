@@ -1,0 +1,1023 @@
+package dev.zanderp.opencfmoto
+
+import android.annotation.SuppressLint
+import android.app.Presentation
+import android.content.Context
+import android.graphics.Color
+import android.hardware.display.DisplayManager
+import android.hardware.display.VirtualDisplay
+import android.location.Location
+import android.location.LocationListener
+import android.location.LocationManager
+import android.media.MediaCodec
+import android.media.MediaCodecInfo
+import android.media.MediaFormat
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.view.ContextThemeWrapper
+import android.view.Gravity
+import android.view.LayoutInflater
+import android.view.Surface
+import android.widget.Button
+import android.widget.LinearLayout
+import android.widget.TextView
+import androidx.core.content.ContextCompat
+import java.util.concurrent.LinkedBlockingDeque
+import java.util.concurrent.TimeUnit
+import kotlin.concurrent.thread
+import android.widget.FrameLayout
+
+/**
+ * H.264 video pipeline for MotoPlay mirroring.
+ *
+ *   VirtualDisplay  ──hosts──▶  Presentation ("Hello World", live clock)
+ *        │ output Surface = encoder input
+ *        ▼
+ *   MediaCodec (video/avc, 800x384)  ──encoded access units──▶  frameQueue
+ *
+ * The data socket pulls one frame per REQ_RV_DATA_NEXT(114) via [pollFrame].
+ * Frames are Annex-B; SPS/PPS (codec config) is prepended to the first keyframe so the
+ * decoder on the bike can start.
+ *
+ * No MediaProjection needed: we render our OWN content onto a private VirtualDisplay
+ * (the same approach as MotoPlay's SplitScreenPresentation).
+ */
+class VideoPipeline(
+    private val context: Context,
+    private val width: Int,
+    private val height: Int,
+    private val log: (String) -> Unit,
+    /**
+     * When true, the pipeline only runs the H.264 encoder and exposes [encoderInputSurface] for
+     * an EXTERNAL producer (the Android Auto video decoder) to render into. No Presentation /
+     * MediaProjection source is created. See [encoderInputSurface] and AaVideoBridge.
+     */
+    private val externalSource: Boolean = false,
+    /**
+     * When true, an [AaCompositor] sits between the AA decoder and the encoder: the decoder renders
+     * into [decoderInputSurface] and the compositor letterboxes it (aspect-preserved) into the
+     * encoder canvas. The encoder is created lazily in [configureBikeCanvas] once the bike reports
+     * its canvas size (so the encoder matches the bike, not a hardcoded resolution).
+     */
+    private val compositor: Boolean = false,
+    /**
+     * Optional density for [createOwnVirtualDisplay]. Ride MO OEM map uses **187 dpi** on a
+     * 1024×464 `NaviVirtualDisplay` (not the scaled TARGET_DASH_WIDTH_DP heuristic).
+     */
+    private val ownDisplayDensityDpi: Int? = null,
+) {
+    private val main = Handler(Looper.getMainLooper())
+    private var codec: MediaCodec? = null
+    private var inputSurface: Surface? = null
+    private var virtualDisplay: VirtualDisplay? = null
+    private var presentation: Presentation? = null
+    private var drainThread: Thread? = null
+    private var aaCompositor: AaCompositor? = null
+    /** Letterbox scaler for MediaProjection (whole-screen or single-app) → bike encoder. */
+    private var mirrorScaler: AaCompositor? = null
+    private var projectionCallback: android.media.projection.MediaProjection.Callback? = null
+    private var mirrorDisplayListener: DisplayManager.DisplayListener? = null
+    private var gpxVoice: GpxVoice? = null
+    private var encoderW = 0
+    private var encoderH = 0
+    @Volatile private var running = false
+    /** True after a successful [start] until [stop]. */
+    val isAlive: Boolean get() = running
+
+    // The bitrate the encoder was configured with (the user's target). Adaptive tuning scales DOWN
+    // from this; it is the ceiling. 0 until the encoder is created.
+    @Volatile private var baseBitrate = 0
+    // The bitrate currently applied to the running encoder (via live setParameters).
+    @Volatile private var currentBitrate = 0
+    // Monotonic count of encoded frames dropped because the queue was full (the bike couldn't pull
+    // them fast enough). A rising count is the downstream-congestion signal the adaptive controller
+    // uses to back the bitrate off. See [droppedFramesTotal] and [AdaptiveVideoController].
+    @Volatile private var droppedFrames = 0L
+    private var backlogDrops = 0
+    private var lastBacklogLog = 0L
+
+    private val frameQueue = LinkedBlockingDeque<ByteArray>(8)
+    // Encoder output counters for the [PULL] report (frames produced vs pulled by the dash).
+    @Volatile private var encodedFrames = 0L
+    @Volatile private var encodedKeyframes = 0L
+    // Frame rate last asked by the power mode / adaptive controller, before any cap.
+    @Volatile private var requestedFps = 24
+    // Cap matched to how fast the dash actually pulls (0 = none). Only set for slow-pulling dashes.
+    @Volatile private var pullCap = 0
+    @Volatile private var codecConfig: ByteArray? = null   // SPS/PPS
+    // When set, the drain loop discards encoder output until the next keyframe, so the first frame a
+    // freshly-attached bike client receives is a full SPS+PPS+IDR. See onBikeDataStart().
+    @Volatile private var awaitKeyframe = false
+
+    // A2 · the dash stopped pulling (link dropped, "waiting for bike Wi-Fi"). Nobody takes frames, so the
+    // 8-frame queue overflowed every ~5 s and the adaptive controller read that as congestion and cut the
+    // bitrate for nothing (11 Nov 2026 log: 104 "dash fell behind" in minutes without a single pull).
+    // While paused: encoder output is discarded (not queued, not counted as drops), the compositor is held
+    // at ~1 fps, the adaptive controller is frozen. The next pull / bike attach resumes everything.
+    @Volatile private var lastPullMs = 0L
+    @Volatile private var linkPaused = false
+    /** v2.5 option 3 (Setup ▸ Video tuning): read when the encoder is created. */
+    @Volatile private var lossSplitOn = false
+    /** The encoder runs with intra-refresh (lab option, only when the codec supports it). */
+    @Volatile private var intraRefreshOn = false
+    /** Frame sizes of the last 30 s, logged to compare intra-refresh with the usual keyframes. */
+    private val frameStats = FrameSizeStats()
+    private val loss = LossCounters()
+    /** Android already told us the bike Wi-Fi is gone (AP only; Wi-Fi Direct / hotspot links report no Network). */
+    private fun linkKnownDown(): Boolean =
+        BikeWifi.isActive && BikeWifi.currentNetwork == null && !BikeWifiP2p.isConnected
+    fun isLinkPaused(): Boolean = linkPaused
+
+    private fun pauseForIdleLink(now: Long) {
+        if (linkPaused) return
+        linkPaused = true
+        frameQueue.clear()
+        aaCompositor?.setLinkIdle(true)
+        log("[VIDEO] dash stopped pulling for ${(now - lastPullMs) / 1000} s — encoder paused (frames discarded, adaptive frozen) until it's back")
+        BikeWifi.logLinkNow("dash stopped pulling")
+    }
+
+    private fun resumeAfterIdleLink(why: String) {
+        if (!linkPaused) return
+        linkPaused = false
+        aaCompositor?.setLinkIdle(false)
+        if (baseBitrate > 0) setEncoderBitrate(baseBitrate)
+        frameQueue.clear()
+        awaitKeyframe = true
+        try {
+            codec?.setParameters(android.os.Bundle().apply { putInt(MediaCodec.PARAMETER_KEY_REQUEST_SYNC_FRAME, 0) })
+        } catch (_: Exception) {}
+        log("[VIDEO] dash pulling again ($why) — encoder resumed at ${baseBitrate / 1000}kbps, keyframe requested")
+        BikeWifi.logLinkNow("dash pulling again")
+    }
+
+    /** Latest Annex-B SPS/PPS from the encoder (null until [BUFFER_FLAG_CODEC_CONFIG]). */
+    fun codecConfigBytes(): ByteArray? = codecConfig
+
+    /** Ask the running encoder for an immediate IDR (no queue flush). */
+    fun requestKeyframe(reason: String = "manual") {
+        try {
+            codec?.setParameters(android.os.Bundle().apply {
+                putInt(MediaCodec.PARAMETER_KEY_REQUEST_SYNC_FRAME, 0)
+            })
+            log("[VIDEO] requested IDR ($reason)")
+        } catch (e: Exception) {
+            log("[VIDEO] requestKeyframe($reason) failed: $e")
+        }
+    }
+
+    // Diagnostic: dump the exact Annex-B H.264 access units we send to the bike into a .h264 file so
+    // the stream can be inspected off-device (ffprobe/ffmpeg). Bounded to DUMP_CAP frames so it never
+    // grows unbounded or stalls the send path for long. Filename is tagged by source (aa/mirror/own)
+    // so an AA capture and a mirror capture can be compared directly. See docs/05-DEBUG-KNOWLEDGE.md.
+    private var dumpOut: java.io.OutputStream? = null
+    private var dumpFrames = 0
+    private var dumpPath: String? = null
+
+    fun start() {
+        if (running) return
+        running = true
+
+        if (compositor) {
+            // Android Auto (letterbox) mode: bring up the compositor now so the AA decoder has an
+            // input surface and can reach steady video; the encoder is created later, once the bike
+            // tells us its canvas size (see [configureBikeCanvas]).
+            aaCompositor = AaCompositor(log).also { it.start() }
+            log("[VIDEO] COMPOSITOR mode — decoder input ready; awaiting bike canvas")
+            return
+        }
+
+        if (!createEncoder(width, height)) { stop(); return }
+
+        if (externalSource) {
+            // Android Auto mode: the AA VideoDecoder renders into inputSurface (see
+            // encoderInputSurface()). No Presentation/MediaProjection source here.
+            log("[VIDEO] EXTERNAL source mode (Android Auto) — encoder input surface ready")
+            return
+        }
+
+        val projection = ProjectionHolder.projection
+        if (projection != null) {
+            log("[VIDEO] mirror mode (MediaProjection — whole screen or single app)")
+            setupProjectionDisplay(projection)
+        } else if (GpxSession.active) {
+            log("[VIDEO] GPX viewer mode (Presentation)")
+            // Soft AA→Map often runs on the main thread — set up immediately so the first IDR
+            // already has map pixels (postponing left the dash on a frozen AA frame).
+            if (Looper.myLooper() == Looper.getMainLooper()) setupGpxPresentation()
+            else main.post { setupGpxPresentation() }
+        } else {
+            log("[VIDEO] own-content mode (Presentation)")
+            if (Looper.myLooper() == Looper.getMainLooper()) setupDisplayAndPresentation()
+            else main.post { setupDisplayAndPresentation() }
+        }
+    }
+
+    /** Create + start the H.264 encoder at [w]x[h] and its drain thread. Returns false on failure. */
+    private fun createEncoder(w: Int, h: Int): Boolean {
+        try {
+            val profile = BikeProfileHolder.active
+            // Map / GPX Presentation: it used to get 1.35x the bitrate and twice the keyframes, and that was more than
+            // the dash could take (stalls every minute on the bike, see MapVideoTuning). Now it gets less than
+            // Android Auto, the normal keyframe interval, and no more pictures than the dash pulls (below).
+            val ownMap = GpxSession.active
+            val chosenBitrate = VideoPrefs.bitrateFor(context, profile)
+            val bitrate = if (ownMap) MapVideoTuning.bitrate(chosenBitrate) else chosenBitrate
+            val iframeSec = profile.videoIFrameIntervalSec
+            // Ride MO: color 0x7F000789 (= COLOR_FormatSurface) + bitrate-mode=2 (CBR).
+            val colorFmt = MediaCodecInfo.CodecCapabilities.COLOR_FormatSurface
+            // v2.5 option 2: how often a still picture is repeated; option 4 (lab): intra-refresh, set below
+            // once the codec exists and can be asked whether it supports it.
+            val repeatUs = EncoderTuning.repeatAfterUs(
+                AppSettings.repeatFrame100(context),
+                VideoPrefs.power(context) == PowerMode.SAVER,
+                iframeSec,
+            )
+            var intraRefresh = false
+            fun baseFormat() = MediaFormat.createVideoFormat(MediaFormat.MIMETYPE_VIDEO_AVC, w, h).apply {
+                setInteger(MediaFormat.KEY_COLOR_FORMAT, colorFmt)
+                setInteger(MediaFormat.KEY_BIT_RATE, bitrate)
+                try {
+                    setInteger(
+                        MediaFormat.KEY_BITRATE_MODE,
+                        MediaCodecInfo.EncoderCapabilities.BITRATE_MODE_CBR,
+                    )
+                } catch (_: Exception) {
+                }
+                setInteger(MediaFormat.KEY_FRAME_RATE, profile.videoFrameRate)
+                setInteger(MediaFormat.KEY_I_FRAME_INTERVAL, iframeSec)
+                // The Presentation draws up to 30 pictures a second and the dash pulls about 13: what it cannot take
+                // piled up in the queue until it overflowed. Android Auto has its own cap in the compositor.
+                if (ownMap) {
+                    try { setFloat(MediaFormat.KEY_MAX_FPS_TO_ENCODER, MapVideoTuning.MAX_FPS) } catch (_: Exception) {}
+                }
+                // Surface-input encoders only emit on new buffers; a STATIC screen (e.g. mirror of
+                // an idle app) then produces zero frames and the bike times out. Repeat the last
+                // frame if nothing new arrives so output is continuous even when the screen is still.
+                // The floor is deliberately LOW frequency: AaCompositor already re-emits a static
+                // frame every ~2s (IDLE_REDRAW_MS) to hold the bike's ~9s media-socket timeout, so the
+                // encoder only needs a backstop below that timeout — not a 10fps re-encode of an
+                // unchanging map, which was pure wasted heat/battery (see docs/06-OPTIMIZATION-IDEAS.md
+                // idea 5). At real frame rates the compositor delivers new buffers well before this
+                // fires, so it never caps motion.
+                setLong(MediaFormat.KEY_REPEAT_PREVIOUS_FRAME_AFTER, repeatUs)
+                if (intraRefresh) {
+                    // Option 4: a rolling refresh instead of big periodic keyframes (steadier frame sizes on Wi-Fi).
+                    setInteger(MediaFormat.KEY_I_FRAME_INTERVAL, EncoderTuning.INTRA_REFRESH_KEYFRAME_SEC)
+                    setInteger(MediaFormat.KEY_INTRA_REFRESH_PERIOD, profile.videoFrameRate)
+                }
+                // Force strictly-ascending output with no B-frame reordering: the bike wire format
+                // sends raw access units with NO timestamps, so a decoder that received reordered
+                // (B-)frames could never reassemble display order → black/garbage. Baseline already
+                // forbids B-frames; this also covers the Main/High fallback path. Hint only — encoders
+                // that don't support it ignore it.
+                setInteger(MediaFormat.KEY_LATENCY, 1)
+            }
+            val c = MediaCodec.createEncoderByType(MediaFormat.MIMETYPE_VIDEO_AVC)
+            if (AppSettings.intraRefresh(context)) {
+                val supported = try {
+                    c.codecInfo.getCapabilitiesForType(MediaFormat.MIMETYPE_VIDEO_AVC)
+                        .isFeatureSupported(MediaCodecInfo.CodecCapabilities.FEATURE_IntraRefresh)
+                } catch (_: Exception) { false }
+                intraRefresh = EncoderTuning.useIntraRefresh(true, supported)
+                log(if (intraRefresh) "[VIDEO] intra-refresh on (period=${profile.videoFrameRate} frames, keyframe every ${EncoderTuning.INTRA_REFRESH_KEYFRAME_SEC} s)"
+                    else "[VIDEO] intra-refresh no soportado por ${c.name} — encoder unchanged")
+            }
+            log("[VIDEO] tuning: repeat-frame ${repeatUs / 1000}ms heat=${if (AppSettings.heatCap(context)) "on" else "off"} " +
+                "loss-split=${if (AppSettings.lossSplit(context)) "on" else "off"} intra-refresh=${if (intraRefresh) "on" else "off"}")
+            lossSplitOn = AppSettings.lossSplit(context)
+            intraRefreshOn = intraRefresh
+            val forceBaseline = BikeProfileHolder.active.forceBaseline
+            try {
+                if (forceBaseline) {
+                    val fmt = baseFormat().apply {
+                        setInteger(MediaFormat.KEY_PROFILE, MediaCodecInfo.CodecProfileLevel.AVCProfileBaseline)
+                        setInteger(MediaFormat.KEY_LEVEL, MediaCodecInfo.CodecProfileLevel.AVCLevel31)
+                    }
+                    c.configure(fmt, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
+                    log("[VIDEO] configured Baseline@3.1")
+                } else {
+                    // No KEY_PROFILE / KEY_LEVEL — matches Ride MO retained MediaFormat (vc61).
+                    c.configure(baseFormat(), null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
+                    log("[VIDEO] configured no explicit AVC profile/level (encoder default)")
+                }
+            } catch (e: Exception) {
+                log("[VIDEO] encoder configure failed ($e) — retrying default profile")
+                c.reset()
+                c.configure(baseFormat(), null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
+            }
+            inputSurface = c.createInputSurface()
+            c.start()
+            codec = c
+            baseBitrate = bitrate; currentBitrate = bitrate
+            encoderW = w; encoderH = h
+            val outFmt = try { c.outputFormat.toString() } catch (_: Exception) { "?" }
+            log(
+                "[VIDEO] encoder started ${w}x${h} h264 ${profile.videoFrameRate}fps " +
+                    "${bitrate / 1000}kbps (${VideoPrefs.get(context).name.lowercase()}) " +
+                    "color=0x${Integer.toHexString(colorFmt)} bitrateMode=CBR(2)",
+            )
+            log("[VIDEO] MediaCodec outputFormat=$outFmt")
+            maybeStartDump()
+            if (drainThread == null) drainThread = thread(name = "video-drain", isDaemon = true) { drainLoop() }
+            return true
+        } catch (e: Exception) {
+            log("[VIDEO] createEncoder failed: $e")
+            return false
+        }
+    }
+
+    /**
+     * Compositor mode only: create the encoder at the bike's canvas size and point the compositor
+     * at it. Called when the bike's REQ_CONFIG_CAPTURE dimensions are known. Idempotent; a later
+     * different size is not re-applied live (logged instead).
+     */
+    /**
+     * @param force when true, tear down an existing encoder and recreate at [w]×[h]
+     *   (Yunmo SoftAP learns the canvas from cmd 0x32 after AA may already have started).
+     */
+    fun configureBikeCanvas(w: Int, h: Int, force: Boolean = false) {
+        if (!compositor) return
+        if (codec != null) {
+            if (encoderW == w && encoderH == h) return
+            if (!force) {
+                log(
+                    "[VIDEO] bike canvas changed ${encoderW}x$encoderH → ${w}x$h — " +
+                        "live resize unsupported, keeping ${encoderW}x$encoderH",
+                )
+                return
+            }
+            log("[VIDEO] bike canvas force-resize ${encoderW}x$encoderH → ${w}x$h")
+            try {
+                codec?.stop()
+            } catch (_: Exception) {}
+            try {
+                codec?.release()
+            } catch (_: Exception) {}
+            codec = null
+            try {
+                inputSurface?.release()
+            } catch (_: Exception) {}
+            inputSurface = null
+            encoderW = 0
+            encoderH = 0
+            codecConfig = null
+            frameQueue.clear()
+        }
+        if (!createEncoder(w, h)) return
+        val src = BikeProfileHolder.aaVideo
+        val surf = inputSurface
+        if (surf != null) {
+            val fit = VideoPrefs.fit(context)
+            val power = VideoPrefs.power(context)
+            // Match-panel-aspect: AA drew its UI into (coded - margins); sample only that sub-rect so
+            // the aspect-correct content — not the padded coded frame — is mapped onto the bike canvas.
+            val margins = BikeProfileHolder.aaContentMargins
+            val usableW = (src.width - margins.marginW).coerceIn(16, src.width)
+            val usableH = (src.height - margins.marginH).coerceIn(16, src.height)
+            requestedFps = power.fps
+            aaCompositor?.setFrameCap(profileCap(power.fps))
+            aaCompositor?.setSourceCrop(usableW.toFloat() / src.width, usableH.toFloat() / src.height)
+            aaCompositor?.setOutput(surf, w, h, usableW, usableH, fit)
+            log("[VIDEO] bike canvas ${w}x$h configured; AA source ${src.width}x${src.height} " +
+                "usable ${usableW}x$usableH (margins ${margins.marginW}x${margins.marginH}) → " +
+                "fit=$fit power=${power.fps}fps")
+            try { DashCards.onDashReady(context, this) } catch (e: Exception) { log("[CARD] welcome failed: $e") }
+            try { DashboardMode.onDashReady(context, this) } catch (e: Exception) { log("[DASHBOARD] start failed: $e") }
+        }
+    }
+
+    /** v2.4: show a card on the dash instead of Android Auto for [ms] (null build = nothing). */
+    fun showCard(ms: Long, build: (Int, Int) -> android.graphics.Bitmap?) { aaCompositor?.showCard(ms, build) }
+
+    /** 3.0-voge-cam: show the DVR camera instead of Android Auto; returns its decoder's Surface (AA mode only). */
+    fun openCameraLayer(w: Int, h: Int): Surface? = aaCompositor?.openCameraLayer(w, h)
+
+    /** 3.0-voge-cam: back to Android Auto / the dashboard. */
+    fun closeCameraLayer() { aaCompositor?.closeCameraLayer() }
+
+    /** 3.0-voge-cam: the corner label ([ready] once frames flow, [connecting] before). */
+    fun setCameraLabel(ready: String?, connecting: String?, newPicture: Boolean = true) { aaCompositor?.setCameraLabel(ready, connecting, newPicture) }
+
+    /** How the camera shares the dash with Android Auto (DvrLive.View), and in which corner the inset goes. */
+    fun setCameraLayout(layout: Int, insetTop: Boolean) { aaCompositor?.setCameraLayout(layout, insetTop) }
+    fun setCameraSide(side: Int) { aaCompositor?.setCameraSide(side) }
+
+    /** The second stream of a dashcam that sends both cameras at once ([DvrBoth]). */
+    fun openSecondCamera(w: Int, h: Int): Surface? = aaCompositor?.openSecondCamera(w, h)
+    fun setSecondCameraSize(w: Int, h: Int) { aaCompositor?.setSecondCameraSize(w, h) }
+    fun showSecondCamera(on: Boolean) { aaCompositor?.showSecondCamera(on) }
+    fun closeSecondCamera() { aaCompositor?.closeSecondCamera() }
+    fun cameraThumb(second: Boolean): FloatArray? = aaCompositor?.cameraThumb(second)
+
+    /** 3.0-voge-cam: the camera stream changed size. */
+    fun setCameraSize(w: Int, h: Int) { aaCompositor?.setCameraSize(w, h) }
+
+    /** v2.4: custom dashboard instead of Android Auto until switched off with null. */
+    fun setLiveLayer(build: ((Int, Int) -> android.graphics.Bitmap?)?, sig: (() -> Any?)? = null, window: (() -> Boolean)? = null) {
+        aaCompositor?.setLiveLayer(build, sig, window)
+    }
+
+    /**
+     * Mirror the phone (whole display or a single app on Android 14+) into the bike encoder.
+     *
+     * Capture goes into an [AaCompositor] SurfaceTexture so [onCapturedContentResize] can retarget
+     * the VirtualDisplay to the real capture size (required for single-app sharing — feeding the
+     * encoder surface directly at bike size yields black / no frames). The compositor maps into the
+     * fixed bike canvas [width]x[height].
+     *
+     * Single-app capture only produces frames while that app is visible. Staying in OpenCfMoto after
+     * picking an app yields `visible=false` and a black dash — [MainActivity] moves our task back.
+     */
+    private fun setupProjectionDisplay(projection: android.media.projection.MediaProjection) {
+        try {
+            val encSurf = inputSurface ?: run {
+                log("[VIDEO] projection display failed: no encoder surface"); return
+            }
+            val metrics = context.resources.displayMetrics
+            val density = metrics.densityDpi.coerceAtLeast(160)
+            // Start the capture buffer at the physical display size; app-capture resize updates it.
+            // If Setup locked landscape/portrait but the phone has not finished rotating, swap so
+            // a portrait buffer is not letterboxed into a wide dash (1080×2436 → 170px strip).
+            var initW = metrics.widthPixels.coerceAtLeast(width).let { it - (it % 2) }
+            var initH = metrics.heightPixels.coerceAtLeast(height).let { it - (it % 2) }
+            val beforeW = initW
+            val beforeH = initH
+            when (VideoPrefs.mirrorShape(context, width, height)) {
+                MirrorShape.LANDSCAPE -> if (initH > initW) {
+                    val t = initW; initW = initH; initH = t
+                }
+                MirrorShape.PORTRAIT -> if (initW > initH) {
+                    val t = initW; initW = initH; initH = t
+                }
+                null -> Unit
+            }
+            if (initW != beforeW || initH != beforeH) {
+                log("[VIDEO] mirror buffer ${beforeW}x$beforeH → ${initW}x$initH (orientation lock)")
+            }
+
+            val scaler = AaCompositor(log).also { it.start(initW, initH) }
+            mirrorScaler = scaler
+            val captureSurf = scaler.inputSurface ?: run {
+                log("[VIDEO] projection display failed: no compositor input"); return
+            }
+            // Setup ▸ Screen fit (same preference as AA). Prefer Fit for mirror so tall phone /
+            // single-app buffers letterbox instead of cropping to a slice.
+            fun currentFit() = VideoPrefs.fit(context)
+            fun applyMirrorOutput(srcW: Int, srcH: Int, reason: String) {
+                val fit = currentFit()
+                scaler.updateCaptureSize(srcW, srcH)
+                scaler.setOutput(encSurf, width, height, srcW, srcH, fit)
+                log("[MIRROR] $reason src=${srcW}x$srcH → canvas ${width}x$height fit=$fit")
+            }
+            applyMirrorOutput(initW, initH, "initial")
+            scaler.setFrameCap(VideoPrefs.power(context).fps)
+
+            var lastCapW = initW
+            var lastCapH = initH
+
+            fun onCaptureSize(w: Int, h: Int, reason: String) {
+                // Even dims for SurfaceTexture / encoder math. Must use VirtualDisplay.resize —
+                // MediaProjection allows only ONE createVirtualDisplay per consent token.
+                val rw = w.coerceAtLeast(2).let { it + (it % 2) }
+                val rh = h.coerceAtLeast(2).let { it + (it % 2) }
+                if (rw == lastCapW && rh == lastCapH && reason == "resize") return
+                lastCapW = rw; lastCapH = rh
+                log("[MIRROR] app-capture $reason ${w}x$h → VD ${rw}x$rh → canvas ${width}x$height")
+                try {
+                    virtualDisplay?.resize(rw, rh, density)
+                } catch (e: Exception) {
+                    log("[MIRROR] VirtualDisplay.resize failed: $e")
+                }
+                applyMirrorOutput(rw, rh, reason)
+            }
+
+            val cb = object : android.media.projection.MediaProjection.Callback() {
+                override fun onStop() {
+                    log("[MIRROR] MediaProjection stopped")
+                    ProjectionService.setKeepScreenOn(context, false)
+                }
+
+                override fun onCapturedContentResize(w: Int, h: Int) {
+                    onCaptureSize(w, h, "resize")
+                }
+
+                override fun onCapturedContentVisibilityChanged(isVisible: Boolean) {
+                    log("[MIRROR] capture visible=$isVisible")
+                    if (!isVisible) {
+                        log(
+                            "[MIRROR] shared app is in the background — Android sends no frames. " +
+                                "Prefer Entire screen for riding, or leave the shared app on top.",
+                        )
+                    }
+                }
+            }
+            projectionCallback = cb
+            // Required on API 34+: register before createVirtualDisplay.
+            projection.registerCallback(cb, main)
+
+            val flags = DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR
+            virtualDisplay = projection.createVirtualDisplay(
+                "VogePocketTftMirror", initW, initH, density, flags, captureSurf, null, main,
+            )
+            ProjectionService.setKeepScreenOn(context, true)
+            // Fold / rotate: re-apply fit if metrics change without a content-resize callback.
+            val displayListener = object : DisplayManager.DisplayListener {
+                override fun onDisplayAdded(displayId: Int) {}
+                override fun onDisplayRemoved(displayId: Int) {}
+                override fun onDisplayChanged(displayId: Int) {
+                    if (!running) return
+                    val m = context.resources.displayMetrics
+                    val dw = m.widthPixels.coerceAtLeast(2).let { it - (it % 2) }
+                    val dh = m.heightPixels.coerceAtLeast(2).let { it - (it % 2) }
+                    // Only nudge when we're still on whole-screen-sized capture (not single-app).
+                    if (lastCapW >= dw - 2 || lastCapH >= dh - 2) {
+                        onCaptureSize(dw, dh, "display-changed")
+                    } else {
+                        applyMirrorOutput(lastCapW, lastCapH, "display-changed-refit")
+                    }
+                }
+            }
+            mirrorDisplayListener = displayListener
+            val dm = context.getSystemService(Context.DISPLAY_SERVICE) as DisplayManager
+            dm.registerDisplayListener(displayListener, main)
+            log("[VIDEO] mirroring → capture ${initW}x$initH → bike ${width}x$height (fit=${currentFit()})")
+        } catch (e: Exception) {
+            log("[VIDEO] projection display failed: $e")
+        }
+    }
+
+    private fun setupDisplayAndPresentation() {
+        try {
+            val display = createOwnVirtualDisplay() ?: return
+            val pres = Presentation(context, display)
+            val root = LinearLayout(pres.context).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER
+                setBackgroundColor(Color.parseColor("#0D47A1"))
+            }
+            val title = TextView(pres.context).apply {
+                text = context.getString(R.string.wait_aa_title)
+                setTextColor(Color.WHITE)
+                textSize = 26f
+                gravity = Gravity.CENTER
+            }
+            val clock = TextView(pres.context).apply {
+                setTextColor(Color.parseColor("#80D8FF"))
+                textSize = 20f
+                gravity = Gravity.CENTER
+            }
+            // 2.6.1 · after a while, what to do (Pepon, 6 Dec: "frame tick 536" told him nothing).
+            val hint = TextView(pres.context).apply {
+                setTextColor(Color.WHITE)
+                textSize = 16f
+                gravity = Gravity.CENTER
+                setPadding(0, 24, 0, 0)
+            }
+            root.addView(title)
+            root.addView(clock)
+            root.addView(hint)
+            pres.setContentView(root)
+            pres.show()
+            presentation = pres
+            log("[VIDEO] presentation shown on virtual display")
+
+            val ticker = object : Runnable {
+                var n = 0
+                override fun run() {
+                    if (!running) return
+                    // Still redrawn every 100 ms (the spinner) so the encoder keeps feeding the dash.
+                    clock.text = WaitScreen.clockLine(n)
+                    if (WaitScreen.showHint(n) && hint.text.isEmpty()) hint.text = context.getString(R.string.wait_aa_hint)
+                    n++
+                    main.postDelayed(this, 100)
+                }
+            }
+            main.post(ticker)
+        } catch (e: Exception) {
+            log("[VIDEO] display/presentation failed: $e")
+        }
+    }
+
+    /** RidePasca has no maps: the map Presentation is never built, show the normal screen instead. */
+    private fun setupGpxPresentation() {
+        log("[GPX] no maps in Voge Pocket — placeholder")
+        setupDisplayAndPresentation()
+    }
+
+    private fun createOwnVirtualDisplay(): android.view.Display? {
+        val dm = context.getSystemService(Context.DISPLAY_SERVICE) as DisplayManager
+        // Match Ride MO dumpsys: PRIVATE (default without PUBLIC) | PRESENTATION | OWN_CONTENT_ONLY.
+        // NEVER_BLANK is applied by the system for private virtual displays — not a create flag.
+        val flags = DisplayManager.VIRTUAL_DISPLAY_FLAG_OWN_CONTENT_ONLY or
+            DisplayManager.VIRTUAL_DISPLAY_FLAG_PRESENTATION
+        // Scale density to the bike resolution so controls stay glanceable without crowding the panel.
+        // Higher TARGET_DASH_WIDTH_DP → lower dpi → smaller chrome (~20% vs the old 720dp target).
+        // OEM Yunmo path overrides via [ownDisplayDensityDpi] (187).
+        val densityDpi = ownDisplayDensityDpi
+            ?: Math.round(160.0 * width / TARGET_DASH_WIDTH_DP).toInt().coerceIn(160, 640)
+        val vd = dm.createVirtualDisplay("VogePocketTft", width, height, densityDpi, inputSurface, flags)
+        virtualDisplay = vd
+        log(
+            "[VIDEO] own display ${width}x${height} @${densityDpi}dpi " +
+                "flags=0x${Integer.toHexString(flags)} " +
+                "(PRIVATE|PRESENTATION|OWN_CONTENT_ONLY; NEVER_BLANK via system)",
+        )
+        return vd?.display ?: run { log("[VIDEO] virtualDisplay.display null"); null }
+    }
+
+    private fun drainLoop() {
+        val codec = this.codec ?: return
+        val info = MediaCodec.BufferInfo()
+        while (running) {
+            val idx = try { codec.dequeueOutputBuffer(info, 100_000) } catch (e: Exception) {
+                log("[VIDEO] dequeue failed: $e"); break
+            }
+            if (idx < 0) continue
+            val buf = try { codec.getOutputBuffer(idx) } catch (e: Exception) { null }
+            if (buf != null && info.size > 0) {
+                buf.position(info.offset)
+                buf.limit(info.offset + info.size)
+                val bytes = ByteArray(info.size)
+                buf.get(bytes)
+                // (A keyframe is then joined to the SPS/PPS once more below; frames are 10–60 KB, so that second copy
+                // is only on keyframes. The bigger costs are the decoder and the dashboard bitmaps: see [MemWatch].)
+
+                if (info.flags and MediaCodec.BUFFER_FLAG_CODEC_CONFIG != 0) {
+                    codecConfig = bytes   // SPS/PPS — hold, prepend to next keyframe
+                    log("[VIDEO] got codec config (SPS/PPS) ${bytes.size}b")
+                } else {
+                    val isKey = info.flags and MediaCodec.BUFFER_FLAG_KEY_FRAME != 0
+                    encodedFrames++
+                    if (isKey) encodedKeyframes++
+                    // One short line every 30 s, also with the option off so there is a baseline to compare with.
+                    frameStats.add(bytes.size, isKey)
+                    frameStats.take(System.currentTimeMillis(), intraRefreshOn)?.let { log("$it · ${MemWatch.brief()}") }
+                    if (awaitKeyframe && !isKey) {
+                        // A bike client just attached but this is a P-frame — it references frames the
+                        // client never received, so serving it would leave the dash decoder uninitialised
+                        // (black). Drop until the next keyframe. (Buffer still released below.)
+                    } else {
+                        if (isKey) awaitKeyframe = false
+                        val cfg = codecConfig
+                        val out = if (isKey && cfg != null) cfg + bytes else bytes
+                        writeDump(out)
+                        // The bike fell behind (Wi‑Fi hiccup) and the queue is full. Dropping just the
+                        // oldest frame (as before) breaks the H.264 reference chain: every later
+                        // P-frame points at a picture the dash never got, and its decoder paints grey
+                        // until a keyframe happens to get through (Francis, 15 Oct: seconds of grey on
+                        // the map). Instead: drop the whole backlog, keep the dash on its last good
+                        // picture and restart from a fresh keyframe right away.
+                        // A2: while nobody pulls, output is discarded (not queued, not counted as drops).
+                        val queued = !linkPaused && frameQueue.offerLast(out)
+                        val nowMs = System.currentTimeMillis()
+                        val kind = if (queued) null else LossPolicy.classify(
+                            linkPaused, linkKnownDown(), if (lastPullMs > 0L) nowMs - lastPullMs else 0L, lossSplitOn,
+                        )
+                        if (kind == LossKind.LINK_DOWN) {
+                            loss.onLinkDown()
+                            // Nobody is pulling (or the Wi-Fi is gone): stop feeding the encoder, don't call it congestion.
+                            if (!linkPaused) pauseForIdleLink(nowMs)
+                        } else if (kind == LossKind.SATURATED) {
+                            val lost = frameQueue.size + 1
+                            loss.onSaturated(lost.toLong())
+                            frameQueue.clear()
+                            droppedFrames += lost
+                            if (isKey) {
+                                frameQueue.offerLast(out)      // a keyframe is a clean restart by itself
+                            } else {
+                                awaitKeyframe = true
+                                try {
+                                    codec.setParameters(android.os.Bundle().apply {
+                                        putInt(MediaCodec.PARAMETER_KEY_REQUEST_SYNC_FRAME, 0)
+                                    })
+                                } catch (_: Exception) {}
+                            }
+                            val now = System.currentTimeMillis()
+                            backlogDrops++
+                            if (now - lastBacklogLog > 5_000) {
+                                log("[VIDEO] dash fell behind — dropped $lost queued frames, restarting on a keyframe (${backlogDrops}× so far)")
+                                lastBacklogLog = now
+                            }
+                        }
+                    }
+                }
+            }
+            try { codec.releaseOutputBuffer(idx, false) } catch (_: Exception) {}
+        }
+    }
+
+    /**
+     * The encoder's input Surface. In [externalSource] mode the Android Auto video decoder is
+     * pointed at this surface (`VideoDecoder.setSurface`), so decoded AA frames are re-encoded to
+     * the bike's 800x384 H.264 and pulled by the PXC data socket via [pollFrame]. Valid only
+     * after [start].
+     */
+    fun encoderInputSurface(): android.view.Surface? = inputSurface
+
+    /**
+     * The bitrate the encoder was configured with (the user's target for this session). This is the
+     * ceiling the adaptive controller scales down from; 0 before the encoder exists.
+     */
+    fun targetBitrate(): Int = baseBitrate
+
+    /** Monotonic count of encoded frames dropped due to a full queue (downstream congestion signal). */
+    fun droppedFramesTotal(): Long = loss.saturated
+
+    /**
+     * Live-adjust the running encoder's target bitrate (no codec re-create) via [MediaCodec.setParameters].
+     * Used by [AdaptiveVideoController] to shed bits when the phone is hot or the Wi-Fi link is
+     * congested, and to restore them as conditions recover. Clamped to (0, [baseBitrate]] so it can
+     * never exceed the user's chosen target. No-op if unchanged or the encoder isn't up yet.
+     */
+    fun setEncoderBitrate(bps: Int) {
+        val c = codec ?: return
+        if (baseBitrate <= 0) return
+        val clamped = bps.coerceIn(1, baseBitrate)
+        if (clamped == currentBitrate) return
+        try {
+            c.setParameters(android.os.Bundle().apply {
+                putInt(MediaCodec.PARAMETER_KEY_VIDEO_BITRATE, clamped)
+            })
+            currentBitrate = clamped
+            log("[VIDEO] bitrate → ${clamped / 1000}kbps (target ${baseBitrate / 1000}kbps)")
+        } catch (e: Exception) {
+            log("[VIDEO] setEncoderBitrate failed: $e")
+        }
+    }
+
+    /**
+     * Live-adjust how many frames/sec the compositor pushes into the encoder (compositor mode only).
+     * Delegates to [AaCompositor.setFrameCap]; used by [AdaptiveVideoController] to drop the rate as
+     * the phone heats up. No-op outside compositor mode.
+     */
+    fun setFrameCap(fps: Int) {
+        requestedFps = fps
+        aaCompositor?.setFrameCap(profileCap(fps))
+    }
+
+    /**
+     * Feed the encoder at the rate the dash really pulls (REQ_RV_DATA_NEXT). 350D/350E logs (4 Nov
+     * 2026): AA decoded 30 fps, the dash pulled ~6, the 8-frame queue overflowed ~6 times every 5 s
+     * and each overflow forced a keyframe — about one frame in five was a 27 KB IDR, the picture
+     * jumped and the adaptive controller cut the bitrate to 1 Mbps for nothing. 0 removes the cap.
+     */
+    fun setPullCap(fps: Int) {
+        if (fps == pullCap) return
+        pullCap = fps
+        log("[PULL] encoder input capped to ${if (fps > 0) "$fps fps (dash pull rate)" else "the power mode only"}")
+        aaCompositor?.setFrameCap(profileCap(requestedFps))
+    }
+
+    /** (frames produced, keyframes produced, frames dropped, frames queued) for the [PULL] report. */
+    fun pullStats(): LongArray = longArrayOf(encodedFrames, encodedKeyframes, droppedFrames, frameQueue.size.toLong())
+
+    /**
+     * Never feed the encoder faster than a low-rate dash's own OEM rate (Carbit / Morini profile,
+     * 10 fps — also the Zontes 125M). Moisés's 125M, 20 Oct 2026: 24 fps in, the dash pulling ~13,
+     * the 8-frame queue overflowed ~every 3 s (171× in 9 min) and each overflow cost a 32 KB
+     * keyframe. At the dash's own rate the queue stays short and P-frames keep flowing.
+     */
+    private fun profileCap(fps: Int): Int {
+        val oem = BikeProfileHolder.active.videoFrameRate
+        val byProfile = if (oem in 1 until 30) minOf(fps, oem) else fps
+        val pull = pullCap
+        return if (pull > 0) minOf(byProfile, pull) else byProfile
+    }
+
+    /** Compositor mode: the surface the AA decoder renders into (letterboxed before the encoder). */
+    fun decoderInputSurface(): android.view.Surface? = aaCompositor?.inputSurface
+
+    /** Compositor mode: map a bike-canvas touch point to Android Auto source coords (letterbox-aware);
+     *  null if the point is in a black bar. See AaCompositor.mapCanvasToSource. */
+    fun mapBikeTouchToSource(cx: Int, cy: Int): Pair<Int, Int>? = aaCompositor?.mapCanvasToSource(cx, cy)
+
+    /** Compositor mode: attach an in-app phone preview surface (HudViewActivity). No-op otherwise. */
+    fun setPreviewSurface(surface: Surface, w: Int, h: Int) = aaCompositor?.setPreview(surface, w, h)
+
+    /** Phone preview touch while it mirrors the dash; null when it does not (see AaCompositor.previewHit). */
+    fun previewHit(vx: Float, vy: Float, viewW: Int, viewH: Int): AaCompositor.MirrorHit? = aaCompositor?.previewHit(vx, vy, viewW, viewH)
+
+    /** Compositor mode: the preview SurfaceView changed size (rotation / relayout). */
+    fun updatePreviewSize(w: Int, h: Int) = aaCompositor?.updatePreviewSize(w, h)
+
+    /** Compositor mode: detach the phone preview (blocks until the GL surface is destroyed). */
+    fun clearPreviewSurface() = aaCompositor?.clearPreview()
+
+    /** Live update when the rider changes [ScreenMargins] while projecting. */
+    fun refreshScreenMargins() = aaCompositor?.refreshMargins()
+
+    /** "Fit to dash" screen: live fit change + yellow frame on the bike. Null outside AA. */
+    fun setLiveFit(fit: ScreenFit) = aaCompositor?.setFit(fit)
+    fun setCalibration(on: Boolean) = aaCompositor?.setCalibration(on)
+    /** Bike canvas (encoder) size once the dash reported it, else null. */
+    fun canvasSize(): Pair<Int, Int>? = if (encoderW > 0 && encoderH > 0) encoderW to encoderH else null
+    val compositing: Boolean get() = aaCompositor != null
+
+    /**
+     * A frame request is waiting and the queue is empty: get a picture out now. With a compositor
+     * (Android Auto, mirror) re-paint the last frame; own-content modes ask the encoder for a sync frame.
+     */
+    fun kickIdleFrame() {
+        val c = aaCompositor ?: mirrorScaler
+        if (c != null) { c.redrawNow(); return }
+        // Own map: the encoder only gets a picture when the Presentation draws one. A still map draws nothing,
+        // and asking for a keyframe alone produced none (rc5 ride log, 9 Dec: five requests left unanswered).
+        val pres = presentation
+        if (pres != null) main.post { try { pres.window?.decorView?.invalidate() } catch (_: Exception) {} }
+        try {
+            codec?.setParameters(android.os.Bundle().apply { putInt(MediaCodec.PARAMETER_KEY_REQUEST_SYNC_FRAME, 0) })
+        } catch (_: Exception) {}
+    }
+
+    /** Size of the picture sent to the dash. */
+    val pictureWidth: Int get() = width
+    val pictureHeight: Int get() = height
+
+    /**
+     * Copies what the dash is being shown right now into [into] (the phone's "dash view"). The window's own pixels
+     * first; when the system will not give them, the views drawn again. Main thread; [done] too.
+     */
+    fun snapshotDash(into: android.graphics.Bitmap, done: (Boolean) -> Unit) {
+        val window = presentation?.window
+        if (window == null) { done(false); return }
+        fun redraw() = try { window.decorView.draw(android.graphics.Canvas(into)); done(true) } catch (_: Throwable) { done(false) }
+        try {
+            android.view.PixelCopy.request(window, into, { r -> if (r == android.view.PixelCopy.SUCCESS) done(true) else redraw() }, main)
+        } catch (_: Throwable) {
+            redraw()
+        }
+    }
+
+    /** Called by the data socket on each REQ_RV_DATA_NEXT(114). Returns one access unit. */
+    fun pollFrame(timeoutMs: Long): ByteArray? {
+        lastPullMs = System.currentTimeMillis()
+        if (linkPaused) resumeAfterIdleLink("frame request")
+        val f = try { frameQueue.pollFirst(timeoutMs, TimeUnit.MILLISECONDS) } catch (e: InterruptedException) { null }
+        if (f != null) {
+            val ms = loss.onServed(System.currentTimeMillis())
+            if (ms != null && lossSplitOn) log("[VIDEO] dash re-attached: picture back after $ms ms (keyframe first)")
+        }
+        return f
+    }
+
+    /**
+     * A bike video client is (re)attaching and about to pull frames (REQ_RV_DATA_START). Guarantee the
+     * FIRST access unit it receives is a full keyframe (SPS+PPS+IDR):
+     *  1. flush stale frames already in the queue (they may be mid-GOP P-frames),
+     *  2. drop further encoder output until the next keyframe (awaitKeyframe), and
+     *  3. ask the encoder for an immediate sync frame so that keyframe arrives right away.
+     *
+     * Without this, Android Auto mode is black: its encoder is created at REQ_CONFIG_CAPTURE — up to a
+     * second before the bike opens the data socket — so the initial IDR is long evicted from the small
+     * queue and the bike starts on a P-frame with no SPS/PPS, leaving the dash decoder uninitialised.
+     * (Mirror mode avoided this only by creating its encoder lazily right as the bike attaches.)
+     */
+    fun onBikeDataStart() {
+        val now = System.currentTimeMillis()
+        // Option 3: a re-attach while the dash was actively pulling = it dropped its decoder (counted as "rejected").
+        val wasPulling = !linkPaused && lastPullMs > 0L && now - lastPullMs < LinkIdle.IDLE_MS
+        loss.onReattach(now, wasPulling)
+        lastPullMs = now
+        if (linkPaused) resumeAfterIdleLink("bike attached")
+        frameQueue.clear()
+        awaitKeyframe = true
+        try {
+            codec?.setParameters(android.os.Bundle().apply {
+                putInt(MediaCodec.PARAMETER_KEY_REQUEST_SYNC_FRAME, 0)
+            })
+            log("[VIDEO] bike attached → flushed queue + requested IDR (first frame will be a keyframe)")
+        } catch (e: Exception) {
+            log("[VIDEO] requestKeyframe failed: $e")
+        }
+    }
+
+    private fun maybeStartDump() {
+        if (!DUMP_H264 || dumpOut != null) return
+        try {
+            val base = context.getExternalFilesDir(null) ?: run { log("[DUMP] no external files dir"); return }
+            val dir = java.io.File(base, "video").apply { mkdirs() }
+            val tag = when {
+                compositor -> "aa"
+                ProjectionHolder.projection != null -> "mirror"
+                else -> "own"
+            }
+            val f = java.io.File(dir, "voge-pocket-tft-video-$tag.h264")
+            dumpOut = java.io.BufferedOutputStream(java.io.FileOutputStream(f))
+            dumpFrames = 0
+            dumpPath = f.absolutePath
+            log("[DUMP] recording H.264 → ${f.absolutePath} (first $DUMP_CAP frames, then auto-stops)")
+        } catch (e: Exception) {
+            log("[DUMP] open failed: $e"); dumpOut = null
+        }
+    }
+
+    /** Append one Annex-B access unit to the diagnostic dump until the cap, then close. */
+    private fun writeDump(au: ByteArray) {
+        val d = dumpOut ?: return
+        try {
+            d.write(au)
+            dumpFrames++
+            if (dumpFrames >= DUMP_CAP) {
+                d.flush(); d.close(); dumpOut = null
+                log("[DUMP] complete: $dumpPath ($dumpFrames frames) — Share Log to send it")
+            }
+        } catch (e: Exception) {
+            try { d.close() } catch (_: Exception) {}
+            dumpOut = null
+            log("[DUMP] write failed: $e")
+        }
+    }
+
+    /**
+     * @param abandonNavigation when true (default), a live NAV_TO is cleared so reopening the app
+     *   doesn't resume a killed route. Soft AA→Map switches pass false so the destination survives.
+     */
+    fun stop(abandonNavigation: Boolean = true) {
+        running = false
+        loss.summaryOnce()?.let { log(it) }
+        try { dumpOut?.flush(); dumpOut?.close() } catch (_: Exception) {}
+        if (dumpOut != null) log("[DUMP] stopped: $dumpPath ($dumpFrames frames) — Share Log to send it")
+        dumpOut = null
+        drainThread?.interrupt(); drainThread = null
+        try { aaCompositor?.release() } catch (_: Exception) {}
+        aaCompositor = null
+        try { mirrorScaler?.release() } catch (_: Exception) {}
+        mirrorScaler = null
+        mirrorDisplayListener?.let { listener ->
+            try {
+                val dm = context.getSystemService(Context.DISPLAY_SERVICE) as DisplayManager
+                dm.unregisterDisplayListener(listener)
+            } catch (_: Exception) {}
+        }
+        mirrorDisplayListener = null
+        projectionCallback?.let { cb ->
+            try { ProjectionHolder.projection?.unregisterCallback(cb) } catch (_: Exception) {}
+        }
+        projectionCallback = null
+        ProjectionService.setKeepScreenOn(context, false)
+        // Soft AA→Map keeps the FGS wake; only release when this was the map Presentation itself
+        // or a full stop (abandonNavigation). Soft-switch stops the AA compositor with
+        // abandonNavigation=false and must not drop the screen wake before GPX attaches.
+        if (abandonNavigation) {
+            AndroidAutoService.setGpxScreenWake(context, false)
+        }
+        GpxSession.clearTouchTarget()
+        // Killing projection mid-route must not leave NAV_TO sticky — reopen would "resume"
+        // and immediately flash Arrived if you're still near that place.
+        if (abandonNavigation && GpxSession.active && GpxSession.mode == GpxSession.Mode.NAV_TO) {
+            GpxSession.abandonStaleNavigation("projection stopped")
+        }
+        try { gpxVoice?.shutdown() } catch (_: Exception) {}
+        gpxVoice = null
+        main.post {
+            try { presentation?.dismiss() } catch (_: Exception) {}
+            presentation = null
+            if (liveMap === this) liveMap = null
+            try { virtualDisplay?.release() } catch (_: Exception) {}
+            virtualDisplay = null
+        }
+        try { codec?.stop() } catch (_: Exception) {}
+        try { codec?.release() } catch (_: Exception) {}
+        codec = null
+        try { inputSurface?.release() } catch (_: Exception) {}
+        inputSurface = null
+        frameQueue.clear()
+        codecConfig = null
+    }
+
+    companion object {
+        /** The pipeline whose own map is on the dash now, for the phone's dash view; null with none. */
+        @Volatile var liveMap: VideoPipeline? = null
+            private set
+        /**
+         * Logical width (dp) we render the own-content dash at, regardless of the bike's pixel
+         * resolution. Smaller = bigger chrome. 900dp keeps HUD controls readable without the FAB /
+         * speedometer crowding the metrics bar on typical bike panels.
+         */
+        const val TARGET_DASH_WIDTH_DP = 900.0
+
+        /**
+         * Encoder's static-screen frame-repeat floor (µs). Must stay comfortably under the bike's ~9s
+         * media-socket timeout so an unchanging map still holds the link, but far slower than the old
+         * 100ms/10fps value which re-encoded a still screen ~10× more than needed. AaCompositor's ~2s
+         * idle redraw is the primary keep-alive; this is the encoder-side backstop. See idea 5 in
+         * docs/06-OPTIMIZATION-IDEAS.md.
+         */
+        // Kept for reference only: the interval is now chosen per session by [EncoderTuning.repeatAfterUs].
+        const val IDLE_ENCODER_REPEAT_US = EncoderTuning.REPEAT_STILL_US
+
+        /** Diagnostic build flag: dump the H.264 we send to the bike (bounded). Turn on to capture a
+         *  .h264 of the exact wire stream for offline ffprobe analysis; off for normal use. */
+        const val DUMP_H264 = false
+        /** How many access units to capture before auto-stopping the dump (~20s at 30fps). */
+        const val DUMP_CAP = 600
+    }
+}
+
+/** A2 · pure rule (unit tested): the dash counts as gone once it has pulled before and not for [IDLE_MS]. */
+internal object LinkIdle {
+    const val IDLE_MS = 2_000L
+    fun isIdle(lastPullMs: Long, nowMs: Long): Boolean = lastPullMs > 0L && nowMs - lastPullMs >= IDLE_MS
+}

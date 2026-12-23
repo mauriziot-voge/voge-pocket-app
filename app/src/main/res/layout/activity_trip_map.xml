@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/trip_map_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?attr/rsGround"
+    android:orientation="vertical">
+
+    <!-- v2.3: title and stats full width, buttons on their own row underneath (a longer
+         "🎬 Vídeo · N creat(s)" squeezed the title into one letter per line, 17 Oct). -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="20dp"
+        android:paddingTop="10dp"
+        android:paddingBottom="10dp">
+
+        <TextView
+            android:id="@+id/map_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/main_trip"
+            android:textColor="@color/text_primary"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/map_stats"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:text=""
+            android:textColor="@color/text_secondary"
+            android:textSize="13sp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:gravity="end|center_vertical"
+            android:orientation="horizontal">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/map_video"
+                style="@style/Widget.OpenCfMoto.Button.Pill"
+                android:layout_width="wrap_content"
+                android:maxLines="1"
+                android:visibility="gone"
+                android:text="@string/tv_button" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/map_share"
+                style="@style/Widget.OpenCfMoto.Button.Pill"
+                android:layout_width="wrap_content"
+                android:layout_marginStart="10dp"
+                android:maxLines="1"
+                android:text="@string/share_button" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- "Everything I've ridden": routes / heat, and the period. Hidden for a single trip. -->
+    <LinearLayout
+        android:id="@+id/map_controls"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:paddingHorizontal="16dp"
+        android:paddingBottom="8dp"
+        android:visibility="gone">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/map_mode_routes"
+            style="@style/Widget.OpenCfMoto.Segment"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/map_mode_routes" />
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/map_mode_heat"
+            style="@style/Widget.OpenCfMoto.Segment"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginEnd="4dp"
+            android:text="@string/map_mode_heat" />
+
+        <View
+            android:layout_width="1dp"
+            android:layout_height="match_parent"
+            android:layout_marginHorizontal="6dp"
+            android:background="@color/text_secondary"
+            android:alpha="0.3" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/map_period_month"
+            style="@style/Widget.OpenCfMoto.Segment"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/map_period_month" />
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/map_period_year"
+            style="@style/Widget.OpenCfMoto.Segment"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/map_period_year" />
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/map_period_all"
+            style="@style/Widget.OpenCfMoto.Segment"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/map_period_all" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/map_playback"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="vertical"
+        android:paddingHorizontal="12dp"
+        android:paddingBottom="4dp"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/map_playback_button"
+                style="@style/Widget.OpenCfMoto.Button.Pill"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:minWidth="88dp"
+                android:text="@string/trip_replay_play" />
+            <SeekBar
+                android:id="@+id/map_playback_seek"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:max="1000"
+                android:contentDescription="@string/trip_replay_seek" />
+        </LinearLayout>
+        <TextView
+            android:id="@+id/map_playback_status"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:textColor="@color/text_secondary"
+            android:textSize="12sp" />
+    </LinearLayout>
+
+    <org.osmdroid.views.MapView
+        android:id="@+id/map"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+</LinearLayout>

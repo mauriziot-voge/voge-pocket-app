@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"><meta name="theme-color" content="#0a0e0d"><meta name="description" content="Studio Dashcam - rivedi, taglia e condividi i video della dashcam del Voge SR450X"><title>Studio | Voge Pocket</title><style>
+:root{--bg:#0a0e0d;--bg2:#0f1513;--card:#141b19;--card2:#1c2522;--stroke:#2c3934;--fg:#eef3ef;--muted:#a3b2aa;--mint:#c4f03b;--lime:#a6d61f;--gold:#ffc247;--red:#ff5d52;--warn:#ffc247;--shadow:0 12px 36px #0006}
+@font-face{font-family:Inter;font-weight:400;src:url(../fonts/inter-latin-400-normal.woff2) format('woff2')}@font-face{font-family:Inter;font-weight:600;src:url(../fonts/inter-latin-600-normal.woff2) format('woff2')}@font-face{font-family:Inter;font-weight:700;src:url(../fonts/inter-latin-700-normal.woff2) format('woff2')}@font-face{font-family:Inter;font-weight:800;src:url(../fonts/inter-latin-800-normal.woff2) format('woff2')}@font-face{font-family:Barlow;font-weight:800;font-style:italic;src:url(../fonts/barlow-condensed-latin-800-italic.woff2) format('woff2')}
+body{font-family:Inter,system-ui,Roboto,sans-serif!important}
+.brand,.hero h1{font-family:Barlow,Inter,sans-serif!important;font-style:italic;font-weight:800;text-transform:uppercase;letter-spacing:.01em}
+.hero h1 em{color:var(--mint)}
+.btn.primary,.btn.primary:hover{background:var(--mint)!important;color:#11180a!important;border-color:var(--mint)!important}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%;background:#0a0e0d}
+body{margin:0;background:radial-gradient(900px 380px at 70% -10%,#1f2d14 0%,transparent 80%),linear-gradient(160deg,var(--bg) 0%,#0f1513 70%,#0a0e0d 100%);color:var(--fg);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;padding:0 0 calc(40px + env(safe-area-inset-bottom));min-height:100vh}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}a{color:var(--mint)}
+[hidden]{display:none!important}
+.stripes{height:5px;background:linear-gradient(90deg,#a6d61f 0 34%,#f8fcf9 34% 66%,#ee5159 66%)}
+.wrap{max-width:1180px;margin:auto;padding:0 14px}
+.top{display:flex;align-items:center;justify-content:space-between;padding:16px 0 10px;gap:10px}
+.back{color:var(--mint);text-decoration:none;font-weight:800;font-size:14px;padding:8px 10px 8px 0}
+.brand{font-weight:900;font-size:15px;letter-spacing:.09em}.brand span{color:var(--mint)}
+.chip{border:1px solid #b8bb9065;background:#b1a64f12;border-radius:30px;color:var(--gold);font-size:11px;padding:5px 10px;text-transform:uppercase;letter-spacing:.08em;font-weight:800}
+.card{background:linear-gradient(145deg,#1a2320,#141b19);border:1px solid var(--stroke);border-radius:19px;box-shadow:var(--shadow);padding:16px;margin:12px 0}
+.eyebrow{color:var(--lime);letter-spacing:.12em;text-transform:uppercase;font-size:11px;font-weight:900}
+.hero h1{font-size:clamp(32px,9vw,48px);margin:6px 0 4px;line-height:1.02;letter-spacing:-.045em}.hero h1 em{font-style:normal;color:var(--mint)}
+.hero p{color:var(--muted);margin:8px 0 14px}
+.note{font-size:12.5px;color:#dfe8e2;background:#1d2a1f;border:1px solid #3d5a2a;border-radius:13px;padding:10px 12px;margin:14px 0 0}
+.small{font-size:12px;color:var(--muted)}
+.btnrow{display:flex;flex-wrap:wrap;gap:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:#1c2522;border:1px solid #34403b;border-radius:13px;padding:10px 14px;font-weight:800;color:var(--fg);text-decoration:none;user-select:none;-webkit-user-select:none;min-height:42px}
+.btn.primary{background:linear-gradient(135deg,#c4f03b,#d4f76a);color:#11180a;border-color:transparent}
+.btn.big{padding:14px 18px;font-size:16px;flex:1 1 220px}
+.btn.small{min-height:34px;padding:6px 11px;font-size:13px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.danger{background:#542c33;border-color:#7d3c44;color:#ffd0cf}
+details.howto{margin-top:12px;color:var(--muted);font-size:13px}details.howto summary{cursor:pointer;color:var(--fg);font-weight:700}
+details.howto li{margin:5px 0}
+/* player */
+.player{padding:12px}
+.ptitle{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin:0 2px 10px}
+.ptitle b{display:block;font-size:15px}.ptitle small{color:var(--muted);font-size:12.5px;font-variant-numeric:tabular-nums}
+.icon{background:#1c2522;border:1px solid #34403b;border-radius:11px;width:38px;height:38px;flex-shrink:0;font-weight:900}
+.stage{position:relative;background:#000;border-radius:14px;overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.stage.zoomed,.stage.drawing{touch-action:none}
+.view{position:relative;aspect-ratio:var(--ar,16/9);overflow:hidden;background:#000;width:100%}
+.view .zl{position:absolute;inset:0;transform-origin:0 0;will-change:transform}
+.view video{width:100%;height:100%;object-fit:fill;display:block;background:#000}
+.view canvas.ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.view .tag{position:absolute;top:7px;left:8px;background:#000a;color:#fff;font-size:10.5px;font-weight:900;letter-spacing:.08em;padding:3px 7px;border-radius:7px;pointer-events:none;z-index:3}
+.view .msg{position:absolute;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:14px;color:var(--muted);font-size:13px;background:#0a0e0d;z-index:4}
+.view.nofile .msg.m-nofile{display:flex}.view.noplay .msg.m-noplay{display:flex}
+.view .zbadge{position:absolute;top:7px;right:8px;background:#000a;color:var(--mint);font-size:11px;font-weight:900;padding:3px 7px;border-radius:7px;z-index:3;pointer-events:none}
+.view .mirror video{transform:scaleX(-1)}
+.drawrect{position:absolute;border:2px dashed var(--warn);background:#ffcc7522;pointer-events:none;z-index:2}
+.boxoutline{position:absolute;border:2px solid var(--warn);pointer-events:none;z-index:2;border-radius:3px}
+.boxoutline span{position:absolute;top:-1px;left:-1px;background:var(--warn);color:#2a1d00;font-size:10px;font-weight:900;padding:1px 4px;border-radius:2px}
+.stage.l-front #viewRear,.stage.l-rear #viewFront{display:none}
+.stage.l-pip .view.pip{position:absolute;right:2%;bottom:3%;width:34%;border:2px solid #ffffffb0;border-radius:8px;z-index:5;box-shadow:0 4px 18px #000a}
+.stage.l-pip .view.pip.nofile{display:none}
+.stage.l-dual{display:flex;align-items:center;gap:2px}.stage.l-dual.stacked{flex-direction:column}
+.stage.l-dual .view{flex:1 1 0;min-width:0}.stage.l-dual.stacked .view{width:100%;flex:none}
+.stage.l-dual .view.second{order:2}.stage.l-dual .view.first{order:1}
+.stamp{position:absolute;left:10px;bottom:10px;background:#000b;color:#fff;font:700 12px/1.2 ui-monospace,Menlo,Consolas,monospace;padding:5px 8px;border-radius:6px;z-index:6;pointer-events:none;font-variant-numeric:tabular-nums}
+.drawhint{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:var(--warn);color:#2a1d00;font-weight:800;font-size:12.5px;padding:7px 11px;border-radius:10px;z-index:8;pointer-events:none;white-space:nowrap;max-width:94%;overflow:hidden;text-overflow:ellipsis}
+.busy{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:9;pointer-events:none}
+.busy i{width:34px;height:34px;border:3px solid #fff4;border-top-color:var(--mint);border-radius:50%;animation:sp 0.8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.timeline{margin:12px 2px 4px}
+.tl-track{position:relative;height:30px}
+.tl-bg{position:absolute;left:0;right:0;top:12px;height:6px;border-radius:4px;background:#2c3934}
+.tl-prog{position:absolute;left:0;top:12px;height:6px;border-radius:4px;background:var(--lime);width:0}
+.tl-sel{position:absolute;top:9px;height:12px;border-radius:4px;background:#f2d68b55;border:1px solid var(--gold);display:none}
+.tl-tick{position:absolute;top:8px;width:2px;height:14px;background:#141b19;border-radius:1px}
+.tl-box{position:absolute;top:22px;height:3px;background:var(--warn);border-radius:2px}
+.tl-track input{position:absolute;inset:0;width:100%;margin:0;background:transparent;-webkit-appearance:none;appearance:none;height:30px}
+.tl-track input::-webkit-slider-runnable-track{height:30px;background:transparent}
+.tl-track input::-moz-range-track{height:30px;background:transparent}
+.tl-track input::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid var(--lime);margin-top:4px;box-shadow:0 2px 8px #0008}
+.tl-track input::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid var(--lime)}
+.tl-times{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;gap:6px}
+.tl-times #tSel{color:var(--gold);text-align:center}
+.ctrls{display:flex;justify-content:center;align-items:center;gap:8px;margin:8px 0}
+.ctrls button{background:#1c2522;border:1px solid #34403b;border-radius:12px;min-width:48px;height:44px;font-weight:900;font-size:14px}
+.ctrls .play{width:64px;height:54px;border-radius:50%;background:linear-gradient(135deg,#c4f03b,#d4f76a);color:#11180a;border:0;font-size:22px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.seg{display:inline-flex;background:#121816;border:1px solid var(--stroke);border-radius:12px;padding:3px;gap:2px}
+.seg button{background:transparent;border:0;border-radius:9px;padding:7px 10px;font-weight:800;font-size:13px;color:var(--muted)}
+.seg button.on{background:#26322d;color:#e3f7b0}
+select.sel{background:#1c2522;border:1px solid #34403b;border-radius:12px;height:40px;padding:0 10px;font-weight:800}
+.mini{background:#1c2522;border:1px solid #34403b;border-radius:12px;height:40px;min-width:40px;padding:0 10px;font-weight:800;font-size:13px}
+.mini.on{background:#26322d;border-color:var(--lime);color:#e3f7b0}
+.tools{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0 4px}
+.tools button{background:#1c2522;border:1px solid #34403b;border-radius:13px;min-height:54px;padding:6px 4px;font-weight:800;font-size:12.5px;line-height:1.15;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.tools button b{font-size:18px;line-height:1}
+.tools button.on{border-color:var(--gold);background:#3a3a26}
+.tools button.primary{background:linear-gradient(135deg,#c4f03b,#d4f76a);color:#11180a;border-color:transparent}
+details.adv{margin-top:8px;font-size:13px;color:var(--muted)}details.adv summary{cursor:pointer;font-weight:800;color:var(--fg);padding:6px 0}
+details.adv label{display:flex;align-items:center;gap:10px;margin:8px 0;flex-wrap:wrap}
+details.adv input[type=range]{flex:1;min-width:140px;accent-color:var(--lime)}
+.chk input{width:18px;height:18px;accent-color:var(--lime)}
+/* library */
+.libhead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:18px 2px 6px}
+.libhead h2{margin:0;font-size:21px;letter-spacing:-.02em}
+.day{margin:16px 2px 8px;font-size:12px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:var(--lime)}
+.trip{background:linear-gradient(145deg,#1a2320,#141b19);border:1px solid var(--stroke);border-radius:16px;margin:9px 0;overflow:hidden}
+.trip.active{border-color:var(--lime);box-shadow:0 0 0 1px var(--lime) inset}
+.trip-main{display:flex;align-items:center;gap:12px;width:100%;background:none;border:0;padding:10px;text-align:left}
+.thumb{position:relative;width:112px;flex-shrink:0;aspect-ratio:16/9;border-radius:10px;background:#0a0e0d center/cover no-repeat;display:flex;align-items:center;justify-content:center;font-size:22px;overflow:hidden}
+.thumb .dur{position:absolute;right:4px;bottom:4px;background:#000c;color:#fff;font-size:10.5px;font-weight:800;padding:1px 5px;border-radius:5px;font-variant-numeric:tabular-nums}
+.tinfo{flex:1;min-width:0}.tinfo b{display:block;font-size:15px;font-variant-numeric:tabular-nums}.tinfo small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.badges{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px}
+.badge{display:inline-flex;align-items:center;background:#26322d;color:#e3f7b0;border-radius:20px;padding:2px 8px;font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.06em}
+.badge.ev{background:#542c33;color:#ffb4b3}.badge.pk{background:#2c3934;color:#d8eef8}.badge.wr{background:#55442f;color:#ffe3aa}
+.go{font-size:18px;color:var(--mint);padding:0 4px}
+.trip-more{display:block;width:100%;background:#121816;border:0;border-top:1px solid var(--stroke);color:var(--muted);font-size:12px;font-weight:800;padding:7px}
+.clips{border-top:1px solid var(--stroke);background:#101614}
+.clip{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid #202b27;font-size:12.5px}
+.clip:last-child{border-bottom:0}
+.clip .ct{font-weight:800;font-variant-numeric:tabular-nums;min-width:62px}
+.clip .cn{flex:1;min-width:0;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11.5px}
+.clip button{background:#1c2522;border:1px solid #34403b;border-radius:9px;padding:5px 8px;font-size:12px;font-weight:800}
+.empty-lib{color:var(--muted);text-align:center;padding:26px 10px;font-size:13px}
+.loading{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:13px;margin:10px 2px}
+.loading i{width:16px;height:16px;border:2px solid #fff3;border-top-color:var(--mint);border-radius:50%;animation:sp .8s linear infinite}
+/* sheets */
+.sheet{position:fixed;inset:0;background:#000a;z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.sheet .panel{background:linear-gradient(160deg,#143642,#0b2531);border:1px solid var(--stroke);border-radius:20px 20px 0 0;width:100%;max-width:640px;max-height:92vh;overflow:auto;padding:16px 16px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px #000a}
+@media(min-width:700px){.sheet{align-items:center}.sheet .panel{border-radius:20px}}
+.panel h3{margin:2px 0 4px;font-size:19px}.panel p{margin:6px 0;color:var(--muted);font-size:13px}
+.panel .phead{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.field{margin:12px 0}.field>span{display:block;font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+.field .seg{display:flex;flex-wrap:wrap}.field .seg button{flex:1}
+.summary{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.summary div{background:#121816;border:1px solid var(--stroke);border-radius:12px;padding:8px 10px}
+.summary span{display:block;font-size:11px;color:var(--muted)}.summary b{font-size:15px;font-variant-numeric:tabular-nums}
+.prog{height:10px;background:#121816;border:1px solid var(--stroke);border-radius:6px;overflow:hidden;margin:12px 0 6px}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#c4f03b,#d4f76a);transition:width .2s}
+.warnbox{background:#55442f;border:1px solid #8a6d3e;color:#ffe3aa;border-radius:12px;padding:9px 11px;font-size:12.5px;margin:10px 0}
+.okbox{background:#1d2a1f;border:1px solid #3d5a2a;color:#dfe8e2;border-radius:12px;padding:9px 11px;font-size:12.5px;margin:10px 0}
+.boxlist{display:grid;gap:8px;margin:10px 0}
+.boxitem{background:#121816;border:1px solid var(--stroke);border-radius:12px;padding:9px 10px;font-size:12.5px}
+.boxitem .bt{display:flex;justify-content:space-between;gap:8px;font-weight:800}
+.boxitem .bb{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+.boxitem .bb button{background:#1c2522;border:1px solid #34403b;border-radius:9px;padding:5px 8px;font-size:12px;font-weight:800}
+.result-media{width:100%;max-height:52vh;border-radius:12px;background:#000;display:block;object-fit:contain}
+.toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%);background:#0d2935;border:1px solid var(--lime);color:var(--fg);padding:10px 14px;border-radius:12px;font-size:13.5px;font-weight:700;z-index:80;box-shadow:var(--shadow);max-width:92vw;text-align:center}
+footer{color:#7f9ca3;font-size:11.5px;text-align:center;margin:28px 10px 0}
+@media(min-width:900px){
+ #studio.has-player{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(300px,1fr);gap:16px;align-items:start}
+ #studio.has-player #playerCard{position:sticky;top:10px;margin-top:12px}
+ #studio.has-player .libcol{max-height:calc(100vh - 30px);overflow:auto;position:sticky;top:10px}
+}
+</style></head><body>
+<div class="stripes"></div>
+<div class="wrap">
+<header class="top"><a class="back" href="../index.html#dashcam">‹ Dashcam</a><div class="brand">STUDIO <span>DASHCAM</span></div><div class="chip">Beta</div></header>
+
+<section id="empty" class="card hero">
+ <span class="eyebrow" id="heroEyebrow">Voge Pocket · Studio</span>
+ <h1>Studio<br><em>Dashcam</em></h1>
+ <p id="heroText">Rivedi, taglia e condividi i video della dashcam anteriore e posteriore del tuo SR450X. Anteriore e posteriore insieme, viaggi interi, foto, oscuramento targhe ed esportazione.</p>
+ <div class="btnrow">
+  <a id="dvrLink" class="btn primary big" hidden>📡 Collegati alla dashcam</a>
+  <label class="btn big" id="pickFilesLbl"><span id="pickFilesTxt">📂 Scegli i video</span><input id="pickFiles" type="file" accept="video/*,.mp4,.MP4,.mov,.MOV,.ts,.TS,.mkv" multiple hidden></label>
+  <label class="btn big" id="pickDirLbl">🗂️ Scegli una cartella<input id="pickDir" type="file" webkitdirectory multiple hidden></label>
+ </div>
+ <p class="small" id="dvrNote" hidden>📡 Il collegamento alla dashcam usa l’app Android <b>Voge DVR Studio</b>: si collega al Wi-Fi della dashcam, scarica i filmati e li apre in questo studio. <a href="/app-dashcam.html">Scarica l’app e leggi come installarla</a>.</p>
+ <p class="note">🔒 I video restano sul tuo telefono: non vengono caricati su internet e non servono account.</p>
+ <details class="howto" id="howto"><summary>Dove trovo i video della dashcam?</summary><ul>
+  <li><b>Con l’app Voge DVR Studio (Android):</b> ti colleghi alla dashcam, scarichi i filmati e li apri qui con un tocco.</li><li><b>Dall’app della dashcam:</b> scarica le registrazioni sul telefono, poi scegli i file qui.</li>
+  <li><b>Dalla scheda microSD:</b> con un adattatore USB-C/microSD apri la cartella della dashcam e scegli i video (o l’intera cartella).</li>
+  <li><b>Anteriore e posteriore</b> vengono abbinati in automatico dal nome del file. Se l’abbinamento non è giusto, puoi scambiarli.</li>
+  <li>Le clip consecutive diventano un unico <b>viaggio</b> da guardare senza interruzioni.</li>
+ </ul></details>
+ <p class="small" id="nativeHint" hidden>Per scaricare altri filmati torna alla Dashcam con «‹ Dashcam» in alto o con il tasto Indietro del telefono.</p>
+</section>
+
+<section id="studio" hidden>
+ <div id="playerCard" class="card player" hidden>
+  <div class="ptitle"><div><b id="tripTitle">Viaggio</b><small id="clockLabel">—</small></div><button id="closePlayer" class="icon" aria-label="Chiudi il lettore">✕</button></div>
+  <div id="stage" class="stage l-pip">
+   <div class="view first" id="viewFront" data-cam="front"><div class="zl"><video id="vFront" playsinline webkit-playsinline preload="auto" muted></video><canvas class="ov"></canvas></div><div class="tag">ANTERIORE</div><div class="zbadge" hidden></div><div class="msg m-nofile"><span>Nessun video anteriore per questa clip</span></div><div class="msg m-noplay"><span>Anteprima non disponibile su questo telefono (formato <b class="fmt"></b>).<br>Puoi comunque esportarlo o fare una foto dal video esportato.</span></div></div>
+   <div class="view second pip" id="viewRear" data-cam="rear"><div class="zl"><video id="vRear" playsinline webkit-playsinline preload="auto" muted></video><canvas class="ov"></canvas></div><div class="tag">POSTERIORE</div><div class="zbadge" hidden></div><div class="msg m-nofile"><span>Nessun video posteriore per questa clip</span></div><div class="msg m-noplay"><span>Anteprima non disponibile (formato <b class="fmt"></b>)</span></div></div>
+   <div id="stamp" class="stamp" hidden></div>
+   <div id="drawHint" class="drawhint" hidden>Trascina sul video per coprire targa o volto</div>
+   <div id="busy" class="busy" hidden><i></i></div>
+  </div>
+  <div class="timeline"><div class="tl-track" id="tlTrack"><div class="tl-bg"></div><div class="tl-prog" id="tlProg"></div><div id="tlMarks"></div><div class="tl-sel" id="tlSel"></div><input id="scrub" type="range" min="0" max="10000" step="1" value="0" aria-label="Posizione nel viaggio"></div>
+   <div class="tl-times"><span id="tCur">0:00</span><span id="tSel"></span><span id="tDur">0:00</span></div></div>
+  <div class="ctrls"><button id="bBack10" aria-label="Indietro 10 secondi">−10</button><button id="bPrevF" aria-label="Fotogramma precedente">◀︎▮</button><button id="bPlay" class="play" aria-label="Riproduci">▶</button><button id="bNextF" aria-label="Fotogramma successivo">▮▶︎</button><button id="bFwd10" aria-label="Avanti 10 secondi">+10</button></div>
+  <div class="row" style="justify-content:space-between">
+   <div class="seg" id="layoutSeg" role="group" aria-label="Vista"><button data-l="front">Ant.</button><button data-l="rear">Post.</button><button data-l="pip">PiP</button><button data-l="dual">Doppio</button></div>
+   <div class="row" style="margin:0"><button id="bSwap" class="mini" title="Scambia anteriore e posteriore">⇄</button><select id="speed" class="sel" aria-label="Velocità"><option value="0.25">0,25×</option><option value="0.5">0,5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option><option value="8">8×</option></select><button id="bMute" class="mini" aria-label="Audio">🔇</button></div>
+  </div>
+  <div class="tools">
+   <button id="bIn"><b>⟦</b>Inizio qui</button><button id="bOut"><b>⟧</b>Fine qui</button><button id="bSnap"><b>📷</b>Foto</button><button id="bExport" class="primary"><b>⬇</b>Esporta</button>
+   <button id="bBlur"><b>▦</b>Oscura</button><button id="bStamp"><b>🕒</b>Data/ora</button><button id="bZoomIn"><b>＋</b>Zoom</button><button id="bZoomOut"><b>－</b>Zoom</button>
+  </div>
+  <details class="adv"><summary>Regolazioni</summary>
+   <label>Ritardo del posteriore <input id="offset" type="range" min="-3" max="3" step="0.1" value="0"><output id="offsetOut">0,0 s</output></label>
+   <label class="chk"><input type="checkbox" id="mirrorRear"> Specchia il video posteriore (effetto retrovisore)</label>
+   <p class="small">Suggerimenti: doppio tocco sul video per ingrandire, pizzica con due dita per lo zoom, trascina per spostarti. Da computer: spazio = play/pausa, frecce = ±5 s, virgola/punto = fotogramma.</p>
+  </details>
+  <p class="small" id="clipInfo"></p>
+ </div>
+ <div class="libcol">
+  <div class="libhead"><h2>I tuoi video</h2><div class="row" style="margin:0"><div class="seg" id="filterSeg"><button data-f="all" class="on">Tutti</button><button data-f="event">Eventi</button></div><a id="dvrLink2" class="btn small" hidden>📡 Dashcam</a><label class="btn small">＋ Aggiungi<input id="pickMore" type="file" accept="video/*,.mp4,.MP4,.mov,.MOV,.ts,.TS,.mkv" multiple hidden></label></div></div>
+  <div id="loading" class="loading" hidden><i></i><span></span></div>
+  <div id="library"></div>
+ </div>
+</section>
+<footer>Voge Pocket · Studio Dashcam — progetto indipendente della community Possessori Voge Sfida SR450X Italia. Elaborazione interamente sul dispositivo.</footer>
+</div>
+
+<div id="sheetBlur" class="sheet" hidden><div class="panel">
+ <div class="phead"><h3>▦ Oscura targhe e volti</h3><button class="icon" data-close aria-label="Chiudi">✕</button></div>
+ <p>Disegna un riquadro sopra la zona da coprire. Il riquadro resta fisso nel punto scelto per il tempo indicato: per un’auto in movimento crea più riquadri brevi.</p>
+ <div class="btnrow"><button id="bDraw" class="btn primary">＋ Disegna un riquadro</button></div>
+ <div id="boxList" class="boxlist"></div>
+</div></div>
+
+<div id="sheetExport" class="sheet" hidden><div class="panel">
+ <div class="phead"><h3>⬇ Esporta video</h3><button class="icon" data-close aria-label="Chiudi">✕</button></div>
+ <div id="expForm">
+  <div class="summary"><div><span>Parte esportata</span><b id="eRange">—</b></div><div><span>Durata finale</span><b id="eLen">—</b></div></div>
+  <div class="field"><span>Vista</span><div class="seg" id="eLayout"><button data-v="front">Anteriore</button><button data-v="rear">Posteriore</button><button data-v="pip">PiP</button><button data-v="dual-h">Affiancati</button><button data-v="dual-v">Sopra/sotto</button></div></div>
+  <div class="field"><span>Qualità</span><div class="seg" id="eQuality"><button data-v="720">Leggera 720p · WhatsApp</button><button data-v="1080">Alta 1080p</button></div></div>
+  <div class="field"><span>Velocità</span><div class="seg" id="eSpeed"><button data-v="0.5">Rallentato 0,5×</button><button data-v="1">Normale</button><button data-v="2">2×</button><button data-v="4">4×</button><button data-v="8">Timelapse 8×</button></div></div>
+  <div class="field"><span>Extra</span><div class="row" style="margin:0"><button id="eAudio" class="mini">🔊 Audio</button><button id="eStamp" class="mini">🕒 Data e ora</button><button id="eBoxes" class="mini">▦ Oscuramenti</button></div></div>
+  <div id="eWarn"></div>
+  <div class="btnrow"><button id="eGo" class="btn primary big">Crea il video</button></div>
+  <p class="small">Lo zoom serve per guardare e per le foto: il video esportato usa l’inquadratura intera. Tieni lo schermo acceso durante l’esportazione.</p>
+  <div class="line" style="height:1px;background:var(--stroke);margin:14px 0"></div>
+  <div id="origBox"><p class="small"><b>Ti servono i file come sono stati registrati</b> (per esempio per l’assicurazione)? Condividili senza modifiche:</p>
+  <button id="eOrig" class="btn small">📎 Condividi i file originali di questa parte</button></div>
+  <p class="small" id="origNative" hidden><b>I file originali</b>, così come li ha registrati la dashcam, sono già salvati sul telefono nella cartella <b>Download/Voge Pocket</b>. I video e le foto creati qui finiscono in <b>Download/Voge Pocket/Studio</b>.</p>
+ </div>
+ <div id="expRun" hidden>
+  <p id="eStatus">Preparazione…</p>
+  <div class="prog"><i id="eBar"></i></div>
+  <p class="small" id="eEta"></p>
+  <div class="btnrow"><button id="eCancel" class="btn danger">Annulla</button></div>
+ </div>
+</div></div>
+
+<div id="sheetResult" class="sheet" hidden><div class="panel">
+ <div class="phead"><h3 id="rTitle">Pronto!</h3><button class="icon" data-close aria-label="Chiudi">✕</button></div>
+ <div id="rMedia"></div>
+ <p class="small" id="rInfo"></p>
+ <div class="btnrow"><button id="rShare" class="btn primary big">📤 Condividi</button><button id="rSave" class="btn big">💾 Salva sul telefono</button></div>
+</div></div>
+
+<div id="toast" class="toast" hidden></div>
+<script>/*__BUNDLE__*/</script>
+</body></html>
