@@ -1,0 +1,1 @@
+19:58:36 [DVR] fake Voge DVR up: http :80, rtsp :554/liveRTSP/v1 — Ctrl+C to quit
