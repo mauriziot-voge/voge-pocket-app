@@ -1,0 +1,10 @@
+19:58:51 [fake-aa] head unit server on 5277
+20:42:51 [fake-aa] the app connected
+20:42:51 [fake-aa] version request 000100010002
+20:42:51 [fake-aa] TLS ok: TLSv1.2 — auth complete
+20:42:51 [fake-aa] video asked by the app: resolution (800, 480) margins [0] [117] dpi [145]
+20:42:51 [fake-aa] RESULT service discovery ok, head unit: ['Voge Pocket', 'AA', '2024', 'vogepocket', 'Voge Pocket', 'AA', '1', '0.1.0', 'Voge Pocket']
+20:42:51 [fake-aa] microphone channel open
+20:42:51 [fake-aa] video focus GAIN
+20:42:51 [fake-aa] RESULT streaming 800x480 test video, 240 frames in loop
+20:43:01 [fake-aa] sent 300 frames, acknowledged 299

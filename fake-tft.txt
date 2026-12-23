@@ -1,0 +1,49 @@
+19:58:51.419 [PROBE] listening on 0.0.0.0:10930 - tap Connect in the app
+20:42:53.113 [PROBE] <- 127.0.0.1 cmd=0x70000010 {"phoneType":"Android","packageName":"com.cfmoto.cfmotointernational"}
+20:42:53.113 [PROBE] -> 0x70000011 {"status":true} - dialing back
+20:42:53.113 [SESSION #1] phone 127.0.0.1
+20:42:53.115 [:10922] connected to 127.0.0.1:10922
+20:42:53.125 [CAR_CTRL] <- 0x10001 (CAR_CTRL ack) len=0
+20:42:53.246 [CAR_CTRL] -> CLIENT_INFO (channel 37504, flavor 51)
+20:42:53.333 [CAR_CTRL] <- 0x10011 (CLIENT_INFO reply) len=816 {"pxcVersion":"1.0.2","phoneUUID":"fbe02a28-7548-4b38-a66b-d72d24887310","phoneBrand":"google","phoneModel":"sdk_gphone64_x86_64","phoneOsVersion":"34","phoneOs":"Android","package":"com.cfmoto.cfmoto
+20:42:53.334 [CAR_CTRL] phone CLIENT_INFO: supportScreenTouch=None supportSyncCorrectTime=True keys=['appVersionFingerPrint', 'bluetoothName', 'encryptedHUID', 'package', 'phoneBrand', 'phoneModel', 'phoneOs', 'phoneOsVersion', 'phoneUUID', 'pubkey', 'pxcVersion', 'supportFunction']...
+20:42:53.334 [:10922] connected to 127.0.0.1:10922
+20:42:53.435 [CAR_DATA] <- 0x20001 (CAR_DATA ack) len=0
+20:42:53.569 [CAR_DATA] <- 0x20020 (APPSTATUS_FOREGROUND) len=105 {"displayRotation":0,"width":1080,"height":2209,"enableAccessibility":false,"enableAOAHid":true,"mode":2}
+20:42:54.040 [CAR_CTRL] <- 0x10041 (0x10040 ack) len=0
+20:42:54.088 [CAR_CTRL] -> 0x10040, 0x103e0 CHECK_SN
+20:42:54.092 [CAR_CTRL] <- 0x103e1 (CHECK_SN ack) len=0
+20:42:54.092 [CAR_DATA] <- 0x201c0 (CHECK_SN_RESULT) len=91 {"isOk":true,"errCode":0,"errMsg":"","id":"SIMVOGE0000000000000A","client_set":"easy_conn"}
+20:42:54.570 [CAR_DATA] <- 0x20020 (APPSTATUS_FOREGROUND) len=105 {"displayRotation":0,"width":1080,"height":2209,"enableAccessibility":false,"enableAOAHid":true,"mode":2}
+20:42:54.788 [:10921] connected to 127.0.0.1:10921
+20:42:54.789 [:10921] -> REQ_RV_CONFIG_CAPTURE 1024x512
+20:42:54.797 [:10921] <- RLY_CONFIG_CAPTURE encoder=2 canvas=1024x512
+20:42:55.337 [CAR_CTRL] <- 0x10601 (HU_TIME_SYNC ack) len=45 <45b>
+20:42:55.397 [:10921] -> REQ_RV_DATA_START (112)
+20:42:55.401 [:10921] <- RLY_RV_DATA_START (113)
+20:42:55.570 [CAR_DATA] <- 0x20020 (APPSTATUS_FOREGROUND) len=105 {"displayRotation":0,"width":1080,"height":2209,"enableAccessibility":false,"enableAOAHid":true,"mode":2}
+20:42:55.705 [CAR_CTRL] <- 0x10451 (QUERY_TIME reply) len=119 {"time":1798058575412,"currentTime":1798062175412,"currentTimeZone":"Europe/Rome","dateTime":"23.12.2026 21:42:55:412"}
+20:42:55.805 [CAR_CTRL] <- 0x10741 (0x10740 ack) len=0
+20:42:55.882 [CAR_CTRL] -> 0x10450 QUERY_TIME, 0x10740, 0x10630
+20:42:55.883 [:10920] connected to 127.0.0.1:10920
+20:42:55.884 [CAR_CTRL] <- 0x10631 (0x10630 ack) len=0
+20:42:55.891 [:10920] first frame 17119 b (starts 00 00 00 01 67 42)
+20:42:56.571 [CAR_DATA] <- 0x20020 (APPSTATUS_FOREGROUND) len=105 {"displayRotation":0,"width":1080,"height":2209,"enableAccessibility":false,"enableAOAHid":true,"mode":2}
+20:42:56.578 [STATS] 5 s: pulls 14 frames 13 (2.6/s, 8 KiB/s) empty 0 · total frames 13
+20:42:57.450 [CAR_CTRL] <- 0x10601 (HU_TIME_SYNC ack) len=45 <45b>
+20:42:57.574 [CAR_DATA] <- 0x20020 (APPSTATUS_FOREGROUND) len=105 {"displayRotation":0,"width":1080,"height":2209,"enableAccessibility":false,"enableAOAHid":true,"mode":2}
+20:42:58.576 [CAR_DATA] <- 0x20020 (APPSTATUS_FOREGROUND) len=105 {"displayRotation":0,"width":1080,"height":2209,"enableAccessibility":false,"enableAOAHid":true,"mode":2}
+20:42:59.343 [CAR_CTRL] <- 0x10601 (HU_TIME_SYNC ack) len=45 <45b>
+20:42:59.575 [CAR_DATA] <- 0x20020 (APPSTATUS_FOREGROUND) len=105 {"displayRotation":0,"width":1080,"height":2209,"enableAccessibility":false,"enableAOAHid":true,"mode":2}
+20:43:00.575 [CAR_DATA] <- 0x20020 (APPSTATUS_FOREGROUND) len=105 {"displayRotation":0,"width":1080,"height":2209,"enableAccessibility":false,"enableAOAHid":true,"mode":2}
+20:43:01.337 [CAR_CTRL] <- 0x10601 (HU_TIME_SYNC ack) len=45 <45b>
+20:43:01.576 [CAR_DATA] <- 0x20020 (APPSTATUS_FOREGROUND) len=105 {"displayRotation":0,"width":1080,"height":2209,"enableAccessibility":false,"enableAOAHid":true,"mode":2}
+20:43:01.579 [STATS] 5 s: pulls 74 frames 74 (14.8/s, 319 KiB/s) empty 0 · total frames 87
+20:43:02.576 [CAR_DATA] <- 0x20020 (APPSTATUS_FOREGROUND) len=105 {"displayRotation":0,"width":1080,"height":2209,"enableAccessibility":false,"enableAOAHid":true,"mode":2}
+20:43:03.354 [CAR_CTRL] <- 0x10601 (HU_TIME_SYNC ack) len=45 <45b>
+20:43:03.581 [CAR_DATA] <- 0x20020 (APPSTATUS_FOREGROUND) len=105 {"displayRotation":0,"width":1080,"height":2209,"enableAccessibility":false,"enableAOAHid":true,"mode":2}
+20:43:04.577 [CAR_DATA] <- 0x20020 (APPSTATUS_FOREGROUND) len=105 {"displayRotation":0,"width":1080,"height":2209,"enableAccessibility":false,"enableAOAHid":true,"mode":2}
+20:43:05.338 [CAR_CTRL] <- 0x10601 (HU_TIME_SYNC ack) len=45 <45b>
+20:43:05.577 [CAR_DATA] <- 0x20020 (APPSTATUS_FOREGROUND) len=105 {"displayRotation":0,"width":1080,"height":2209,"enableAccessibility":false,"enableAOAHid":true,"mode":2}
+20:43:06.581 [STATS] 5 s: pulls 77 frames 77 (15.4/s, 369 KiB/s) empty 0 · total frames 164
+20:43:06.610 [CAR_DATA] <- 0x20020 (APPSTATUS_FOREGROUND) len=105 {"displayRotation":0,"width":1080,"height":2209,"enableAccessibility":false,"enableAOAHid":true,"mode":2}

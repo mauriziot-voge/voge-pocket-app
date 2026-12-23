@@ -1,0 +1,5 @@
+19:58:51 [DVR] fake Voge DVR up: http :80, rtsp :554/liveRTSP/v1 — Ctrl+C to quit
+20:42:14 [HTTP] 127.0.0.1 "GET /cgi-bin/Config.cgi?action=dir&property=DCIM&format=all&count=16&from=0 HTTP/1.1" 200 -
+20:42:15 [HTTP] 127.0.0.1 "GET /cgi-bin/Config.cgi?action=dir&property=DCIM&format=all&count=16&from=16 HTTP/1.1" 200 -
+20:42:15 [HTTP] dir DCIM from=32: past the end -> 404
+20:42:15 [HTTP] 127.0.0.1 "GET /cgi-bin/Config.cgi?action=dir&property=DCIM&format=all&count=16&from=32 HTTP/1.1" 404 -

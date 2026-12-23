@@ -1,0 +1,73 @@
+=== 19:58:51 simulators
+=== 19:59:09 install
+
+Install command complete in 215 ms
+16: wlan0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc mq state UP group default qlen 1000
+    inet 10.0.2.16/24 brd 10.0.2.255 scope global wlan0
+       valid_lft forever preferred_lft forever
+  enabled: true
+  state: ON
+  time since enabled: 00:00:06.157
+phone ip 10.0.2.16
+=== 20:00:16 first launch
+NOT FOUND 'Strumenti'
+tapped 'Garage' at 753 2240
+tapped 'Guide' at 965 2239
+tapped 'Parcheggio' at 540 2239
+tapped 'Home' at 115 2239
+NOT FOUND 'Android Auto sul TFT'
+NOT FOUND 'Torna alla schermata'
+=== 20:07:31 connect
+tapped 'Home' at 115 2239
+NOT FOUND 'Android Auto sul TFT'
+NOT FOUND 'Collega al TFT'
+NOT FOUND 'Inquadra il QR'
+tapped 'Home' at 115 2239
+NOT FOUND 'Android Auto sul TFT'
+=== 20:16:10 voice
+NOT FOUND 'Prova il microfono'
+NOT FOUND 'Inizia la prova'
+=== 20:20:03 camera
+NOT FOUND 'Attiva la dashcam'
+NOT FOUND 'Anteriore'
+NOT FOUND 'Posteriore'
+NOT FOUND 'Tutte e due'
+tapped 'Home' at 115 2242
+tapped 'Android Auto sul TFT' at 542 878
+NOT FOUND 'Mappa e retro'
+NOT FOUND 'Mappa'
+=== 20:24:54 Voge Pocket while the TFT is on
+NOT FOUND 'Mappa e davanti'
+NOT FOUND 'Torna a Voge Pocket'
+19:58:51.419 [PROBE] listening on 0.0.0.0:10930 - tap Connect in the app
+NOT FOUND 'Strumenti'
+NOT FOUND 'Dashcam SR450X'
+NOT FOUND 'Anteriore · Posteriore'
+NOT FOUND 'Lasciala sul TFT'
+NOT FOUND 'Anteriore · Posteriore'
+NOT FOUND 'Usala qui'
+19:58:51.419 [PROBE] listening on 0.0.0.0:10930 - tap Connect in the app
+NOT FOUND 'Home'
+NOT FOUND 'Android Auto sul TFT'
+NOT FOUND 'Home'
+NOT FOUND 'Android Auto sul TFT'
+=== 20:37:27 screen off for 20 s
+19:58:51.419 [PROBE] listening on 0.0.0.0:10930 - tap Connect in the app
+19:58:51 [fake-aa] head unit server on 5277
+=== 20:37:49 stop
+NOT FOUND 'Home'
+tapped 'Android Auto sul TFT' at 542 902
+NOT FOUND 'Scollega'
+=== 20:40:53 settings pages
+tapped 'Impostazioni' at 1001 206
+tapped 'Comandi dal telefono' at 540 2139
+tapped 'Immagine sul TFT' at 540 1404
+tapped 'Collegamento' at 540 1588
+tapped 'Telecomandino e tasti' at 540 1955
+tapped 'Dashcam' at 540 2286
+tapped 'Scooter abbinato' at 540 1220
+tapped 'Filmati della dashcam' at 540 1955
+=== 20:42:24 second connection: Android Auto only, although the dashcam was on
+tapped 'Orologio del TFT' at 540 1772
+tapped 'Ora continua' at 540 1197
+tapped 'Collega al TFT' at 540 1076
