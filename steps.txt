@@ -1,0 +1,52 @@
+=== 19:58:41 simulators
+=== 19:58:59 install
+
+Install command complete in 724 ms
+16: wlan0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc mq state UP group default qlen 1000
+    inet 10.0.2.16/24 brd 10.0.2.255 scope global wlan0
+       valid_lft forever preferred_lft forever
+  enabled: true
+  state: ON
+  time since enabled: 00:00:06.261
+phone ip 10.0.2.16
+=== 20:00:07 first launch
+NOT FOUND 'Strumenti'
+NOT FOUND 'Garage'
+NOT FOUND 'Guide'
+NOT FOUND 'Parcheggio'
+NOT FOUND 'Home'
+NOT FOUND 'Android Auto sul TFT'
+NOT FOUND 'Torna alla schermata'
+=== 20:12:13 connect
+NOT FOUND 'Home'
+NOT FOUND 'Android Auto sul TFT'
+NOT FOUND 'Collega al TFT'
+NOT FOUND 'Inquadra il QR'
+NOT FOUND 'Home'
+NOT FOUND 'Android Auto sul TFT'
+=== 20:23:07 voice
+NOT FOUND 'Prova il microfono'
+NOT FOUND 'Inizia la prova'
+=== 20:26:45 camera
+NOT FOUND 'Attiva la dashcam'
+NOT FOUND 'Anteriore'
+NOT FOUND 'Posteriore'
+NOT FOUND 'Tutte e due'
+tapped 'Home' at 115 2239
+tapped 'Android Auto sul TFT' at 542 902
+NOT FOUND 'Mappa e retro'
+NOT FOUND 'Mappa'
+=== 20:31:24 Voge Pocket while the TFT is on
+NOT FOUND 'Mappa e davanti'
+NOT FOUND 'Torna a Voge Pocket'
+19:58:41.430 [PROBE] listening on 0.0.0.0:10930 - tap Connect in the app
+NOT FOUND 'Strumenti'
+NOT FOUND 'Dashcam SR450X'
+NOT FOUND 'Anteriore · Posteriore'
+NOT FOUND 'Lasciala sul TFT'
+NOT FOUND 'Anteriore · Posteriore'
+NOT FOUND 'Usala qui'
+19:58:41.430 [PROBE] listening on 0.0.0.0:10930 - tap Connect in the app
+NOT FOUND 'Home'
+NOT FOUND 'Android Auto sul TFT'
+NOT FOUND 'Home'
