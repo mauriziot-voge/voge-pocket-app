@@ -29,6 +29,7 @@ class BtConnectTrigger : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (ScooterStart.testing && intent.action == ScooterStart.TEST_ACTION) {
             val d = ScooterStart.device(context) ?: return
+            ScooterStart.testFolded = intent.getBooleanExtra("folded", false)
             LogBus.log("[BT-TRIG] ${d.second} connected (test)")
             arrived(context, d.first, d.second)
             return

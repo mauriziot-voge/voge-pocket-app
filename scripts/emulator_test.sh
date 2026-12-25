@@ -33,6 +33,21 @@ app(){ # the TFT section, from wherever the app is
   icon; adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1
   adb shell cat /sdcard/u.xml | grep -q "Torna a Plancia" || { tap "Home"; sleep 2; tap "Android Auto sul TFT"; sleep 4; }; }
 
+seek(){ # scroll the page from its top until $1 is well on screen, then tap it
+  local i; adb shell input swipe 540 500 540 1900 150; adb shell input swipe 540 500 540 1900 150; adb shell input swipe 540 500 540 1900 150; sleep 1
+  for i in 1 2 3 4 5 6 7 8; do
+    adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml > "$OUT/ui.xml"
+    python3 - "$1" "$OUT/ui.xml" <<'P' && break
+import re,sys
+w=sys.argv[1].lower(); s=open(sys.argv[2],encoding='utf-8',errors='replace').read()
+for m in re.finditer(r'<node [^>]*>',s):
+    t=re.search(r' text="([^"]*)"',m[0]); b=re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',m[0])
+    if t and b and t[1].lower().strip().startswith(w) and int(b[4])>int(b[2]) and 300<(int(b[2])+int(b[4]))//2<2050: sys.exit(0)
+sys.exit(1)
+P
+    adb shell input swipe 540 1500 540 1000 400; sleep 1
+  done; tap "$1"; }
+
 adb wait-for-device
 adb shell settings put global hide_error_dialogs 1; adb shell settings put secure anr_show_background 0
 adb shell settings put global window_animation_scale 0; adb shell settings put global transition_animation_scale 0
@@ -90,20 +105,20 @@ for i in $(seq 1 14); do sleep 3; grep -q "RESULT streaming" "$OUT/fake-aa.txt" 
 sleep 12; app; shot 11-collegato
 step "voice"
 # The intercom calls the Assistant; here its key is sent by the test, then Android Auto must get the microphone.
-tap "Prova il microfono"; sleep 3; tap "Inizia la prova"; sleep 5; shot 12-voce; sleep 20; shot 12b-voce-finita; adb shell input keyevent BACK; sleep 3
+seek "Prova il microfono"; sleep 3; tap "Inizia la prova"; sleep 5; shot 12-voce; sleep 20; shot 12b-voce-finita; adb shell input keyevent BACK; sleep 3
 adb shell input swipe 540 1800 540 300 300; sleep 1; adb shell input swipe 540 1800 540 900 300; sleep 1; shot 13-home-giu
 
 step "camera"
-shot 14-solo-android-auto; tap "Attiva la dashcam"; sleep 10; shot 14b-prima-vista
+shot 14-solo-android-auto; seek "Attiva la dashcam"; sleep 10; shot 14b-prima-vista
 adb shell input swipe 540 1700 540 1100 300; sleep 1
-tap "Anteriore"; sleep 10; shot 15-dashcam-ant
-tap "Posteriore"; sleep 10; shot 16-dashcam-post
-tap "Tutte e due"; sleep 20; shot 16b-tutte-e-due
+seek "Anteriore"; sleep 10; shot 15-dashcam-ant
+seek "Posteriore"; sleep 10; shot 16-dashcam-post
+seek "Tutte e due"; sleep 20; shot 16b-tutte-e-due
 app; adb shell input swipe 540 1800 540 300 300; sleep 1; adb shell input swipe 540 1800 540 900 300; sleep 1
-tap "Mappa e retro"; sleep 10; shot 16c-mappa-e-retro
-tap "Mappa"; sleep 5; shot 17-ritorno
+seek "Mappa e retro"; sleep 10; shot 16c-mappa-e-retro
+seek "Mappa e davanti"; sleep 3; tap "Mappa"; sleep 5; shot 17-ritorno
 step "Plancia while the TFT is on"
-tap "Mappa e davanti"; sleep 8; adb shell input swipe 540 500 540 1900 200; sleep 1; adb shell input swipe 540 500 540 1900 200; sleep 1
+seek "Mappa e davanti"; sleep 8; adb shell input swipe 540 500 540 1900 200; sleep 1; adb shell input swipe 540 500 540 1900 200; sleep 1
 tap "Torna a Plancia"; sleep 5; shot 20-pocket-collegato; tail -1 "$OUT/fake-tft.txt" | tee -a "$OUT/steps.txt"
 tap "Strumenti"; sleep 3; shot 21-strumenti; tap "Dashcam SR450X"; sleep 6; shot 22-dashcam
 adb shell input swipe 540 1700 540 700 300; sleep 2; shot 22b-dashcam-giu

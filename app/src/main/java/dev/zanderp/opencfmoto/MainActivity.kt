@@ -1257,7 +1257,7 @@ class MainActivity : AppCompatActivity() {
     private fun followScooterStart() {
         if (scooterStartRunning) return
         scooterStartRunning = true
-        if (getSystemService(android.app.KeyguardManager::class.java)?.isKeyguardLocked == true) {
+        if (!ScooterStart.testFolded && getSystemService(android.app.KeyguardManager::class.java)?.isKeyguardLocked == true) {
             overLock = true
             setShowWhenLocked(true); setTurnScreenOn(true)
             LogBus.log("[AUTO] phone locked: showing the connection over the lock screen")

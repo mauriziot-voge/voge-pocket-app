@@ -22,6 +22,9 @@ object ScooterStart {
     @Volatile private var lastAt = 0L
     @Volatile private var stoppedAt = 0L
 
+    /** Test builds only: a closed folding phone, whose main screen can't light up. */
+    @Volatile var testFolded = false
+
     val testing: Boolean get() = BuildConfig.SIM_IP.isNotEmpty()
 
     /** The scooter among the devices paired with the phone (address, name), or null. */

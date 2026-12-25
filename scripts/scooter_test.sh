@@ -76,12 +76,18 @@ unlock; shot 20-sbloccato; app; shot 21-app; tap "Scollega"; sleep 8; shot 22-sc
 scooter; wait_video 25 "B (must fail: just disconnected)"
 step "C: later the scooter is switched on again, phone in use"
 sleep 40; scooter; wait_video 60 "C (unlocked, from the home screen)"; sleep 5; shot 30-in-uso; phone | tee -a "$OUT/steps.txt"
-step "D: without «Mostra sopra altre app», locked: a notification to tap"
+step "D: app closed, phone locked and its screen can't light up (folded phone in the pocket)"
+app; tap "Scollega"; sleep 8; adb shell input keyevent HOME; sleep 60; adb shell am kill $PKG; sleep 2; echo "process: '$(adb shell pidof $PKG)'" | tee -a "$OUT/steps.txt"
+adb shell input keyevent SLEEP; sleep 12; phone | tee -a "$OUT/steps.txt"
+echo "scooter on: $(adb shell su 0 am broadcast -n $PKG/dev.zanderp.opencfmoto.BtConnectTrigger -a it.vogepocket.TEST_SCOOTER_ON --ez folded true | tail -1)" | tee -a "$OUT/steps.txt"
+wait_video 70 "D (folded)"; sleep 5; phone | tee -a "$OUT/steps.txt"; adb shell dumpsys activity services $PKG | grep -m3 "isForeground\|foregroundServiceType\|types=" | tee -a "$OUT/steps.txt"
+sleep 20; wait_video 20 "D2 (still running)"; adb shell input keyevent WAKEUP; sleep 3; shot 45-chiuso-avviso; unlock; app; sleep 4; shot 46-aperto; adb shell dumpsys activity services $PKG | grep -m3 "isForeground\|types=" | tee -a "$OUT/steps.txt"
+step "E: without «Mostra sopra altre app», locked: a notification to tap"
 app; tap "Scollega"; sleep 65; adb shell appops set $PKG SYSTEM_ALERT_WINDOW deny; adb shell input keyevent HOME; sleep 2; adb shell input keyevent SLEEP; sleep 5
 scooter; sleep 8; adb shell input keyevent WAKEUP; sleep 2; shot 40-avviso
 adb shell dumpsys notification --noredact | grep -A25 "pkg=$PKG" | grep -m4 "android.title\|android.text" | tee -a "$OUT/steps.txt"
 kill $AA $TFT 2>/dev/null; sleep 2; kill $LC
-grep -h "BT-TRIG\|AUTO\]\|BT trigger\|scooter on\|Background activity" "$OUT/logcat.txt" | cut -c7-19,33-260 | tee -a "$OUT/steps.txt"
+grep -h "BT-TRIG\|AUTO\]\|BT trigger\|scooter on\|Background activity\|foreground serv\|startForeground\|location FGS" "$OUT/logcat.txt" | cut -c7-19,33-260 | tee -a "$OUT/steps.txt"
 grep -n "FATAL EXCEPTION\|E AndroidRuntime\|ANR in $PKG" "$OUT/logcat.txt" | head -20 | tee -a "$OUT/steps.txt"
 gzip -f "$OUT/logcat.txt"; truncate -s 0 "$OUT/tft.h264"
 exit 0
