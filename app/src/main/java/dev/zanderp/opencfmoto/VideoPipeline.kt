@@ -403,6 +403,11 @@ class VideoPipeline(
     /** How the camera shares the dash with Android Auto (DvrLive.View), and in which corner the inset goes. */
     fun setCameraLayout(layout: Int, insetTop: Boolean) { aaCompositor?.setCameraLayout(layout, insetTop) }
     fun setCameraSide(side: Int) { aaCompositor?.setCameraSide(side) }
+    /** See [AaCompositor.setCameraState]. */
+    fun setCameraState(state: Int) { aaCompositor?.setCameraState(state) }
+    /** What Android Auto has to leave empty on its right for the camera's column (0: nothing). */
+    fun splitRightPx(): Int = aaCompositor?.splitRightPx() ?: 0
+    fun setCameraFonts(big: android.graphics.Typeface?, text: android.graphics.Typeface?) { aaCompositor?.setFonts(big, text) }
 
     /** The second stream of a dashcam that sends both cameras at once ([DvrBoth]). */
     fun openSecondCamera(w: Int, h: Int): Surface? = aaCompositor?.openSecondCamera(w, h)

@@ -88,6 +88,7 @@ class RtspH264Client(
             val play = request("PLAY", base, "Range: npt=0.000-\r\n")
             if (play.status != 200) throw IllegalStateException("PLAY ${play.status}")
             log("[CAM] RTSP playing $trackUrl (session timeout ${timeoutS}s)")
+            s.soTimeout = 3000   // 25 pictures a second: three seconds of silence are a dashcam that has stopped, not a slow one
             readLoop(base, (timeoutS * 1000L / 3).coerceIn(5_000L, 30_000L))
         } finally {
             if (!closed) try { sendOnly("TEARDOWN", url) } catch (_: Exception) {}

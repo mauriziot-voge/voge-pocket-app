@@ -125,7 +125,8 @@ class MainActivity : AppCompatActivity() {
         // In AUTO mode, if a previous session revealed this dash is a different orientation than the
         // profile assumes, flip AA to match. Learned from the dash's REQ_CONFIG_CAPTURE (see DashMemory).
         val autoGeo = if (userOverride == null) DashMemory.specFor(this, qr.ssid, BikeProfileHolder.active) else null
-        BikeProfileHolder.aaVideoOverride = userOverride ?: autoGeo
+        val ownSize = if (userOverride == null) TftSize.spec(this, qr) else null
+        BikeProfileHolder.aaVideoOverride = userOverride ?: ownSize ?: autoGeo
         val spec = BikeProfileHolder.aaVideo
         BikeProfileHolder.aaContentMargins = VideoPrefs.aaMarginsFor(this, spec, qr.ssid)
         val aspectMode = VideoPrefs.matchAspectMode(this)
@@ -139,6 +140,7 @@ class MainActivity : AppCompatActivity() {
         }
         val note = when {
             userOverride != null -> " (override: ${VideoPrefs.resolution(this).label})"
+            ownSize != null -> " (size: ${TftSize.get(this).id})"
             autoGeo != null -> " (auto-orientation from last connect)"
             else -> ""
         }
@@ -170,6 +172,7 @@ class MainActivity : AppCompatActivity() {
         AaVideoBridge.scrollSink = null
         AaVideoBridge.previewTouchSink = null
         AaVideoBridge.nightSink = null
+        AaVideoBridge.rightMarginSink = null
         try { AndroidAutoService.stop(this) } catch (e: Exception) { log("AA stop: $e") }
         try { BikeLink.prober?.stop() } catch (e: Exception) { log("prober stop: $e") }
         try {
@@ -1097,7 +1100,7 @@ class MainActivity : AppCompatActivity() {
         maybeStartFromWidget(intent)
         if (intent.getBooleanExtra(EXTRA_RECONNECT, false)) {
             intent.removeExtra(EXTRA_RECONNECT)
-            log("→ Fit to dash: restarting Android Auto with the new panel shape")
+            log("→ restarting Android Auto with the new size")
             stopEverything()
             connectBtn.postDelayed({ reconnectSavedBike() }, 2500)
         }
@@ -2096,7 +2099,7 @@ class MainActivity : AppCompatActivity() {
 
     /** Re-run the one-tap Connect for the saved bike (used after closing the rival app). */
     private fun reconnectSavedBike() {
-        val saved = BikeMemory.lastQr(this) ?: return
+        val saved = BikeMemory.lastQr(this) ?: SimulatorTarget.fakeQr(this) ?: return
         ProjectionHolder.projection = null
         ensureLocationPermission()
         startAaFlow(saved)

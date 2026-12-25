@@ -109,7 +109,7 @@ seek "Prova il microfono"; sleep 3; tap "Inizia la prova"; sleep 5; shot 12-voce
 adb shell input swipe 540 1800 540 300 300; sleep 1; adb shell input swipe 540 1800 540 900 300; sleep 1; shot 13-home-giu
 
 step "camera"
-shot 14-solo-android-auto; seek "Attiva la dashcam"; sleep 10; shot 14b-prima-vista
+shot 14-solo-android-auto; seek "Attiva la dashcam"; sleep 3; shot 14a-avviso; tap "Ho capito"; sleep 12; shot 14b-prima-vista
 adb shell input swipe 540 1700 540 1100 300; sleep 1
 seek "Anteriore"; sleep 10; shot 15-dashcam-ant
 seek "Posteriore"; sleep 10; shot 16-dashcam-post
@@ -118,7 +118,7 @@ app; adb shell input swipe 540 1800 540 300 300; sleep 1; adb shell input swipe 
 seek "Mappa e retro"; sleep 10; shot 16c-mappa-e-retro
 seek "Mappa e davanti"; sleep 3; tap "Mappa"; sleep 5; shot 17-ritorno
 step "Plancia while the TFT is on"
-seek "Mappa e davanti"; sleep 8; adb shell input swipe 540 500 540 1900 200; sleep 1; adb shell input swipe 540 500 540 1900 200; sleep 1
+seek "Mappa e davanti"; sleep 3; tap "Ho capito"; sleep 8; adb shell input swipe 540 500 540 1900 200; sleep 1; adb shell input swipe 540 500 540 1900 200; sleep 1
 tap "Torna a Plancia"; sleep 5; shot 20-pocket-collegato; tail -1 "$OUT/fake-tft.txt" | tee -a "$OUT/steps.txt"
 tap "Strumenti"; sleep 3; shot 21-strumenti; tap "Dashcam SR450X"; sleep 6; shot 22-dashcam
 adb shell input swipe 540 1700 540 700 300; sleep 2; shot 22b-dashcam-giu

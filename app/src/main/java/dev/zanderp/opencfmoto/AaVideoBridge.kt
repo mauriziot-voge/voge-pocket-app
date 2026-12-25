@@ -112,4 +112,7 @@ object AaVideoBridge {
      * Maps/Waze switch their map theme. Null when no AA session is active.
      */
     @Volatile var nightSink: ((isNight: Boolean) -> Unit)? = null
+
+    /** Pixels Android Auto must leave empty on the right of its picture, for the dashcam's column (0: none). */
+    @Volatile var rightMarginSink: ((px: Int) -> Unit)? = null
 }

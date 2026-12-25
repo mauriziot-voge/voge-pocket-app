@@ -36,7 +36,9 @@ object DvrWifi {
 
     private fun prefs(ctx: Context) = ctx.getSharedPreferences("dvr_wifi", Context.MODE_PRIVATE)
     fun ssid(ctx: Context) = prefs(ctx).getString("ssid", null).orEmpty()
-    fun configured(ctx: Context) = ssid(ctx).isNotEmpty() && prefs(ctx).contains("pwd")
+    /** Rehearsals only, where there is no Wi-Fi of a dashcam: 1 = it has gone away, 2 = it is there again. */
+    @Volatile var testAway = 0
+    fun configured(ctx: Context) = testAway != 0 || (ssid(ctx).isNotEmpty() && prefs(ctx).contains("pwd"))
 
     fun save(ctx: Context, ssid: String, pwd: String) {
         prefs(ctx).edit().putString("ssid", ssid).putString("pwd", pwd).remove("bssid").apply()
@@ -94,7 +96,19 @@ object DvrWifi {
      * dashcam's network is in a list less than 30 s old, and while the dash is connected the phone renews no list, whatever
      * one asks. Fresh: joined in one second. Not fresh: never.
      */
-    fun fresh(ctx: Context): Boolean = seen(wifi(ctx), ssid(ctx))?.let { ageMs(it) < FRESH_MS } == true
+    fun fresh(ctx: Context): Boolean = testAway == 0 && seen(wifi(ctx), ssid(ctx))?.let { ageMs(it) < FRESH_MS } == true
+
+    /** Asks the phone to renew its list of networks. Android allows four of these every two minutes. */
+    @Suppress("DEPRECATION")
+    fun look(ctx: Context): Boolean = try { wifi(ctx).startScan() } catch (_: Exception) { false }
+
+    /** Age of the newest entry in the phone's list of networks. */
+    @SuppressLint("MissingPermission")
+    @Suppress("DEPRECATION")
+    fun listAgeMs(ctx: Context): Long = try { wifi(ctx).scanResults.minOfOrNull { ageMs(it) } ?: Long.MAX_VALUE } catch (_: Exception) { Long.MAX_VALUE }
+
+    /** For the report: how the dashcam's network looks to the phone now. */
+    fun sight(ctx: Context): String = describe(wifi(ctx), ssid(ctx))
 
     @Suppress("DEPRECATION")
     private fun describe(wm: WifiManager, ssid: String): String {

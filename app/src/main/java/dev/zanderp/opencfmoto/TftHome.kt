@@ -199,7 +199,8 @@ class TftHome(private val a: AppCompatActivity, private val actions: Actions) {
             .put("bike", BikeMemory.lastBikeName(a).orEmpty())
             .put("cam", DvrLive.shownName())
             .put("dvr", JSONObject().put("wifi", DvrWifi.state.name).put("ssid", DvrWifi.ssid(a)).put("saved", DvrWifi.configured(a))
-                .put("why", DvrWifi.why).put("problem", DvrLive.problem).put("both", DvrBoth.known(a)).put("trying", DvrBoth.trying).put("on", DvrLive.enabled).put("top", DvrLive.insetTop(a)))
+                .put("why", DvrWifi.why).put("problem", DvrLive.problem).put("both", DvrBoth.known(a)).put("trying", DvrBoth.trying).put("on", DvrLive.enabled).put("top", DvrLive.insetTop(a)).put("ask", !DvrLive.noticeOff(a)))
+            .put("size", TftSize.get(a).id)
             .put("wedged", AaVideoBridge.husWedged && !AaVideoBridge.aaDecoding)
             .put("noNet", DvrWifi.stealsInternet(a))
             .put("dashSilent", BikeLink.prober?.dashSilent == true)
@@ -374,6 +375,24 @@ class TftHome(private val a: AppCompatActivity, private val actions: Actions) {
             if (DvrBoth.trying) return@ui
             DvrLive.stop(); DvrBoth.ask(a)
             if (DvrLive.available()) main.postDelayed({ DvrLive.showNamed(a, "both"); push() }, 1500) else toast("Collega prima il TFT.")
+            push()
+        }
+
+        /** The rider has read the notice before the live view and goes on; [never]: he doesn't want to see it again. */
+        @JavascriptInterface fun camNotice(never: String) = ui {
+            LogBus.log("[CAM] notice accepted: only with the scooter standing still" + if (never == "true") " · don't ask again" else "")
+            if (never == "true") DvrLive.setNoticeOff(a, true)
+            push()
+        }
+
+        @JavascriptInterface fun camAsk(on: String) = ui { DvrLive.setNoticeOff(a, on != "true"); push() }
+
+        /** «Grandezza di Android Auto». With the TFT connected Android Auto starts again, for a few seconds. */
+        @JavascriptInterface fun aaSize(id: String) = ui {
+            val s = TftSize.entries.firstOrNull { it.id == id } ?: return@ui
+            if (s == TftSize.get(a)) return@ui
+            TftSize.set(a, s)
+            if (ConnectionState.phase == Phase.STREAMING) a.startActivity(Intent(a, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP).putExtra(MainActivity.EXTRA_RECONNECT, true))
             push()
         }
 

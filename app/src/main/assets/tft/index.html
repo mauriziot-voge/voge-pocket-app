@@ -48,8 +48,8 @@
       <div class="chead"><div class="cico"><svg><use href="#i-cam"/></svg></div><div class="grow"><h2>Dashcam sul TFT</h2><p id="camSub"></p></div></div>
       <button class="btn pri block" type="button" id="camOn" style="margin-top:14px">Attiva la dashcam</button>
       <div class="cams" id="cams" hidden>
-        <button type="button" data-cam="inset-front"><svg viewBox="0 0 48 26" class="lay"><rect x="1" y="1" width="46" height="24" rx="4" class="fr"/><path d="M2 19C14 17 17 9 27 9S40 5 46 3" class="rt"/><rect x="26" y="11" width="19" height="12" rx="2.500" class="cm in"/><path d="M35.500 13.500v7M32.500 16.500l3-3 3 3" class="ar"/></svg>Mappa e davanti</button>
-        <button type="button" data-cam="inset-rear"><svg viewBox="0 0 48 26" class="lay"><rect x="1" y="1" width="46" height="24" rx="4" class="fr"/><path d="M2 19C14 17 17 9 27 9S40 5 46 3" class="rt"/><rect x="26" y="11" width="19" height="12" rx="2.500" class="cm in"/><path d="M35.500 13.500v7M32.500 17.500l3 3 3-3" class="ar"/></svg>Mappa e retro</button>
+        <button type="button" data-cam="inset-front"><svg viewBox="0 0 48 26" class="lay"><rect x="1" y="1" width="46" height="24" rx="4" class="fr"/><path d="M2 20C10 18 11 10 18 9S25 5 27 3" class="rt"/><path d="M28.500 1.500v23" class="fr"/><rect x="31" y="12" width="14" height="10" rx="2" class="cm in"/><path d="M38 14v6M35.500 16.500l2.500-2.500 2.500 2.500" class="ar"/></svg>Mappa e davanti</button>
+        <button type="button" data-cam="inset-rear"><svg viewBox="0 0 48 26" class="lay"><rect x="1" y="1" width="46" height="24" rx="4" class="fr"/><path d="M2 20C10 18 11 10 18 9S25 5 27 3" class="rt"/><path d="M28.500 1.500v23" class="fr"/><rect x="31" y="12" width="14" height="10" rx="2" class="cm in"/><path d="M38 14v6M35.500 17.500l2.500 2.500 2.500-2.500" class="ar"/></svg>Mappa e retro</button>
         <button type="button" data-cam="aa"><svg viewBox="0 0 48 26" class="lay"><rect x="1" y="1" width="46" height="24" rx="4" class="fr"/><path d="M2 19C14 17 17 9 27 9S40 5 46 3" class="rt"/></svg>Mappa</button>
         <button type="button" data-cam="front"><svg viewBox="0 0 48 26" class="lay"><rect x="1" y="1" width="46" height="24" rx="4" class="fr"/><rect x="1" y="1" width="46" height="24" rx="4" class="cm"/><path d="M24 7v12M18 13l6-6 6 6" class="ar"/></svg>Anteriore</button>
         <button type="button" data-cam="rear"><svg viewBox="0 0 48 26" class="lay"><rect x="1" y="1" width="46" height="24" rx="4" class="fr"/><rect x="1" y="1" width="46" height="24" rx="4" class="cm"/><path d="M24 7v12M18 13l6 6 6-6" class="ar"/></svg>Posteriore</button>
@@ -59,6 +59,11 @@
       <button class="btn pri block" type="button" id="camHand" data-open="wifiPanel" style="margin-top:12px" hidden>Apri il Wi‑Fi del telefono</button>
       <button class="btn soft block" type="button" id="camOff" style="margin-top:12px" hidden>Spegni la dashcam</button>
       <button class="btn ghost block" type="button" data-go="dashcam" style="margin-top:12px">Wi‑Fi della dashcam</button>
+    </div>
+
+    <div class="card" id="sizeCard" hidden>
+      <div class="chead"><div class="cico"><svg><use href="#i-tft"/></svg></div><div class="grow"><h2>Grandezza di Android Auto</h2><p id="sizeText"></p></div></div>
+      <div class="seg" id="sizeSeg" style="margin-top:14px"><button type="button" data-size="small">Piccola</button><button type="button" data-size="medium">Media</button><button type="button" data-size="large">Grande</button></div>
     </div>
 
     <div class="notice warn"><svg><use href="#i-warn"/></svg><span><b>Imposta tutto da fermo.</b> Prima di partire collega il TFT e metti il telefono in tasca: in marcia usa solo la voce.</span></div>
@@ -148,7 +153,8 @@
       <p class="why">È lo stesso Wi‑Fi che scegli per vedere i filmati. Nome e password restano solo su questo telefono. La prima volta Android ti chiede di confermare la rete. Se entri a mano dal Wi‑Fi del telefono le telecamere si vedono, ma «Ehi Google» resta senza Internet.</p>
     </form>
     <div class="card">
-      <h2 class="h">Riquadro sulla mappa</h2>
+      <h2 class="h">Telecamera accanto alla mappa</h2>
+      <p class="say" style="margin-bottom:12px">La mappa resta intera a sinistra. Scegli dove mettere la telecamera nella sua colonna.</p>
       <div class="seg" id="insetSeg"><button type="button" data-top="false">In basso</button><button type="button" data-top="true">In alto</button></div>
     </div>
     <div class="card">
@@ -156,6 +162,9 @@
       <p class="say" id="bothText"></p>
       <button class="btn ghost block" type="button" id="bothRetry" style="margin-top:14px" hidden>Prova la diretta doppia</button>
       <p class="why">Guidando, affidati sempre agli specchietti.</p>
+    </div>
+    <div class="card">
+      <label class="toggle"><input type="checkbox" id="askOn"><span><b>Avvisami prima della diretta</b><br><small>Ricorda di guardarla solo a scooter fermo.</small></span></label>
     </div>
   </div>
 </section>
@@ -199,6 +208,8 @@
       <div class="qa"><h3>Non parte da solo quando accendo lo scooter</h3><p>Tieni accesi Wi‑Fi e Bluetooth del telefono e controlla che lo scooter sia tra i dispositivi Bluetooth abbinati. Se hai premuto Scollega, aspetta un minuto. Dopo un riavvio del telefono, riavvia il server unità principale.</p></div>
       <div class="qa"><h3>Android Auto resta in ricerca</h3><p>Impostazioni del telefono, App, Android Auto, <b>Termina</b>. Poi riavvia il server unità principale.</p></div>
       <div class="qa"><h3>La dashcam non si vede</h3><p>Controlla nome e password in <button class="linkbtn" type="button" data-go="dashcam">Dashcam</button> e che il suo Wi‑Fi sia acceso.</p></div>
+      <div class="qa"><h3>La dashcam sparisce mentre la guardi</h3><p>A volte la dashcam spegne da sola il suo Wi‑Fi per qualche secondo. La mappa resta sul TFT, l'app continua a cercarla e te la rimette appena torna.</p></div>
+      <div class="qa"><h3>Scritte troppo grandi o troppo piccole</h3><p>Cambiale in <b>Grandezza di Android Auto</b>, nella pagina principale di questa sezione.</p></div>
       <div class="qa"><h3>L'immagine è tagliata o deformata</h3><p>Apri <button class="linkbtn" type="button" data-open="display">Immagine sul TFT</button> e cambia adattamento, poi collega di nuovo.</p></div>
       <div class="qa"><h3>Si ferma quando blocco il telefono</h3><p>Togli le restrizioni della batteria e consenti «Mostra sopra altre app», punto 5 della preparazione.</p></div>
     </div>
@@ -217,6 +228,16 @@
     <pre class="lic" id="license"></pre>
   </div>
 </section>
+</div>
+<div class="scrim" id="nScrim"></div>
+<div class="sheet" id="notice" role="dialog" aria-modal="true" aria-labelledby="nTitle">
+  <div class="grab"></div>
+  <h3 id="nTitle">Guardala solo a scooter fermo</h3>
+  <p class="sb">La diretta della dashcam sul TFT va usata sempre a scooter fermo.
+
+In marcia distrae dalla strada e può causare incidenti. Chi la usa mentre guida lo fa sotto la propria responsabilità.</p>
+  <label class="toggle"><input type="checkbox" id="nNever"><span><b>Non chiedermelo più</b></span></label>
+  <div class="btn-row"><button class="btn ghost" type="button" id="nNo">Annulla</button><button class="btn pri" type="button" id="nYes">Ho capito, mostrala</button></div>
 </div>
 <script src="tft.js"></script>
 </body>

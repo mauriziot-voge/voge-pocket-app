@@ -32,7 +32,7 @@ object DvrLive {
     enum class View {
         /** One camera instead of Android Auto. */
         FULL,
-        /** Android Auto with the camera in a corner. */
+        /** Android Auto and, beside it, the camera in its own column. */
         INSET,
         /** Both cameras side by side ([DvrBoth]): at once if the dashcam can, else in turns, the waiting one dimmed and dated. */
         BOTH,
@@ -42,13 +42,15 @@ object DvrLive {
     private const val PREFS = "dvr_cam"
     private const val KEY_HOST = "host"
     private const val RETRY_MS = 3_000L
+    /** How long the camera's column stays on the dash without a camera. */
+    private const val COLUMN_MS = 30_000L
 
     /** Camera on the dash, or null when Android Auto (or the dashboard) is shown. */
     @Volatile var cam: Cam? = null
         private set
     @Volatile var view = View.FULL
         private set
-    /** For the phone's screen: "", "wifi" (dashcam's Wi-Fi not joined), "moving" (the dash is making room) or "link" (it could not). */
+    /** For the phone's screen: "", "wifi" (dashcam's Wi-Fi not joined), "moving" (the dash is making room) or "lost" (the dashcam has gone: it is being looked for). */
     @Volatile var problem = ""
         private set
 
@@ -82,19 +84,13 @@ object DvrLive {
         }
         val app = ctx.applicationContext
         enabled = true
-        if (cam == null && host(app) == DEFAULT_HOST && findNetwork(app, DEFAULT_HOST, quiet = true) == null) {
+        if (cam == null && host(app) == DEFAULT_HOST && !patient && findNetwork(app, DEFAULT_HOST, quiet = true) == null) {
             if (!DvrWifi.configured(app)) { problem = "wifi"; onChange?.invoke(); return false }
             if (DirectLink.occupied() || !DvrWifi.fresh(app)) {
-                waiting = nameOf(which, how); waitingSince = SystemClock.elapsedRealtime()
+                val name = nameOf(which, how)
+                waiting = name; waitingSince = SystemClock.elapsedRealtime()
                 problem = "moving"; onChange?.invoke()
-                val name = waiting!!
-                DirectLink.fetchDashcam(app) { ok ->
-                    if (!ok) {
-                        val stillWanted = enabled && waiting == name   // switched off meanwhile: nothing to say, nothing to wait for
-                        waiting = null
-                        if (stillWanted) { problem = "wifi"; onChange?.invoke(); waitForHand(app, name) }
-                    }
-                }
+                Thread({ fetch(app, name) }, "dvr-fetch").start()
                 return true
             }
         }
@@ -111,13 +107,47 @@ object DvrLive {
         return true
     }
 
+    /**
+     * The first time in a ride. The phone's list of networks is usually old, because it isn't renewed while the dash is
+     * connected: first it is asked for with the map still on the dash, for a few seconds; only if that brings nothing the dash
+     * is left alone for a moment.
+     */
+    private fun fetch(app: Context, name: String) {
+        fun wanted() = enabled && waiting == name
+        if (!DirectLink.occupied()) {
+            AndroidAutoService.easeWifi(true)
+            try {
+                val t0 = SystemClock.elapsedRealtime(); val asked = DvrWifi.look(app)
+                while (wanted() && !DvrWifi.fresh(app) && SystemClock.elapsedRealtime() - t0 < 5_000L) Thread.sleep(250)
+                log("[CAM] looked for the dashcam with the map on ($asked): ${DvrWifi.sight(app)}")
+            } catch (_: InterruptedException) { return } finally { AndroidAutoService.easeWifi(false) }
+            if (!wanted()) return
+            if (DvrWifi.fresh(app) && available()) {
+                waiting = null; problem = ""
+                main.post { if (enabled && cam == null) showNamed(app, name) }
+                return
+            }
+        }
+        main.post {
+            if (!wanted()) return@post
+            DirectLink.fetchDashcam(app) { ok ->
+                if (ok || !wanted()) return@fetchDashcam
+                if (DvrWifi.why == "pwd" || DvrWifi.why == "refused") { waiting = null; problem = "wifi"; onChange?.invoke(); waitForHand(app, name) }
+                else patient = true          // back to the map, and there it goes on being looked for
+            }
+        }
+    }
+
+    /** Start by waiting for the dashcam to be in sight, instead of asking for a network that isn't there. */
+    @Volatile private var patient = false
+
     /** Back to Android Auto. */
     @Synchronized
     fun stop() {
         pendingSwitch?.let { main.removeCallbacks(it) }; pendingSwitch = null
-        waiting = null
+        waiting = null; patient = false
         if (cam == null) { if (problem == "moving") { problem = ""; onChange?.invoke() }; return }
-        cam = null
+        cam = null; problem = ""
         log("[CAM] off — back to Android Auto")
         client?.close()
         onChange?.invoke()
@@ -140,7 +170,11 @@ object DvrLive {
 
     fun switchOn(ctx: Context): Boolean = showNamed(ctx, FIRST_VIEW)
     fun switchOff() { enabled = false; problem = ""; stop(); onChange?.invoke() }
-    /** Corner of the inset: bottom right (default) or top right. */
+    /** «Usala solo a scooter fermo», asked every time the live view is switched on until the rider says not to ask again. */
+    fun noticeOff(ctx: Context) = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean("noticeOff", false)
+    fun setNoticeOff(ctx: Context, off: Boolean) { ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean("noticeOff", off).apply() }
+
+    /** Where the camera goes in its column: at the bottom (default) or at the top. */
     fun insetTop(ctx: Context) = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean("insetTop", false)
     fun setInsetTop(ctx: Context, top: Boolean) {
         ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean("insetTop", top).apply()
@@ -225,6 +259,7 @@ object DvrLive {
         var camSet: Cam? = null
         var lastNet: Network? = null
         val host = host(ctx)
+        var seenOnce = false
         try {
             while (true) {
                 val chosen = cam ?: break
@@ -233,20 +268,31 @@ object DvrLive {
                 val pipe = AaVideoBridge.pipeline
                 if (pipe == null || ConnectionState.phase != Phase.STREAMING) {
                     log("[CAM] Android Auto left the dash — camera off")
-                    cam = null; onChange?.invoke()
+                    cam = null; if (problem == "lost") problem = ""; onChange?.invoke()
                     break
                 }
                 if (pipe !== layerPipe) {
                     layerPipe?.closeCameraLayer()
                     surface = pipe.openCameraLayer(1280, 720)
                     layerPipe = pipe
+                    pipe.setCameraFonts(font(ctx, "fonts/barlow-condensed-800-italic.ttf"), font(ctx, "fonts/inter-700.ttf"))
                     if (surface == null) { log("[CAM] no camera layer (compositor not ready)"); cam = null; onChange?.invoke(); break }
                 }
                 setLabel(ctx, pipe, want)
+                // It was there a moment ago (25 Dec 2026: the dashcam's Wi-Fi went away twice in a ride and came back by itself,
+                // the second time on another channel), or the first search has failed: wait for it to be in sight.
+                if ((patient || seenOnce) && (host == DEFAULT_HOST || DvrWifi.testAway != 0) && DvrWifi.configured(ctx) && findNetwork(ctx, host, quiet = true) == null) {
+                    patient = false; camSet = null
+                    if (!waitForDashcam(ctx, pipe)) continue
+                }
+                // After a loss the map stays until there is a picture again: no black screen in between.
+                if (problem != "lost") { pipe.setCameraState(AaCompositor.CAM_LIVE); fitMap(pipe) }
+                var shown = false
                 var dec: AvcDecoder? = null
                 val t0 = SystemClock.elapsedRealtime()
                 try {
                     val net = try { DvrWifi.ensure(ctx, host) { cam != null } } catch (e: IllegalStateException) {
+                        if (cam != null && host == DEFAULT_HOST && DvrWifi.configured(ctx) && (seenOnce || DvrWifi.why == "notfound")) { patient = true; continue }
                         // Asking again would only show Android's network window over and over: back to the map, and say why.
                         log("[CAM] ${e.message} — back to Android Auto")
                         if (cam != null) { problem = "wifi"; waitForHand(ctx, nameOf(chosen, view)) }
@@ -256,7 +302,8 @@ object DvrLive {
                     lastNet = net
                     if (cam == null) break
                     if (both) {
-                        camSet = null
+                        camSet = null; seenOnce = true; problem = ""; onChange?.invoke()
+                        pipe.setCameraState(AaCompositor.CAM_LIVE); fitMap(pipe)
                         DvrBoth(ctx, net, host, pipe, surface!!) {
                             cam != null && view == View.BOTH && AaVideoBridge.pipeline === pipe && ConnectionState.phase == Phase.STREAMING
                         }.run()
@@ -277,23 +324,30 @@ object DvrLive {
                     if (cam != chosen || (view == View.BOTH) != both) continue   // switched while we were setting up
                     c.onSdp = { sdp ->
                         dec?.release()
-                        dec = AvcDecoder(surface!!, sdp.sps, sdp.pps) { w, h ->
+                        dec = AvcDecoder(surface!!, sdp.sps, sdp.pps, onFrame = {
+                            if (!shown) { shown = true; seenOnce = true; if (problem == "lost") { problem = ""; onChange?.invoke() }; pipe.setCameraState(AaCompositor.CAM_LIVE); fitMap(pipe) }
+                        }) { w, h ->
                             layerPipe?.setCameraSize(w, h)
                         }
                     }
                     c.onAccessUnit = { au, us -> dec?.feed(au, us) }
                     c.run()
                 } catch (e: Exception) {
-                    if (cam == chosen) log("[CAM] stream lost after ${(SystemClock.elapsedRealtime() - t0) / 1000}s: ${e.javaClass.simpleName} ${e.message ?: ""} — retry in ${RETRY_MS / 1000}s")
+                    camSet = null          // a dashcam that has restarted is back on its front camera
+                    if (cam == chosen) log("[CAM] stream lost after ${(SystemClock.elapsedRealtime() - t0) / 1000}s: ${e.javaClass.simpleName} ${e.message ?: ""}")
                 } finally {
                     client = null
                     dec?.release()
                 }
                 if (cam == null) break
-                if (cam == chosen && (view == View.BOTH) == both) Thread.sleep(RETRY_MS)
+                if (cam == chosen && (view == View.BOTH) == both) {
+                    if (shown || both) { problem = "lost"; onChange?.invoke(); pipe.setCameraState(AaCompositor.CAM_SEARCH); fitMap(pipe) }
+                    Thread.sleep(if (shown) 500L else RETRY_MS)
+                }
             }
         } catch (_: InterruptedException) {
         } finally {
+            try { AaVideoBridge.rightMarginSink?.invoke(0) } catch (_: Exception) {}
             layerPipe?.closeCameraLayer()
             // Leave the DVR as we found it: its live view on the front camera.
             if (camSet == Cam.REAR) try { setCamera(lastNet, host, Cam.FRONT) } catch (_: Exception) {}
@@ -301,8 +355,62 @@ object DvrLive {
         }
     }
 
+    private val fonts = HashMap<String, android.graphics.Typeface?>()
+    private fun font(ctx: Context, path: String) = synchronized(fonts) { fonts.getOrPut(path) { try { android.graphics.Typeface.createFromAsset(ctx.assets, path) } catch (_: Exception) { null } } }
+
+    /** Android Auto lays itself out in the part of the dash that the camera leaves free. */
+    private fun fitMap(pipe: VideoPipeline) {
+        try { AaVideoBridge.rightMarginSink?.invoke(pipe.splitRightPx()) } catch (e: Exception) { log("[SPLIT] $e") }
+    }
+
+    /**
+     * The dashcam's Wi-Fi isn't there. Waits for it with the map on the dash and joins it as soon as the phone sees it:
+     * within 20 s of a sighting that takes one second and the dash isn't touched. The camera's column says what is going on;
+     * after [COLUMN_MS] the map has the whole dash again, and the camera comes back by itself.
+     * @return false when nobody wants the camera any more, or Android Auto has left the dash.
+     */
+    private fun waitForDashcam(ctx: Context, pipe: VideoPipeline): Boolean {
+        fun wanted() = cam != null && AaVideoBridge.pipeline === pipe && ConnectionState.phase == Phase.STREAMING
+        val t0 = SystemClock.elapsedRealtime()
+        var looked = 0L; var tried = 0L; var hidden = false; var looks = 0; var said = 0L
+        problem = "lost"; onChange?.invoke()
+        pipe.setCameraState(AaCompositor.CAM_SEARCH); fitMap(pipe)
+        log("[CAM] the dashcam isn't there: looking for it, with the map on")
+        AndroidAutoService.easeWifi(true)
+        try {
+            while (wanted()) {
+                val now = SystemClock.elapsedRealtime()
+                if (findNetwork(ctx, DEFAULT_HOST, quiet = true) != null) break
+                if (DvrWifi.fresh(ctx) && (tried == 0L || now - tried > 4_000L)) {
+                    val ok = DvrWifi.join(ctx) { wanted() }
+                    tried = SystemClock.elapsedRealtime()
+                    if (ok) break
+                    if (DvrWifi.why == "pwd" || DvrWifi.why == "refused") { problem = "wifi"; cam = null; onChange?.invoke(); return false }
+                    AndroidAutoService.easeWifi(true)      // the attempt had put it back
+                } else if (looked == 0L || now - looked > (if (now - t0 < 180_000L) 31_000L else 60_000L)) {
+                    looked = now; looks++; DvrWifi.look(ctx)
+                } else if (!DvrWifi.front && now - looked > 8_000L && now - tried > 45_000L && DvrWifi.listAgeMs(ctx) > 25_000L) {
+                    // Asking hasn't renewed the list: a request for that very network makes Android look by itself. Never with the
+                    // app in front, where it would open a window.
+                    DvrWifi.join(ctx) { wanted() }.also { tried = SystemClock.elapsedRealtime(); AndroidAutoService.easeWifi(true) }
+                }
+                if (!hidden && now - t0 > COLUMN_MS) {
+                    hidden = true
+                    pipe.setCameraState(AaCompositor.CAM_HIDDEN); fitMap(pipe)
+                }
+                if (now - said > 60_000L) { if (said > 0L) log("[CAM] still looking for the dashcam ($looks looks): ${DvrWifi.sight(ctx)}"); said = now }
+                Thread.sleep(500)
+            }
+        } finally { AndroidAutoService.easeWifi(false) }
+        if (!wanted()) return false
+        log("[CAM] the dashcam is back after ${(SystemClock.elapsedRealtime() - t0) / 1000} s")
+        onChange?.invoke()
+        return true
+    }
+
     /** The Wi-Fi network the DVR is on (same subnet as [host]); null → the default network. */
     internal fun findNetwork(ctx: Context, host: String, quiet: Boolean = false): Network? {
+        if (DvrWifi.testAway != 0) return if (DvrWifi.testAway == 1) null else ctx.getSystemService(ConnectivityManager::class.java)?.activeNetwork
         if (host == DEFAULT_HOST) DvrWifi.network?.let { return it }
         val target = try { InetAddress.getByName(host) as? Inet4Address } catch (_: Exception) { null } ?: return null
         val cm = ctx.getSystemService(ConnectivityManager::class.java) ?: return null

@@ -56,7 +56,7 @@ internal class AapControlMedia(private val aapTransport: AapTransport) : AapCont
                 return 0
             }
             Media.MsgType.MEDIA_MESSAGE_UPDATE_UI_CONFIG_REPLY_VALUE -> {
-                AaLog.i("RX: Update UI Config Reply received.")
+                AaLog.i("RX: Update UI Config Reply received: Android Auto has taken the new margins")
                 return 0
             }
             Media.MsgType.MEDIA_MESSAGE_ACK_VALUE -> return 0

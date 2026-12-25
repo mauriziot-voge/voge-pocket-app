@@ -37,6 +37,17 @@ import java.nio.FloatBuffer
  */
 class AaCompositor(private val log: (String) -> Unit) {
 
+    companion object {
+        /** The camera's picture is on the dash. */
+        const val CAM_LIVE = 0
+        /** The dashcam has gone and is being looked for: its column says so, with no picture. */
+        const val CAM_SEARCH = 1
+        /** Still being looked for, but it takes long: Android Auto has the whole dash meanwhile. */
+        const val CAM_HIDDEN = 2
+        /** A picture older than this is not live. */
+        private const val CAM_STALE_MS = 1_200L
+    }
+
     private val thread = HandlerThread("aa-compositor").apply { start() }
     private val handler = Handler(thread.looper)
 
@@ -175,6 +186,24 @@ class AaCompositor(private val log: (String) -> Unit) {
     private val sideAt = LongArray(2)
     private var sideW = 0
     private var sideH = 0
+    // Layout 1, map and camera side by side: Android Auto keeps the left part, the camera has its own column.
+    @Volatile private var camState = CAM_LIVE
+    private var camFrameAt = 0L
+    /** The camera is alone on the dash: Android Auto isn't drawn. */
+    private fun camCovers() = camOn && camLayout != 1 && camState == CAM_LIVE
+    private fun splitOn() = camOn && camState != CAM_HIDDEN && (camLayout == 1 || camState == CAM_SEARCH)
+    private fun camFresh() = camHas && android.os.SystemClock.uptimeMillis() - camFrameAt < CAM_STALE_MS
+
+    /** [CAM_LIVE], [CAM_SEARCH] (the dashcam has gone: its column says so) or [CAM_HIDDEN] (Android Auto alone meanwhile). */
+    fun setCameraState(state: Int) {
+        handler.post {
+            if (state == camState) return@post
+            camState = state
+            if (state != CAM_LIVE) camHas = false          // never an old picture on the dash
+            if (windowSurface != EGL14.EGL_NO_SURFACE) drawFrame()
+        }
+    }
+
     private class Tag(val tex: Int, val w: Int, val h: Int)
     private val tags = LinkedHashMap<String, Tag>()
 
@@ -223,7 +252,7 @@ class AaCompositor(private val log: (String) -> Unit) {
                 camTexture = st
                 camSurface = Surface(st)
                 Matrix.setIdentityM(camMatrix, 0)
-                camHas = false
+                camHas = false; camState = CAM_LIVE
                 sideAt.fill(0L)
                 camOn = true
                 log("[CAM] camera layer on (${w}x$h) — Android Auto keeps running behind it")
@@ -277,7 +306,7 @@ class AaCompositor(private val log: (String) -> Unit) {
         val st = camTexture ?: return
         try { st.updateTexImage(); st.getTransformMatrix(camMatrix) } catch (_: Exception) { return }
         if (!camOn) return
-        camHas = true
+        camHas = true; camFrameAt = android.os.SystemClock.uptimeMillis()
         if (camLayout == 2) keepSide()
         val idle = android.os.SystemClock.uptimeMillis() - camLastDrawMs
         if (idle >= frameInterval()) drawFrame() else camPending = true
@@ -492,21 +521,97 @@ class AaCompositor(private val log: (String) -> Unit) {
         GLES20.glDisable(GLES20.GL_SCISSOR_TEST)
     }
 
-    /** Layout 1: the camera in a corner, over Android Auto. */
-    private fun drawInset() {
+    /** Where Android Auto ends and the camera's column begins. */
+    private fun splitX(): Int { val v = visible(); return v[0] + v[2] * SPLIT_PCT / 100 }
+
+    /**
+     * How much of its own picture, on the right, Android Auto has to leave empty so that its whole layout fits beside the
+     * camera. Nothing is scaled: its picture stays where it is, at the same size, and is cut at the column. So if a version
+     * of Android Auto ignored the request, the map would simply be covered there, as it was with the old corner box.
+     */
+    fun splitRightPx(): Int {
+        var out = 0
+        onGl {
+            if (splitOn() && vpW > 0 && srcW > 0 && canvasW > 0) {
+                val left = ((splitX() - vpX).toLong() * srcW / vpW).toInt().coerceIn(1, srcW)
+                out = (srcW - left) and 1.inv()
+            }
+        }
+        return out
+    }
+
+    /** Layout 1: the camera's column, to the right of the map. */
+    private fun drawSplit() {
         camLastDrawMs = android.os.SystemClock.uptimeMillis(); camPending = false
-        val v = visible()
-        val w = v[2] * 42 / 100; val h = w * 9 / 16
-        val x = v[0] + v[2] - w - 12; val y = if (camInsetTop) v[1] + 12 else v[1] + v[3] - h - 12
-        box(x - 3, y - 3, w + 6, h + 6, 0.77f, 0.94f, 0.23f)
-        box(x, y, w, h, 0.03f, 0.04f, 0.04f)
-        if (camHas && camTexId != 0) {
+        val v = visible(); val x0 = splitX(); val right = v[0] + v[2]
+        box(x0, v[1], right - x0, v[3], 0.027f, 0.039f, 0.035f)
+        val x = x0 + COL_GAP; val w = right - COL_GAP / 2 - x; val h = w * 9 / 16
+        val headH = v[3] - h - 3 * COL_GAP
+        val top = v[1] + COL_GAP
+        val y = if (camInsetTop) top else top + headH + COL_GAP
+        val live = camState == CAM_LIVE && camFresh()
+        if (live) box(x - 3, y - 3, w + 6, h + 6, 0.77f, 0.94f, 0.23f) else box(x - 3, y - 3, w + 6, h + 6, 0.17f, 0.21f, 0.20f)
+        box(x, y, w, h, 0.05f, 0.07f, 0.065f)
+        if (camState == CAM_LIVE && camHas && camTexId != 0) {
             GLES20.glViewport(x, canvasH - y - h, w, h)
             bindVideoQuad()
             GLES20.glUniform2f(uCrop, 1f, 1f)
             drawVideoQuad()
+            if (!live) shade(x, y, w, h)
         }
-        (if (camHas) camLabelReady else camLabelConnecting)?.let { drawTag(it, x + 8, y + 8, canvasH * 3 / 4) }
+        if (headH > 40) drawPanel(x, if (camInsetTop) y + h + COL_GAP else top, w, headH, camLabelReady ?: "",
+            if (camState == CAM_SEARCH) 2 else if (live) 0 else 1)
+    }
+
+    private var fontBig: android.graphics.Typeface? = null
+    private var fontText: android.graphics.Typeface? = null
+    /** Fonts of the rest of the app, for the column's card (called once, any thread). */
+    fun setFonts(big: android.graphics.Typeface?, text: android.graphics.Typeface?) { handler.post { fontBig = big; fontText = text } }
+
+    /** The card above the camera: which one it is, how it is doing ([state] 0 live, 1 connecting, 2 looking for it), and the reminder. */
+    private fun drawPanel(x: Int, y: Int, w: Int, h: Int, name: String, state: Int) {
+        val key = "P|$w|$h|$name|$state"
+        val t = tags.remove(key) ?: (try { buildPanel(w, h, name, state) } catch (e: Exception) { log("[CAM] panel failed: $e"); null } ?: return)
+            .let { b -> Tag(upload(b), b.width, b.height).also { b.recycle() } }
+        tags[key] = t
+        while (tags.size > 12) { val old = tags.keys.first(); tags.remove(old)?.let { GLES20.glDeleteTextures(1, intArrayOf(it.tex), 0) } }
+        drawTex(t.tex, x, y, t.w, t.h, blend = true, fromGl = false)
+    }
+
+    private fun buildPanel(w: Int, h: Int, name: String, state: Int): Bitmap {
+        val b = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        val c = android.graphics.Canvas(b)
+        val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+        val pad = w * 0.055f
+        p.color = 0xFF121917.toInt(); c.drawRoundRect(0f, 0f, w.toFloat(), h.toFloat(), 18f, 18f, p)
+        // the arrow: up is ahead, down is behind
+        val r = h * 0.17f; val cx = pad + r; val cy = pad + r
+        val rear = name.startsWith("P")
+        p.color = if (state == 0) 0xFFC4F03B.toInt() else 0xFF2B3532.toInt(); c.drawCircle(cx, cy, r, p)
+        p.color = if (state == 0) 0xFF0A0E0D.toInt() else 0xFF9AA8A3.toInt()
+        p.style = android.graphics.Paint.Style.STROKE; p.strokeWidth = r * 0.22f; p.strokeCap = android.graphics.Paint.Cap.ROUND; p.strokeJoin = android.graphics.Paint.Join.ROUND
+        val s = if (rear) -1f else 1f
+        c.drawPath(android.graphics.Path().apply {
+            moveTo(cx, cy + s * r * 0.5f); lineTo(cx, cy - s * r * 0.5f)
+            moveTo(cx - r * 0.42f, cy - s * r * 0.08f); lineTo(cx, cy - s * r * 0.5f); lineTo(cx + r * 0.42f, cy - s * r * 0.08f)
+        }, p)
+        p.style = android.graphics.Paint.Style.FILL
+        fun text(t: String, tx: Float, base: Float, size: Float, color: Int, face: android.graphics.Typeface?) {
+            p.typeface = face ?: android.graphics.Typeface.DEFAULT_BOLD; p.textSize = size; p.color = color
+            val room = w - pad - tx; val wide = p.measureText(t)
+            if (wide > room) p.textSize = size * room / wide
+            c.drawText(t, tx, base, p)
+        }
+        val tx = cx + r + pad * 0.8f
+        text(name, tx, cy + h * 0.035f, h * 0.235f, 0xFFF3F7F5.toInt(), fontBig)
+        val dot = when (state) { 0 -> 0xFF4ADE80.toInt(); 1 -> 0xFFFFC24B.toInt(); else -> 0xFFFF6B5E.toInt() }
+        val line = when (state) { 0 -> "In diretta"; 1 -> "Collego la dashcam"; else -> "Non risponde, la cerco" }
+        val ly = cy + h * 0.17f
+        p.color = dot; c.drawCircle(tx + h * 0.028f, ly - h * 0.034f, h * 0.028f, p)
+        text(line, tx + h * 0.085f, ly, h * 0.098f, 0xFFB9C6C1.toInt(), fontText)
+        p.color = 0xFF26302D.toInt(); c.drawRect(pad, h * 0.62f, w - pad, h * 0.62f + 2f, p)
+        text("Guardala solo a scooter fermo", pad, h * 0.80f, h * 0.105f, 0xFFFFC24B.toInt(), fontText)
+        return b
     }
 
     /** Layout 2: front on the left, rear on the right. The one waiting for its turn is dimmed and says how old it is. */
@@ -533,6 +638,7 @@ class AaCompositor(private val log: (String) -> Unit) {
         camLastDrawMs = android.os.SystemClock.uptimeMillis()
         camPending = false
         drawCameraVideo(rx, ry, rw, rh)
+        if (camHas && !camFresh() && rw == visible()[2]) shade(rx, canvasH - ry - rh, rw, rh)
         drawCameraLabel(rx, ry, rw, rh)
     }
 
@@ -561,7 +667,7 @@ class AaCompositor(private val log: (String) -> Unit) {
 
     /** The corner label, top-left of the usable area, scaled from bike-canvas pixels into ([rx],[ry],[rw],[rh]). */
     private fun drawCameraLabel(rx: Int, ry: Int, rw: Int, rh: Int) {
-        val text = (if (camHas) camLabelReady else camLabelConnecting) ?: return
+        val text = (if (camFresh()) camLabelReady else camLabelConnecting) ?: return
         if (canvasW <= 0 || canvasH <= 0 || rw <= 0 || rh <= 0) return
         ensureCardProg()
         if (camLabelTex == 0) { val ids = IntArray(1); GLES20.glGenTextures(1, ids, 0); camLabelTex = ids[0] }
@@ -763,6 +869,9 @@ class AaCompositor(private val log: (String) -> Unit) {
     private val KEEPALIVE_TICK_MS = 150L
     /** Space between the two cameras, in dash pixels. */
     private val PANE_GAP = 10
+    private val COL_GAP = 10
+    /** Share of the dash that stays with Android Auto when the camera is beside it (percent). */
+    private val SPLIT_PCT = 60
     private val IDLE_REDRAW_MS = 2000L
 
     // Full-screen quad (triangle strip): pos.xy + tex.uv interleaved.
@@ -941,7 +1050,7 @@ class AaCompositor(private val log: (String) -> Unit) {
      */
     fun mapCanvasToSource(cx: Int, cy: Int): Pair<Int, Int>? {
         if (vpW == 0 || vpH == 0 || srcW == 0 || srcH == 0) return null
-        if (camOn && camLayout != 1) return null
+        if (camCovers()) return null
         if (liveBuild != null && cardUntil <= android.os.SystemClock.uptimeMillis()) {
             // Custom dashboard on the dash: only a touch inside the Android Auto window goes to Android Auto.
             if (!windowOn() || canvasW <= 0 || canvasH <= 0) return null
@@ -1095,7 +1204,7 @@ class AaCompositor(private val log: (String) -> Unit) {
             return
         }
         hasContent = true
-        if (camOn && camLayout != 1) return   // camera layer on the dash: Android Auto keeps decoding behind it
+        if (camCovers()) return   // camera layer on the dash: Android Auto keeps decoding behind it
         // Custom dashboard on the dash: the frame stays latched (decoder keeps flowing) but isn't drawn,
         // unless the dashboard has an Android Auto window (then it is drawn at the usual frame cap).
         if (liveBuild != null && cardUntil <= android.os.SystemClock.uptimeMillis() && !windowOn()) return
@@ -1154,7 +1263,7 @@ class AaCompositor(private val log: (String) -> Unit) {
         GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT)
 
         // 3.0-voge-cam · camera layer: replaces Android Auto / the dashboard on the dash and in the preview.
-        if (camOn && camLayout != 1 && cardUntil <= android.os.SystemClock.uptimeMillis()) {
+        if (camCovers() && cardUntil <= android.os.SystemClock.uptimeMillis()) {
             if (target === windowSurface) {
                 if (camLayout == 2) drawBoth()
                 else { val v = visible(); drawCamera(v[0], canvasH - v[1] - v[3], v[2], v[3]) }
@@ -1198,7 +1307,8 @@ class AaCompositor(private val log: (String) -> Unit) {
 
         // FILL may compute a viewport taller/wider than the canvas (center-crop). Scissor so we
         // never paint outside the bike encoder surface.
-        val clipW = if (target === windowSurface) canvasW else previewW
+        val split = target === windowSurface && splitOn()
+        val clipW = if (split) splitX() else if (target === windowSurface) canvasW else previewW
         val clipH = if (target === windowSurface) canvasH else previewH
         if (clipW > 0 && clipH > 0) {
             GLES20.glEnable(GLES20.GL_SCISSOR_TEST)
@@ -1226,7 +1336,7 @@ class AaCompositor(private val log: (String) -> Unit) {
         GLES20.glDisableVertexAttribArray(aPosition)
         GLES20.glDisableVertexAttribArray(aTexCoord)
         GLES20.glDisable(GLES20.GL_SCISSOR_TEST)
-        if (camOn && camLayout == 1 && target === windowSurface) drawInset()
+        if (split) drawSplit()
         if (calibrating && target === windowSurface) drawCalibrationFrame()
 
         // Monotonic presentation time so repeated (keep-alive) frames aren't dropped as duplicate PTS.

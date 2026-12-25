@@ -4,7 +4,7 @@
 const N=window.TFT||null,$=id=>document.getElementById(id),$$=(q,r=document)=>[...r.querySelectorAll(q)];
 const call=(m,...a)=>{try{return N&&N[m]?N[m](...a.map(String)):null}catch(e){console.warn(m,e);return null}};
 const store={get(k){try{return localStorage.getItem('tft.'+k)}catch(_){return null}},set(k,v){try{localStorage.setItem('tft.'+k,v)}catch(_){}}};
-let S={},page='home',stack=[];
+let S={},page='home',stack=[],ask=null;
 
 /* ---------- navigation ---------- */
 function show(id,push=true){
@@ -12,7 +12,7 @@ function show(id,push=true){
   $$('.screen').forEach(s=>s.classList.toggle('active',s.id===id));scrollTo(0,0);call('page',id);
   if(id==='licenze')loadLicences();if(id==='dashcam')openDvr();
 }
-function back(){if(page==='dashcam')want='';show(stack.pop()||'home',false)}
+function back(){if(ask)return notice(null);if(page==='dashcam')want='';show(stack.pop()||'home',false)}
 function home(){stack=[];show('home',false)}
 async function loadLicences(){for(const [id,f] of [['license','LICENSE.txt']]){const e=$(id);if(!e.textContent)try{e.textContent=await (await fetch(f)).text()}catch(_){e.textContent='Testo non disponibile.'}}}
 
@@ -114,7 +114,7 @@ function render(){
   $('camOn').hidden=con;$('camOn').disabled=!live;$('cams').hidden=!con;$('camOff').hidden=!con;
   $('camSub').textContent=con?'Scegli cosa vedere sul TFT.':live?'Ora sul TFT c\'è solo Android Auto.':'Prima collega il TFT.';
   $$('#cams button').forEach(b=>{b.classList.toggle('on',live&&b.dataset.cam===cam);b.disabled=!live});
-  $('camWhy').textContent=dv.trying?'Provo se la dashcam può mandare le due telecamere insieme. Resta fermo: può volerci un minuto, una volta sola.':moving?'Entro nella dashcam. Il TFT resta spento per 10–15 secondi, poi torna con la mappa e la telecamera anteriore.':dv.problem==='wifi'?(dv.why==='pwd'?'La dashcam ha rifiutato la password. Riscrivila in «Wi‑Fi della dashcam».':(dv.why==='notfound'?'Il telefono non vede il Wi‑Fi della dashcam'+(dv.ssid?' «'+dv.ssid+'»':'')+'. Se hai appena acceso il quadro, aspetta mezzo minuto e riprova.':dv.why==='refused'?'Android non ha avuto la tua conferma per il Wi‑Fi della dashcam.':'Non riesco a entrare nel Wi‑Fi della dashcam'+(dv.ssid?' «'+dv.ssid+'»':'')+'.')+' Puoi anche entrarci tu qui sotto: la telecamera parte da sola.'):dv.wifi==='JOINING'?'Entro nel Wi‑Fi della dashcam. Se Android lo chiede, conferma la rete.':live&&!con?'Quando la attivi, il TFT si spegne per 10–15 secondi mentre il telefono entra nella dashcam. Meglio farlo da fermo.':'';
+  $('camWhy').textContent=dv.trying?'Provo se la dashcam può mandare le due telecamere insieme. Resta fermo: può volerci un minuto, una volta sola.':moving?'Cerco la dashcam. Il TFT può spegnersi per 10–15 secondi, poi torna con la mappa e la telecamera.':dv.problem==='lost'?'La dashcam non risponde'+(dv.ssid?': il telefono non vede «'+dv.ssid+'»':'')+'. Non devi fare niente: la mappa resta sul TFT, io la cerco e la telecamera torna da sola.':dv.problem==='wifi'?(dv.why==='pwd'?'La dashcam ha rifiutato la password. Riscrivila in «Wi‑Fi della dashcam».':(dv.why==='notfound'?'Il telefono non vede il Wi‑Fi della dashcam'+(dv.ssid?' «'+dv.ssid+'»':'')+'. Se hai appena acceso il quadro, aspetta mezzo minuto e riprova.':dv.why==='refused'?'Android non ha avuto la tua conferma per il Wi‑Fi della dashcam.':'Non riesco a entrare nel Wi‑Fi della dashcam'+(dv.ssid?' «'+dv.ssid+'»':'')+'.')+' Puoi anche entrarci tu qui sotto: la telecamera parte da sola.'):dv.wifi==='JOINING'?'Entro nel Wi‑Fi della dashcam. Se Android lo chiede, conferma la rete.':live&&!con?'Attivala da fermo: mentre il telefono entra nella dashcam il TFT può spegnersi per 10–15 secondi.':'';
   $('camHand').hidden=!(live&&dv.problem==='wifi'&&dv.why!=='pwd');
   $('camWhy').className='why'+(dv.problem==='wifi'?' bad':'');
   $('bothText').textContent=dv.trying?'Prova in corso: guarda il TFT e aspetta, può volerci un minuto.':dv.both==='yes'?'La tua dashcam le manda nello stesso momento: con «Tutte e due» le vedi in diretta, una accanto all\'altra.':'Con «Tutte e due» si alternano ogni 2 secondi: quella ferma è più scura e dice da quanto.'+(dv.both==='no'?' Ho già provato a tenerle in diretta insieme: la tua dashcam ne manda una per volta.':' Se vuoi, l\'app prova una volta a tenerle in diretta insieme. Fallo da fermo: la dashcam potrebbe bloccarsi per qualche secondo.');
@@ -122,6 +122,9 @@ function render(){
   $('dvrRow').textContent=dv.saved?'Wi‑Fi: '+dv.ssid:'Wi‑Fi da scrivere una volta';
   $('dvrState').textContent=dv.saved?'Salvato: '+dv.ssid+'. L\'app ci entra da sola.':'Serve una volta sola.';
   $('dvrForget').hidden=!dv.saved;$('dvrNeed').hidden=!want;
+  $('askOn').checked=dv.ask!==false;
+  $('sizeCard').hidden=!s.saved;$('sizeText').textContent=live?'Se la cambi adesso, il TFT riparte: ci vogliono circa 10 secondi.':'Con «Piccola» vedi più mappa.';
+  $$('#sizeSeg button').forEach(b=>b.classList.toggle('on',b.dataset.size===(s.size||'small')));
   $$('#insetSeg button').forEach(b=>b.classList.toggle('on',b.dataset.top===String(!!dv.top)));
 
   /* dash clock */
@@ -157,6 +160,7 @@ document.addEventListener('click',e=>{
   else if(d.link)call('link',d.link);
   else if(d.cam)view(d.cam);
   else if(d.top)call('insetTop',d.top);
+  else if(d.size)call('aaSize',d.size);
   else if(d.way)call('clockWay',d.way);
   else if(d.clock)call('clockResult',d.clock);
   else if(d.net){$('dvrSsid').value=d.net;$('dvrPwd').focus()}
@@ -172,7 +176,13 @@ $('husDone').onclick=()=>{store.set('hus',store.get('hus')==='1'?'0':'1');render
 $('prepDone').onclick=()=>{call('seen');home()};
 
 /* ---------- dashcam ---------- */
-function view(v){if(call('camera',v)===false){want=v;show('dashcam')}}
+/* Every time the live view is switched on: only with the scooter standing still. */
+function notice(go){ask=go;if(go)$('nNever').checked=false;$('notice').classList.toggle('on',!!go);$('nScrim').classList.toggle('on',!!go);call('page',go?'notice':page)}
+function warned(go){const on=(S.cam||'aa')!=='aa'||(S.dvr||{}).problem==='moving';if((S.dvr||{}).ask===false||on)go();else notice(go)}
+$('nYes').onclick=()=>{const go=ask;call('camNotice',$('nNever').checked);notice(null);if(go)go()};
+$('nNo').onclick=$('nScrim').onclick=()=>notice(null);
+$('askOn').onchange=e=>call('camAsk',e.target.checked);
+function view(v){if(v==='aa'||v==='off')call('camera',v);else warned(()=>{if(call('camera',v)===false){want=v;show('dashcam')}})}
 function openDvr(){
   const dv=S.dvr||{};$('dvrSsid').value=dv.ssid||'';$('dvrPwd').value='';$('dvrPwd').placeholder=dv.saved?'Già salvata':'';$('dvrErr').hidden=true;render();
   let near=[];try{near=JSON.parse(call('dvrNearby')||'[]')}catch(_){}
@@ -190,7 +200,7 @@ $('dvrForm').onsubmit=e=>{
 $('dvrForget').onclick=()=>{call('dvrForget');$('dvrSsid').value='';$('dvrPwd').value='';$('dvrPwd').placeholder=''};
 $('camOn').onclick=()=>view('on');$('camOff').onclick=()=>call('camera','off');
 $('takeOver').onclick=()=>call('dvrTakeOver');
-$('bothRetry').onclick=()=>call('dvrRetry');
+$('bothRetry').onclick=()=>warned(()=>call('dvrRetry'));
 $('testBtn').onclick=()=>call('micTest',String(!(S.mic&&S.mic.testing)));
 
 window.TftApp={back,state(j){try{S=JSON.parse(j)}catch(_){return}render()},go:show};

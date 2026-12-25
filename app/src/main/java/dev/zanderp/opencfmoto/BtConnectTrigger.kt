@@ -28,6 +28,7 @@ import androidx.core.app.NotificationCompat
 class BtConnectTrigger : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (ScooterStart.testing && intent.action == ScooterStart.TEST_ACTION) {
+            if (intent.hasExtra("dashcam")) { DvrWifi.testAway = intent.getIntExtra("dashcam", 0); LogBus.log("[CAM] test: dashcam ${if (DvrWifi.testAway == 1) "away" else "back"}"); return }
             val d = ScooterStart.device(context) ?: return
             ScooterStart.testFolded = intent.getBooleanExtra("folded", false)
             LogBus.log("[BT-TRIG] ${d.second} connected (test)")
@@ -48,6 +49,9 @@ class BtConnectTrigger : BroadcastReceiver() {
     }
 
     private fun arrived(context: Context, mac: String?, name: String?) {
+        // Whether or not the start with the scooter is on: a session already waiting for the TFT can go on at once.
+        val dash = BikeMemory.lastQr(context)?.ssid
+        if (dash != null && ScooterStart.startsAtOnce(name, dash) && AndroidAutoService.isRunning && BikeWifiP2p.isRejoining) BikeWifiP2p.retryNow()
         var want = AppSettings.btTriggerMac(context)
         if (want == null && mac != null && !AppSettings.btTriggerChosen(context) && looksLikeSavedBike(context, mac, name)) {
             // v2.3: riders believe "connect on Bluetooth" is on but never picked the device (field log

@@ -123,6 +123,9 @@ object BikeWifiP2p {
     @Volatile private var rejoining = false
     /** The dash's group is gone and we are trying to get back into it. */
     val isRejoining: Boolean get() = rejoining
+    private val hurry = java.util.concurrent.Semaphore(0)
+    /** The scooter has just been switched on (its Bluetooth says so): no need to wait for the next attempt's turn. */
+    fun retryNow() { if (rejoining) hurry.release() }
 
     /**
      * Ignition off and on again: the group disappears, and until version 0.2 nobody asked to join the new one (22 Dec
@@ -138,7 +141,7 @@ object BikeWifiP2p {
             while (rejoining && android.os.SystemClock.elapsedRealtime() - lost < REJOIN_FOR_MS) {
                 n++
                 val pause = RejoinSchedule.pauseAfterAttempt(android.os.SystemClock.elapsedRealtime() - lost, n).coerceAtLeast(3_000L)
-                try { Thread.sleep(pause) } catch (_: InterruptedException) { return@thread }
+                try { if (hurry.tryAcquire(pause, java.util.concurrent.TimeUnit.MILLISECONDS)) { hurry.drainPermits(); log("$TAG the scooter's Bluetooth is back: trying now") } } catch (_: InterruptedException) { return@thread }
                 if (!rejoining) return@thread
                 log("$TAG rejoin attempt $n")
                 val done = java.util.concurrent.CountDownLatch(1)
@@ -589,7 +592,7 @@ object BikeWifiP2p {
         mgr.requestGroupInfo(chan) { group ->
             val iface = group?.`interface`
             log("$TAG group: name='${group?.networkName}' owner='${group?.owner?.deviceName}' iface=$iface " +
-                "clients=${group?.clientList?.size ?: 0}")
+                "clients=${group?.clientList?.size ?: 0} ${group?.frequency ?: 0} MHz")
             // DHCP on the P2P link can lag the "group formed" event; poll for our local address.
             thread(name = "p2p-ip-poll", isDaemon = true) {
                 val bindIp = pollLocalP2pIp(iface, log)

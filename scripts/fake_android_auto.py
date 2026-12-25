@@ -74,11 +74,30 @@ def parse(buf):
 
 
 # ---------- test picture ----------
-def make_video(w, h, seconds=8, fps=30):
+def make_video(w, h, m=(0, 0, 0, 0), dpi=160, seconds=8, fps=30):
+    """The layout Android Auto would draw inside the margins [m] (left, top, right, bottom): rail, map, cards when it is wide.
+    A white frame marks the very edge of what it is allowed to use: on the dash it must be whole."""
     font = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
-    text = f"drawtext=fontfile={font}:text='ANDROID AUTO PROVA %{{n}}':x=(w-tw)/2:y=h/2-24:fontsize=48:fontcolor=white:box=1:boxcolor=black@0.6:boxborderw=14" if os.path.exists(font) else "null"
+    L, T, cw, ch = m[0], m[1], w - m[0] - m[2], h - m[1] - m[3]
+    k = dpi / 160
+    rail = int(100 * k)
+    wide = cw / k >= 930
+    mapw = int(cw * 0.7) - rail if wide else cw - rail - int(12 * k)
+    v = [f"drawbox=x={L}:y={T}:w={cw}:h={ch}:color=0x0b0f14:t=fill",
+         f"drawbox=x={L + rail}:y={T + 10}:w={mapw}:h={ch - 20}:color=0x3b4a5e:t=fill"]
+    v += [f"drawbox=x={L + rail + mapw * i // 6}:y={T + 10}:w=5:h={ch - 20}:color=0x7f93ad:t=fill" for i in range(1, 6)]
+    v += [f"drawbox=x={L + int(24 * k)}:y={T + int((60 + 95 * i) * k)}:w={int(52 * k)}:h={int(52 * k)}:color={c}:t=fill" for i, c in enumerate(("0x33ccff", "0x1ed760", "0x34a853"))]
+    if wide:
+        cx = L + rail + mapw + 12
+        v += [f"drawbox=x={cx}:y={T + 10 + i * (ch // 2)}:w={L + cw - cx - 10}:h={ch // 2 - 20}:color=0x33403d:t=fill" for i in (0, 1)]
+    v += [f"drawbox=x={L}:y={T}:w={cw}:h={ch}:color=white:t=4"]
+    if os.path.exists(font):
+        for i, t in enumerate(("MAPPA INTERA", f"{cw}x{ch}")):
+            v.append(f"drawtext=fontfile={font}:text='{t}':x={L + rail}+({mapw}-tw)/2:y={T + ch // 2}+{int((i * 46 - 40) * k)}:fontsize={int(38 * k)}:fontcolor=white:box=1:boxcolor=black@0.6:boxborderw=10")
+        v.append(f"drawtext=fontfile={font}:text='%{{n}}':x={L + rail + 20}+mod(n*4\\,{max(1, mapw - 120)}):y={T + ch - int(70 * k)}:fontsize={int(30 * k)}:fontcolor=0xc4f03b")
+    text = ",".join(v)
     path = os.path.join(tempfile.mkdtemp(), "aa.h264")
-    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "lavfi", "-i", f"testsrc2=s={w}x{h}:r={fps}:d={seconds}", "-vf", text,
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "lavfi", "-i", f"color=c=0x401010:s={w}x{h}:r={fps}:d={seconds}", "-vf", text,
                     "-c:v", "libx264", "-profile:v", "baseline", "-pix_fmt", "yuv420p", "-preset", "veryfast", "-tune", "zerolatency",
                     "-b:v", "1500k", "-g", "30", "-x264-params", "repeat-headers=1:aud=1:slices=1", "-f", "h264", path], check=True)
     data = open(path, "rb").read()
@@ -172,7 +191,9 @@ class Phone:
             strings = [v[0].decode(errors="replace") for k, v in sd.items() if isinstance(v[0], bytes) and k != 1 and len(v[0]) < 40]
             log("RESULT service discovery ok, head unit:", strings)
             self.size = RES.get(res, (800, 480))
-            self.frames = make_video(*self.size)
+            self.dpi = vc.get(5, [160])[0]
+            mw, mh = vc.get(3, [0])[0], vc.get(4, [0])[0]
+            self.frames = make_video(*self.size, (mw // 2, mh // 2, mw - mw // 2, mh - mh // 2), self.dpi)
             for c in (CH_VIDEO, CH_MIC):
                 self.send(c, 7, fint(1, 0) + fint(2, c))
         elif typ == 8 and ch == CH_VIDEO:
@@ -186,6 +207,16 @@ class Phone:
                 self.video = True
                 self.send(CH_VIDEO, 0x8001, fint(1, 1) + fint(2, 0))
                 threading.Thread(target=self.stream, daemon=True).start()
+        elif ch == CH_VIDEO and typ == 0x8009:
+            ins = parse(parse(parse(body)[1][0]).get(1, [b""])[0])
+            m = tuple(ins.get(i, [0])[0] for i in (3, 1, 4, 2))
+            log("RESULT new margins from the app: left %d, top %d, right %d, bottom %d" % m, "(ignored)" if self.args.deaf else "")
+            if not self.args.deaf:
+                def redo():
+                    self.frames = make_video(*self.size, m, self.dpi)
+                    self.send(CH_VIDEO, 0x800A, body)
+                    log("RESULT laid out again in", self.size[0] - m[0] - m[2], "x", self.size[1] - m[1] - m[3])
+                threading.Thread(target=redo, daemon=True).start()
         elif ch == CH_VIDEO and typ == 0x8004:
             self.acks += 1
         elif ch == CH_CTRL and typ == 11:
@@ -221,9 +252,12 @@ class Phone:
     def stream(self):
         log(f"RESULT streaming {self.size[0]}x{self.size[1]} test video, {len(self.frames)} frames in loop")
         t, n = time.time(), 0
+        cur, base = self.frames, 0
         try:
             while self.alive:
-                f = self.frames[n % len(self.frames)]
+                if self.frames is not cur:
+                    cur, base = self.frames, n
+                f = cur[(n - base) % len(cur)]
                 self.send(CH_VIDEO, 0, struct.pack(">Q", int(n * 1e6 / 30)) + f)
                 n += 1
                 if n % 300 == 0:
@@ -236,6 +270,7 @@ class Phone:
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--port", type=int, default=5277)
+    ap.add_argument("--deaf", action="store_true", help="ignore the new margins, as an Android Auto that doesn't know them would")
     args = ap.parse_args()
     d = tempfile.mkdtemp()
     subprocess.run(["openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "30", "-subj", "/CN=Prova", "-keyout", f"{d}/k.pem", "-out", f"{d}/c.pem"],
