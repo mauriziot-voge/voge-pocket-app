@@ -49,7 +49,7 @@ if [ -f old.apk ]; then   # the riders' case: 3.1.1 with data in it, then the up
   adb install -r -g old.apk 2>&1 | tail -1 | tee -a "$OUT/steps.txt"; adb shell svc wifi enable; sleep 45
   icon; sleep 6; shot 90-vecchia-home
   tap "Garage"; sleep 4; adb shell input swipe 540 1700 540 1000 300; sleep 2; tap "Soprannome scooter"; sleep 2; adb shell input text "IlVerdone"; adb shell input keyevent BACK; sleep 2
-  tap "Km attuali"; sleep 2; adb shell input text "8450"; adb shell input keyevent BACK; sleep 2; shot 91-vecchia-garage; tap "Salva"; sleep 3; shot 92-vecchia-salvato
+  tap "Km attuali"; sleep 2; adb shell input text "8450"; adb shell input keyevent BACK; sleep 2; shot 91-vecchia-garage; adb shell input swipe 540 1700 540 900 300; sleep 2; tap "Salva sul telefono"; sleep 3; shot 92-vecchia-salvato
   adb emu geo fix 16.8719 41.1171; tap "Parcheggio"; sleep 4; tap "Salva posizione GPS"; sleep 12; shot 93-vecchia-parcheggio
   adb shell am force-stop $PKG; sleep 2; echo "before: $(adb shell dumpsys package $PKG | grep -m1 versionName)" | tee -a "$OUT/steps.txt"
 fi
@@ -77,7 +77,7 @@ icon; sleep 6; shot 00-benvenuto; tap "Inizia"; sleep 3; shot 00-pocket-home
 timeout 20 adb shell echo alive | grep -q alive || { echo "THE EMULATOR DIED after opening the app" | tee -a "$OUT/steps.txt"; gzip -f "$OUT/logcat.txt"; exit 1; }
 for p in Strumenti Garage Guide Parcheggio Home; do tap "$p"; sleep 4; shot "00-$p"; done
 adb emu geo fix 16.8719 41.1171 | tee -a "$OUT/steps.txt"
-tap "Parcheggio"; sleep 3; adb shell input swipe 540 1700 540 700 300; sleep 2; tap "Salva da solo quando"; sleep 2; shot 30-parcheggio-attivo; tap "Home"; sleep 3
+tap "Parcheggio"; sleep 3; for i in 1 2; do adb shell input swipe 540 1700 540 700 300; sleep 1; done; tap "Salva da solo quando"; sleep 2; shot 30-parcheggio-attivo; tap "Home"; sleep 3
 tap "Android Auto sul TFT"; sleep 9; shot 01-prepara
 adb shell input swipe 540 1900 540 500 300; sleep 1; shot 02-prepara-giu
 for i in 1 2 3 4; do adb shell input swipe 540 1900 540 500 200; done; sleep 1; shot 03-prepara-fondo
