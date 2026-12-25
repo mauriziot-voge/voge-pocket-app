@@ -27,6 +27,12 @@ import androidx.core.app.NotificationCompat
  */
 class BtConnectTrigger : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
+        if (ScooterStart.testing && intent.action == ScooterStart.TEST_ACTION) {
+            val d = ScooterStart.device(context) ?: return
+            LogBus.log("[BT-TRIG] ${d.second} connected (test)")
+            arrived(context, d.first, d.second)
+            return
+        }
         if (intent.action != BluetoothDevice.ACTION_ACL_CONNECTED) return
         // v2.2: every early return is logged ([BT-TRIG]) — "doesn't connect by itself" reports came with
         // logs that showed nothing at all, so we couldn't tell "not configured" from "wrong device"
@@ -37,6 +43,10 @@ class BtConnectTrigger : BroadcastReceiver() {
             return
         }
         val name = try { device?.name } catch (_: SecurityException) { null }
+        arrived(context, mac, name)
+    }
+
+    private fun arrived(context: Context, mac: String?, name: String?) {
         var want = AppSettings.btTriggerMac(context)
         if (want == null && mac != null && !AppSettings.btTriggerChosen(context) && looksLikeSavedBike(context, mac, name)) {
             // v2.3: riders believe "connect on Bluetooth" is on but never picked the device (field log
@@ -67,13 +77,22 @@ class BtConnectTrigger : BroadcastReceiver() {
             } else LogBus.log("[BT-TRIG] session already running — nothing to do")
             return
         }
-        val saved = BikeMemory.lastQr(context)
+        val saved = BikeMemory.lastQr(context) ?: SimulatorTarget.fakeQr(context)
         if (saved == null) {
             LogBus.log("→ BT trigger $mac ignored — no saved bike")
             return
         }
         // Locked from the app a moment ago: this is the same parked bike, not a new ride.
         if (!LockHold.allowsAuto(context, LockHold.Trigger.BT_CONNECTED)) return
+        if (ScooterStart.justStopped()) { LogBus.log("[BT-TRIG] the rider has just disconnected — ignored"); return }
+        // The SR450X: its Bluetooth is up only with the ignition on, and its Wi-Fi can't be seen with the phone locked.
+        if (ScooterStart.startsAtOnce(name, saved.ssid) && WifiGate.isWifiEnabled(context)) {
+            if (!ScooterStart.first()) { LogBus.log("[BT-TRIG] already starting — ignored"); return }
+            LogBus.log("→ BT trigger: ${name ?: mac} connected — the scooter is on, starting Connect")
+            val pending = goAsync()
+            launchConnect(context.applicationContext, "scooter on") { pending.finish() }
+            return
+        }
         // The dash's Bluetooth can be up with the bike off (and the phone may connect walking past).
         // Only the bike's Wi-Fi means "on": connect if it's visible, else watch for it for a few minutes.
         when (BikeWifi.isSsidInRange(context, saved.ssid)) {
@@ -160,7 +179,7 @@ class BtConnectTrigger : BroadcastReceiver() {
         fun launchConnect(ctx: Context, reason: String, done: () -> Unit = {}) {
             val app = ctx.applicationContext
             val launch = Intent(app, MainActivity::class.java).apply {
-                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
                 putExtra(MainActivity.EXTRA_BT_TRIGGER, true)
             }
             BtConnectTrigger().notifyTapToConnect(app, launch)

@@ -175,6 +175,14 @@ class TftHome(private val a: AppCompatActivity, private val actions: Actions) {
             .put("seen", SetupActivity.hasSeen(a))
             .put("sim", SimulatorTarget.ip(a) != null)
             .put("rival", rival().orEmpty())
+            .put("auto", auto())
+    }
+
+    private fun auto(): JSONObject {
+        val scooter = ScooterStart.device(a)
+        val on = ScooterStart.isOn(a)
+        return JSONObject().put("on", on).put("paired", scooter != null)
+            .put("name", (if (on) AppSettings.btTriggerName(a) else scooter?.second).orEmpty())
     }
 
     private fun aaFailed(detail: String): Boolean =
@@ -336,6 +344,13 @@ class TftHome(private val a: AppCompatActivity, private val actions: Actions) {
         @JavascriptInterface fun clockWay(id: String) = ui { TftClock.choose(a, id); push() }
 
         @JavascriptInterface fun clockResult(good: String) = ui { TftClock.result(a, good == "true"); push() }
+
+        /** «Collega da solo quando accendi lo scooter». False: its Bluetooth isn't paired with the phone, or can't be read yet. */
+        @JavascriptInterface fun autoScooter(on: String): Boolean {
+            val done = ScooterStart.set(a, on == "true")
+            ui { push() }
+            return done
+        }
 
         @JavascriptInterface fun intercomMic(on: String) = ui { IntercomVoice.set(a, on == "true"); push() }
 

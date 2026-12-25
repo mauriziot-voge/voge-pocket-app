@@ -107,7 +107,9 @@ class BikeWatchService : Service() {
             val wifiOn = wm?.isWifiEnabled == true
             // LONG (hours): only read the results of the scans Android does anyway (screen on etc.).
             // Asking for a Wi-Fi scan every minute for 14 h cost real battery.
-            val seen = BikeWifi.isSsidInRange(this@BikeWatchService, ssid, refresh = mode == Mode.SHORT)
+            // SHORT for an SR450X only means that the phone's Wi-Fi was off when its Bluetooth arrived (see ScooterStart).
+            val seen = if (mode == Mode.SHORT && ScooterStart.startsAtOnce(AppSettings.btTriggerName(this@BikeWatchService), ssid)) (if (wifiOn) true else null)
+                else BikeWifi.isSsidInRange(this@BikeWatchService, ssid, refresh = mode == Mode.SHORT)
             // v2.2 field test: logs showed "waiting…" and then nothing, so we couldn't tell "bike off"
             // from "phone Wi-Fi off" from "the process died". Log every check (SHORT) / every 10th
             // (LONG) and flush the log to disk so it survives the process being killed.

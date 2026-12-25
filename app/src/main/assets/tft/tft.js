@@ -73,6 +73,14 @@ function render(){
   $('fix').hidden=!err&&!wedged;$('fix').textContent=wedged?'Apri Android Auto':'Vedi come risolvere';
   if(busy){$('busyT').textContent=(PHASE[s.phase]||['Collegamento'])[0];$('busyS').textContent=s.bike||'SR450X'}
 
+  /* start with the scooter */
+  const au=s.auto||{},near=!!(s.perms||{}).nearby;$('auto').hidden=!s.saved;
+  $('autoOn').checked=!!au.on;$('autoOn').disabled=!au.on&&(!near||!au.paired);
+  $('autoSub').textContent=au.on?'Attivo: parte quando il telefono sente '+(au.name||'lo scooter')+'.':'Accendi il quadro e Android Auto arriva sul TFT, con il telefono in tasca.';
+  const [aw,ab,ao]=!au.on&&!near?['Prima serve il permesso «Dispositivi vicini».','Vai ai permessi','go']:!au.paired&&!au.on?['Il Bluetooth dello scooter non è ancora abbinato al telefono. Accendi il quadro, poi scegli VOGE nell\'elenco del Bluetooth.','Apri Bluetooth','bluetooth']:au.on&&!s.overlay?['Manca «Mostra sopra altre app»: senza, all\'accensione ti arriva solo un avviso da toccare.','Consenti','overlay']:au.on&&!s.wifi?['Il Wi‑Fi del telefono è spento: accendilo, altrimenti non posso partire.','Accendi il Wi‑Fi','wifiPanel']:[''];
+  $('autoAA').hidden=!au.on||!!aw;$('autoWhy').hidden=!aw;$('autoWhy').textContent=aw;$('autoFix').hidden=!aw;$('autoFix').textContent=ab||'';
+  if(ao==='go'){$('autoFix').dataset.go='prepara';delete $('autoFix').dataset.open}else{delete $('autoFix').dataset.go;if(ao)$('autoFix').dataset.open=ao}
+
   const td=todo();$('prep').hidden=!td.length||stop;
   $('prepSub').textContent=td.length===1?'Manca: '+td[0]:'Mancano '+td.length+' passaggi: '+td.join(', ');
 
@@ -131,7 +139,7 @@ function render(){
   const hus=!a.server||a.serverSeen||store.get('hus')==='1';ok('s-hus',a.installed&&hus);
   $('husText').textContent=!a.installed?'Prima installa Android Auto.':a.server?'La tua versione di Android Auto lo richiede per mandare le immagini al TFT. Dopo un riavvio del telefono può fermarsi: in quel caso ripeti l\'ultimo passaggio.':'Con la tua versione di Android Auto di solito non serve. Se non dovesse partire, segui questi passaggi.';
   $('husDone').hidden=!a.server;$('husDone').textContent=store.get('hus')==='1'?'Segna da rifare':'L\'ho avviato';
-  ok('s-bt',m.bt&&!m.scooter);$('btText').textContent=m.bt?'Collegato: '+m.name+m.scooter?'. È lo scooter: abbina l\'interfono anche al telefono.':'.':'Collega l\'interfono al telefono come cuffia per le chiamate. Riconosce lui «Ehi Google», con il telefono in tasca.';$('btBtn').hidden=!!m.bt;
+  ok('s-bt',m.bt&&!m.scooter);$('btText').textContent=m.bt?'Collegato: '+m.name+(m.scooter?'. È lo scooter: abbina l\'interfono anche al telefono.':'.'):'Collega l\'interfono al telefono come cuffia per le chiamate. Riconosce lui «Ehi Google», con il telefono in tasca.';$('btBtn').hidden=!!m.bt;
   ok('s-bg',s.battery&&s.overlay);$('bgList').innerHTML=li(s.battery,'Batteria senza limitazioni','')+li(s.overlay,'Mostra sopra altre app','');$('batBtn').hidden=!!s.battery;$('ovBtn').hidden=!!s.overlay;
   ok('s-qr',s.saved);$('qrText').textContent=s.saved?'Abbinato'+(s.bike?': '+s.bike:'')+'. Da ora ti basta premere Collega.':'Accendi il quadro, apri sul TFT la schermata con il QR per collegare il telefono e inquadralo.';$('scanBtn').querySelector('span').textContent=s.saved?'Abbina di nuovo':'Inquadra il QR';
   $('scanBtn').classList.toggle('pri',!s.saved);$('scanBtn').classList.toggle('ghost',!!s.saved);
@@ -154,6 +162,7 @@ document.addEventListener('click',e=>{
   else if(d.net){$('dvrSsid').value=d.net;$('dvrPwd').focus()}
 });
 $('cta').onclick=()=>{if(S.live||S.busy||S.saved)call('connect');else call('scan')};
+$('autoOn').onchange=e=>{if(call('autoScooter',e.target.checked)===false)render()};
 $('intercomMic').onchange=e=>call('intercomMic',String(e.target.checked));
 $('fix').onclick=()=>{if(S.wedged)call('open','aa');else show(S.aaFail?'prepara':'aiuto')};
 $('permBtn').onclick=()=>call('permissions');

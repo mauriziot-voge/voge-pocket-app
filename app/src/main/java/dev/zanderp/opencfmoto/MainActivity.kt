@@ -1234,12 +1234,62 @@ class MainActivity : AppCompatActivity() {
             ConnectionState.phase == Phase.STREAMING ||
             ConnectionState.phase == Phase.MIRRORING
         ) return
-        val saved = BikeMemory.lastQr(this) ?: return
+        val saved = BikeMemory.lastQr(this) ?: SimulatorTarget.fakeQr(this) ?: return
+        followScooterStart()
         log("→ Bluetooth trigger: starting Connect for '${BikeMemory.lastBikeName(this)}'")
         autoConnectStarted = true
         ProjectionHolder.projection = null
         ensureLocationPermission()
         startConnect(saved)
+    }
+
+    /** True while this screen stands over the lock screen: the phone may be in a pocket, so touches are ignored. */
+    private var overLock = false
+    private var scooterStartRunning = false
+    private val lockHandler = android.os.Handler(android.os.Looper.getMainLooper())
+
+    /**
+     * Started by the scooter: follow the connection until the TFT is live, trying again if the TFT was still starting up.
+     *
+     * With the phone locked, for that time this screen lights up over the lock screen: Android gives the microphone
+     * («Ehi Google») and the start of Android Auto only to an app that is in front. Then the lock screen is back.
+     */
+    private fun followScooterStart() {
+        if (scooterStartRunning) return
+        scooterStartRunning = true
+        if (getSystemService(android.app.KeyguardManager::class.java)?.isKeyguardLocked == true) {
+            overLock = true
+            setShowWhenLocked(true); setTurnScreenOn(true)
+            LogBus.log("[AUTO] phone locked: showing the connection over the lock screen")
+        }
+        val t0 = android.os.SystemClock.elapsedRealtime()
+        var again = 0
+        var liveAt = 0L
+        lockHandler.postDelayed(object : Runnable {
+            override fun run() {
+                if (isFinishing || isDestroyed) return
+                val now = android.os.SystemClock.elapsedRealtime()
+                val phase = ConnectionState.phase
+                if (phase == Phase.STREAMING && liveAt == 0L) liveAt = now
+                val saved = BikeMemory.lastQr(this@MainActivity) ?: SimulatorTarget.fakeQr(this@MainActivity)
+                if (phase == Phase.ERROR && again < 3 && now - t0 < 120_000L && saved != null && !AaVideoBridge.husWedged) {
+                    again++
+                    LogBus.log("[AUTO] not connected yet (${ConnectionState.detail}) — attempt ${again + 1}")
+                    startConnect(saved)
+                } else if ((liveAt != 0L && now - liveAt > 3_000L) || now - t0 > 150_000L || (!phase.busy && phase != Phase.STREAMING && now - t0 > 15_000L)) {
+                    LogBus.log("[AUTO] start with the scooter over: ${phase.name.lowercase()} after ${(now - t0) / 1000} s" + if (overLock) ", back to the lock screen" else "")
+                    if (overLock) { setShowWhenLocked(false); setTurnScreenOn(false) }
+                    overLock = false; scooterStartRunning = false
+                    return
+                }
+                lockHandler.postDelayed(this, 2_000L)
+            }
+        }, 4_000L)
+    }
+
+    override fun dispatchTouchEvent(ev: android.view.MotionEvent?): Boolean {
+        if (overLock && getSystemService(android.app.KeyguardManager::class.java)?.isKeyguardLocked == true) return true
+        return super.dispatchTouchEvent(ev)
     }
 
     /**
@@ -1316,6 +1366,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
+        lockHandler.removeCallbacksAndMessages(null)
         tftHome?.destroy(); tftHome = null
         HubHooks.stopEverything = null
         DashRemote.setTypeOnPhoneHandler(null)
@@ -2515,6 +2566,7 @@ class MainActivity : AppCompatActivity() {
     private fun stopEverything() {
         DashboardMode.reset()
         log("→ stopping everything (Android Auto + bike)")
+        ScooterStart.stoppedByHand()
         DvrLive.stop()
         try { AaVideoBridge.onSteadyVideo = null } catch (_: Exception) {}
         try { AndroidAutoService.stop(this) } catch (e: Exception) { log("AA stop: $e") }

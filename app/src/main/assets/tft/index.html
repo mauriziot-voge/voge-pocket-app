@@ -29,6 +29,13 @@
       <button class="btn soft block" type="button" id="fix" style="margin-top:10px" hidden>Vedi come risolvere</button>
     </div>
 
+    <div class="card" id="auto" hidden>
+      <label class="toggle"><input type="checkbox" id="autoOn"><span><b>Collega da solo quando accendi lo scooter</b><br><small id="autoSub"></small></span></label>
+      <p class="why bad" id="autoWhy" hidden></p>
+      <p class="why" id="autoAA" hidden>Per partire a telefono bloccato, nelle <button class="linkbtn" type="button" data-open="aa">impostazioni di Android Auto</button> accendi anche «Avvia Android Auto mentre il telefono è bloccato».</p>
+      <button class="btn soft block" type="button" id="autoFix" style="margin-top:12px" hidden></button>
+    </div>
+
     <div class="notice warn nonet" hidden><svg><use href="#i-warn"/></svg><span><b>Il telefono usa il Wi‑Fi della dashcam come Internet.</b> Lì Internet non c'è: «Ehi Google» e mappe non rispondono. <button class="linkbtn" type="button" data-go="dashcam">Sistema adesso</button></span></div>
     <div class="card photo">
       <div class="shot"><img src="art/voce.webp" alt=""><div class="cap"><h2 id="voiceTitle">«Ehi Google»</h2><p id="voiceText"></p></div></div>
@@ -189,6 +196,7 @@
       <div class="qa"><h3>L'Assistente si apre ma non mi sente</h3><p>Fai la prova in <button class="linkbtn" type="button" data-go="voce">Prova il microfono</button>: ti dice da dove arriva la voce. Se non basta, condividi il rapporto.</p></div>
       <div class="qa"><h3>Android Auto resta bloccato</h3><p>Apri Android Auto, tocca ⋮, poi arresta e riavvia il server unità principale. Per evitarlo, non chiudere Android Auto dalle app recenti.</p></div>
       <div class="qa"><h3>L'orologio del TFT riparte da 00:00</h3><p>Prova gli altri modi in <button class="linkbtn" type="button" data-go="orologio">Orologio del TFT</button>.</p></div>
+      <div class="qa"><h3>Non parte da solo quando accendo lo scooter</h3><p>Tieni accesi Wi‑Fi e Bluetooth del telefono e controlla che lo scooter sia tra i dispositivi Bluetooth abbinati. Se hai premuto Scollega, aspetta un minuto. Dopo un riavvio del telefono, riavvia il server unità principale.</p></div>
       <div class="qa"><h3>Android Auto resta in ricerca</h3><p>Impostazioni del telefono, App, Android Auto, <b>Termina</b>. Poi riavvia il server unità principale.</p></div>
       <div class="qa"><h3>La dashcam non si vede</h3><p>Controlla nome e password in <button class="linkbtn" type="button" data-go="dashcam">Dashcam</button> e che il suo Wi‑Fi sia acceso.</p></div>
       <div class="qa"><h3>L'immagine è tagliata o deformata</h3><p>Apri <button class="linkbtn" type="button" data-open="display">Immagine sul TFT</button> e cambia adattamento, poi collega di nuovo.</p></div>
