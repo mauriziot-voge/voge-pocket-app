@@ -599,7 +599,7 @@
     <string name="notif_aa_receiving">Ricezione di Android Auto per il TFT della moto — tocca per aprire</string>
     <string name="notif_bike_reconnected">Moto ricollegata</string>
     <string name="notif_tap_resume">Tocca per riprendere la proiezione sul TFT</string>
-    <string name="notif_tap_for_trip">Tocca per registrare il viaggio: Android ha bloccato il GPS in background</string>
+    <string name="notif_tap_for_trip">Collegato. Tocca una volta per «Ehi Google» e per il parcheggio automatico</string>
     <string name="bgloc_title">Registra i viaggi con il telefono in tasca</string>
     <string name="bgloc_body">Quando l\'app si avvia da sola via Bluetooth, Android le dà il GPS completo solo se la posizione è consentita \"sempre\". Scegli \"Consenti sempre\" nella schermata successiva. La posizione si usa solo mentre si registra un viaggio.</string>
     <string name="bgloc_allow">Continua</string>
