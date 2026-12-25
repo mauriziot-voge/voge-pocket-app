@@ -126,7 +126,7 @@
         <item quantity="one">%1$d oggi</item>
         <item quantity="other">%1$d oggi</item>
     </plurals>
-    <string name="bt_trigger_wifi_off_title">%1$s è accesa, ma il Wi‑Fi del telefono è spento</string>
+    <string name="bt_trigger_wifi_off_title">%1$s è acceso, ma il Wi‑Fi del telefono è spento</string>
     <string name="bt_trigger_wifi_off_text">Tocca per attivare il Wi‑Fi: Plancia si collegherà da sola.</string>
     <string name="help_update_watch">⌚ Aggiorna l\'app dell\'orologio</string>
     <string name="wear_update_title">Aggiorna l\'app dell\'orologio</string>

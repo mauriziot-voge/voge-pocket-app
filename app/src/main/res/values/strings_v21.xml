@@ -76,8 +76,8 @@
     <string name="fit_reset">Predefinito della moto</string>
     <string name="fit_done">Fatto</string>
     <string name="fit_more_options">Risoluzione, orientamento e le vecchie pagine dei margini: in Impostazioni → Schermo e visualizzazione ←</string>
-    <string name="bt_trigger_channel">Moto rilevata</string>
-    <string name="bt_trigger_title">%1$s è accesa</string>
+    <string name="bt_trigger_channel">Scooter rilevato</string>
+    <string name="bt_trigger_title">%1$s è acceso</string>
     <string name="bt_trigger_text">Tocca per collegarti al TFT</string>
     <string name="mic_perm_title">Microfono per i comandi vocali</string>
     <string name="mic_perm_message">Per usare \"Ok Google\", il pulsante vocale dell\'interfono o l\'orologio mentre sei collegato, Plancia ha bisogno del microfono.\n\nScegli \"Mentre usi l\'app\". Con \"Solo questa volta\" o \"Chiedi ogni volta\" la voce può smettere di funzionare a metà viaggio.</string>
