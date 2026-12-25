@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Voge Pocket</string>
+    <string name="app_name">Plancia</string>
     <string name="about_copyright">Licenza GNU AGPL v3</string>
     <string name="about_copyright_body">Software libero (GNU AGPL v3 o successiva). Autori e testo completo della licenza sono nel codice sorgente.</string>
     <string name="about_license_body">Puoi usare, studiare, condividere e modificare questa app secondo la AGPL. Se ridistribuisci una versione modificata (anche come servizio di rete), devi offrire il sorgente completo corrispondente con la stessa licenza.</string>
     <string name="about_credits">Software libero (GNU AGPL v3 o successiva). Autori e testo completo della licenza sono nel codice sorgente.</string>
-    <string name="about_disclaimer">Voge Pocket è un progetto indipendente della community, pensato per il Voge SR450X. Non è un\'app ufficiale di Voge o di Google.</string>
+    <string name="about_disclaimer">Plancia è un progetto indipendente della community, pensato per il Voge SR450X. Non è un\'app ufficiale di Voge o di Google.</string>
     <string name="supported_bikes_intro">Pensata per il Voge SR450X.</string>
     <string name="supported_bikes_confirmed_title">Scooter</string>
     <string name="supported_bikes_confirmed">Voge SR450X</string>
@@ -45,7 +45,7 @@
     <string name="setup_aa_dpi_desc">Auto usa il profilo della moto. Un DPI più alto ingrandisce Maps e l\'interfaccia di AA (utile se il testo sul TFT è troppo piccolo).</string>
     <string name="setup_aa_dpi_auto">Auto</string>
     <string name="setup_bt_trigger">Collega quando si connette un dispositivo Bluetooth</string>
-    <string name="setup_bt_trigger_desc">Facoltativo. Abbina prima il dispositivo di attivazione (telecomando del casco, orologio). La prossima volta che si connette, Voge Pocket avvia Collega con la moto salvata.</string>
+    <string name="setup_bt_trigger_desc">Facoltativo. Abbina prima il dispositivo di attivazione (telecomando del casco, orologio). La prossima volta che si connette, Plancia avvia Collega con la moto salvata.</string>
     <string name="setup_bt_trigger_pick">Scegli un dispositivo abbinato</string>
     <string name="setup_bt_trigger_none">Spento</string>
     <string name="setup_bt_trigger_set">Attivazione: %1$s</string>
@@ -197,7 +197,7 @@
     <string name="gpx_downloading_roadside_poi">Download dei POI lungo la strada…</string>
     <string name="gpx_no_roadside_poi_in_corridor">Nessun POI lungo il percorso</string>
     <string name="gpx_roadside_poi_count">POI lungo la strada: %1$d (carburante, parcheggio, cibo…)</string>
-    <string name="gpx_export_map_subject">Dati della mappa di Voge Pocket</string>
+    <string name="gpx_export_map_subject">Dati della mappa di Plancia</string>
     <string name="gpx_export_map_chooser">Esporta i dati della mappa</string>
     <string name="gpx_export_failed">Esportazione non riuscita: %1$s</string>
     <string name="gpx_free_ride_place">Giro libero</string>
@@ -256,7 +256,7 @@
     <string name="main_search_a_place_or_address">Cerca un luogo o un indirizzo…</string>
     <string name="main_go">Vai</string>
     <string name="main_rider_tips">Consigli per chi guida</string>
-    <string name="main_connect_start_android_auto_on_the_dash_becomes_s">• Collega — avvia Android Auto sul TFT (diventa Ferma mentre è collegato).\n• Mappa — mappa / GPX di Voge Pocket (non Google Maps). Specchio — trasmette lo schermo del telefono.\n• Da collegato, Mappa / Specchio cambiano quello che mostra il TFT.\n• Vista del TFT e Comandi — HUD sul telefono e D-pad / manubrio.</string>
+    <string name="main_connect_start_android_auto_on_the_dash_becomes_s">• Collega — avvia Android Auto sul TFT (diventa Ferma mentre è collegato).\n• Mappa — mappa / GPX di Plancia (non Google Maps). Specchio — trasmette lo schermo del telefono.\n• Da collegato, Mappa / Specchio cambiano quello che mostra il TFT.\n• Vista del TFT e Comandi — HUD sul telefono e D-pad / manubrio.</string>
     <string name="main_about_credits">Informazioni e crediti</string>
     <string name="main_check_for_update">Cerca aggiornamenti</string>
     <string name="main_report_a_problem">Segnala un problema</string>
@@ -264,7 +264,7 @@
     <string name="main_report_hint_problem">Cosa non ha funzionato?</string>
     <string name="main_report_hint_bike_model">Modello di moto (es. Voge SR450X)</string>
     <string name="main_report_hint_year">Anno (facoltativo)</string>
-    <string name="main_mirror_leave_shared_app">Lascia l\'app condivisa sullo schermo (Voge Pocket resta nella notifica)</string>
+    <string name="main_mirror_leave_shared_app">Lascia l\'app condivisa sullo schermo (Plancia resta nella notifica)</string>
     <string name="main_share_problem_report">Condividi il rapporto</string>
     <string name="main_diagnostics">Diagnostica</string>
     <string name="main_share">Condividi</string>
@@ -288,7 +288,7 @@
     <string name="setup_a_one_time_setup_so_android_auto_can_project_to_">Una configurazione da fare una volta, perché Android Auto possa proiettare sul TFT della moto, più opzioni di schermo e batteria.</string>
     <string name="setup_get_started">Per iniziare</string>
     <string name="setup_1_android_auto">1. Android Auto</string>
-    <string name="setup_android_auto_runs_maps_waze_opencfmoto_relays_it">Android Auto fa girare Google Maps e le altre sue app. Voge Pocket ritrasmette il suo schermo alla moto.</string>
+    <string name="setup_android_auto_runs_maps_waze_opencfmoto_relays_it">Android Auto fa girare Google Maps e le altre sue app. Plancia ritrasmette il suo schermo alla moto.</string>
     <string name="setup_open_android_auto">Apri Android Auto</string>
     <string name="setup_install_android_auto">Installa Android Auto</string>
     <string name="setup_2_permissions">2. Permessi</string>
@@ -442,7 +442,7 @@
     <string name="setup_share_json">Condividi JSON</string>
     <string name="setup_import">Importa…</string>
     <string name="setup_supported_bikes">Moto supportate</string>
-    <string name="setup_2026_alexandru_opencfmoto_agpl_3_0">Voge Pocket · software libero, licenza GNU AGPL v3</string>
+    <string name="setup_2026_alexandru_opencfmoto_agpl_3_0">Plancia · software libero, licenza GNU AGPL v3</string>
     <string name="trip_trip_computer">Computer di viaggio</string>
     <string name="trip_saved_trips">Viaggi salvati</string>
     <string name="trip_waiting_for_gps">In attesa del GPS…</string>
@@ -594,7 +594,7 @@
 
     <!-- Notifications -->
     <string name="notif_aa_channel">Ricevitore Android Auto</string>
-    <string name="notif_aa_title">Voge Pocket — Android Auto</string>
+    <string name="notif_aa_title">Plancia — Android Auto</string>
     <string name="notif_aa_reconnecting">Riconnessione al TFT della moto…</string>
     <string name="notif_aa_receiving">Ricezione di Android Auto per il TFT della moto — tocca per aprire</string>
     <string name="notif_bike_reconnected">Moto ricollegata</string>
@@ -604,10 +604,10 @@
     <string name="bgloc_body">Quando l\'app si avvia da sola via Bluetooth, Android le dà il GPS completo solo se la posizione è consentita \"sempre\". Scegli \"Consenti sempre\" nella schermata successiva. La posizione si usa solo mentre si registra un viaggio.</string>
     <string name="bgloc_allow">Continua</string>
     <string name="bgloc_later">Non ora</string>
-    <string name="notif_map_title">Mappa di Voge Pocket</string>
+    <string name="notif_map_title">Mappa di Plancia</string>
     <string name="notif_map_text">Mappa sul TFT — il manubrio usa la tua mappatura dei pulsanti</string>
     <string name="notif_mirror_channel">Trasmissione dello schermo</string>
-    <string name="notif_mirror_title">Voge Pocket</string>
+    <string name="notif_mirror_title">Plancia</string>
     <string name="notif_mirror_text">Schermo trasmesso alla moto</string>
     <string name="notif_media_channel">Controllo con i pulsanti della moto</string>
     <string name="notif_media_title">Controllo di Android Auto</string>
@@ -647,7 +647,7 @@
     <!-- Privacy / anonymous telemetry -->
     <string name="setup_privacy">Privacy</string>
     <string name="setup_anonymous_telemetry">Rapporti anonimi di utilizzo e arresti anomali</string>
-    <string name="setup_anonymous_telemetry_desc">Invia un id casuale del dispositivo, la versione dell\'app e (se ci sono) i testi di arresti anomali/errori al progetto Voge Pocket, così possiamo sapere quanti telefoni usano l\'app e correggere gli errori. Nessun account, nessun percorso GPS, nessuna password del Wi‑Fi, nessun nome della moto. Spento = non viene inviato nulla.</string>
+    <string name="setup_anonymous_telemetry_desc">Invia un id casuale del dispositivo, la versione dell\'app e (se ci sono) i testi di arresti anomali/errori al progetto Plancia, così possiamo sapere quanti telefoni usano l\'app e correggere gli errori. Nessun account, nessun percorso GPS, nessuna password del Wi‑Fi, nessun nome della moto. Spento = non viene inviato nulla.</string>
     <string name="setup_anonymous_telemetry_on">Attivo — segnali anonimi e rapporti di arresto</string>
     <string name="setup_anonymous_telemetry_off">Spento — non viene inviato nulla</string>
     <string name="setup_anonymous_id">Id anonimo: %1$s</string>
@@ -700,14 +700,14 @@
     <string name="garage_remove_message">Verranno dimenticati abbinamento, foto e impostazioni. In seguito potrai riscansionare il QR del TFT o reinserire il Wi‑Fi.</string>
     <!-- WifiGate -->
     <string name="wifigate_notif_title">Attiva il Wi‑Fi</string>
-    <string name="wifigate_notif_text">Voge Pocket non riesce a raggiungere la moto — tocca per aprire le impostazioni Wi‑Fi.</string>
+    <string name="wifigate_notif_text">Plancia non riesce a raggiungere la moto — tocca per aprire le impostazioni Wi‑Fi.</string>
     <!-- Crash recovery dialog -->
-    <string name="crash_dialog_message">Voge Pocket si è chiusa in modo imprevisto l\'ultima volta. Il log e il report dell\'arresto anomalo sono stati salvati: apri Log e tocca Condividi i log così possiamo capire cosa è successo.</string>
+    <string name="crash_dialog_message">Plancia si è chiusa in modo imprevisto l\'ultima volta. Il log e il report dell\'arresto anomalo sono stati salvati: apri Log e tocca Condividi i log così possiamo capire cosa è successo.</string>
     <string name="crash_dialog_share">Condividi i log</string>
     <string name="crash_dialog_keep">Mantieni i log</string>
     <string name="crash_dialog_dismiss">Ignora</string>
     <!-- Button mapping -->
-    <string name="buttons_overlay_settings_hint">Apri Impostazioni → App → Voge Pocket → Mostra sopra altre app</string>
+    <string name="buttons_overlay_settings_hint">Apri Impostazioni → App → Plancia → Mostra sopra altre app</string>
     <!-- DependencyPrompt -->
     <string name="dep_aa_title">Google Android Auto</string>
     <string name="dep_aa_detail">Necessaria per proiettare Google Maps e le altre app di Android Auto sul TFT. Installala dal Play Store.</string>
@@ -720,8 +720,8 @@
     <string name="dep_mic_title">Microfono (facoltativo)</string>
     <string name="dep_mic_detail">Necessario per Voice / Assistant sul pad. Puoi concederlo più tardi quando usi Voice.</string>
     <string name="dep_overlay_title">Mostra sopra altre app (facoltativo)</string>
-    <string name="dep_overlay_detail">Permette a Voge Pocket di riavviare Android Auto dopo una lunga sosta senza toccare una notifica.</string>
-    <string name="dep_header">Voge Pocket ha bisogno di alcune cose su questo telefono prima di poter comunicare con la moto:</string>
+    <string name="dep_overlay_detail">Permette a Plancia di riavviare Android Auto dopo una lunga sosta senza toccare una notifica.</string>
+    <string name="dep_header">Plancia ha bisogno di alcune cose su questo telefono prima di poter comunicare con la moto:</string>
     <string name="dep_recommended">Consigliato:</string>
     <string name="dep_dialog_title">Dipendenze mancanti</string>
     <string name="dep_btn_install_aa">Installa Android Auto</string>

@@ -52,7 +52,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var statusProgress: View
     private lateinit var bikeView: TextView
     private lateinit var connectBtn: Button
-    /** Voge Pocket: our own home, on top of this (hidden) screen. */
+    /** Plancia: our own home, on top of this (hidden) screen. */
     private var tftHome: TftHome? = null
     private lateinit var toggleLogBtn: Button
     private lateinit var prober: EasyConnProber
@@ -196,7 +196,7 @@ class MainActivity : AppCompatActivity() {
      */
     private fun startConnect(qr: QrData) {
         if (ConnectMode.load(this) == ConnectMode.MAP) {
-            log("→ Connect: Voge Pocket map (no Android Auto)")
+            log("→ Connect: Plancia map (no Android Auto)")
             GpxSession.prepareFreeRide()
             beginGpxProjection(toBike = true)
             return
@@ -516,7 +516,7 @@ class MainActivity : AppCompatActivity() {
         if (Build.VERSION.SDK_INT < 37) return true
         if (ContextCompat.checkSelfPermission(this, PERM_LOCAL_NETWORK) == PackageManager.PERMISSION_GRANTED) return true
         if (localNetAsked) {
-            log("→ local network access NOT allowed — the dash will not answer (Settings → Apps → Voge Pocket → Permissions → Nearby devices)")
+            log("→ local network access NOT allowed — the dash will not answer (Settings → Apps → Plancia → Permissions → Nearby devices)")
             return true
         }
         localNetAsked = true
@@ -769,7 +769,7 @@ class MainActivity : AppCompatActivity() {
                                     "Single app — that app must stay on screen; Android sends no frames " +
                                     "in the background. Prefer GPX / Tracks or Android Auto for pocket use.\n\n" +
                                     "Bike touch does not drive mirrored apps. Continue connects and " +
-                                    "sends Voge Pocket to the background.",
+                                    "sends Plancia to the background.",
                             )
                             .setPositiveButton("Continue") { _, _ -> startMirrorLink() }
                             .setCancelable(false)
@@ -1038,7 +1038,7 @@ class MainActivity : AppCompatActivity() {
             HelpMenu.show(this, shareLogs = { shareLog() }, reportProblem = { reportProblem() }, extras = helpExtras())
         }
         findViewById<View>(R.id.btn_park_photo)?.setOnClickListener { takeParkingPhoto(thenStop = true) }
-        // Voge Pocket: its own home (see TftHome); this layout stays as the hidden engine.
+        // Plancia: its own home (see TftHome); this layout stays as the hidden engine.
         tftHome = TftHome(this, object : TftHome.Actions {
             override fun connect() { connectBtn.performClick() }
             override fun scan() = startAaScan()
@@ -2223,7 +2223,7 @@ class MainActivity : AppCompatActivity() {
      */
     private fun joinPhoneHotspot(qr: QrData, gateOnAaSteady: Boolean) {
         // RidePasca: dashes where the phone hosts the Wi-Fi (Zontes 125M and other Carbit action=128) aren't supported.
-        LogBus.log("→ phone-hotspot dash (action=${qr.action}) — not supported in Voge Pocket")
+        LogBus.log("→ phone-hotspot dash (action=${qr.action}) — not supported in Plancia")
         ConnectionState.set(Phase.ERROR, getString(R.string.rp_phone_hotspot_unsupported))
     }
 
@@ -2541,7 +2541,7 @@ class MainActivity : AppCompatActivity() {
         if (ConnectionState.phase != Phase.STREAMING && ConnectionState.phase != Phase.MIRRORING) {
             GpxSession.abandonStaleNavigation("map hub")
         }
-        log("→ Map: not in Voge Pocket")
+        log("→ Map: not in Plancia")
     }
 
     /**
@@ -2550,7 +2550,7 @@ class MainActivity : AppCompatActivity() {
      */
     private fun onMirrorPressed() {
         // RidePasca 0.6.4: Mirror is gone (no screen-capture permission any more).
-        if (true) { log("→ Mirror: not available in Voge Pocket"); return }
+        if (true) { log("→ Mirror: not available in Plancia"); return }
         // parsec82 TRK 702 X (2026-07-30): tapping Mirror again while frames were still flowing
         // tore down a live PXC session (freeze → second tap recovery). Ignore duplicate taps
         // when mirroring and we sent a frame recently; allow retry when stalled/frozen.
@@ -2600,7 +2600,7 @@ class MainActivity : AppCompatActivity() {
             val dir = File(cacheDir, "logs").apply { mkdirs() }
             val stamp = SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date())
             // .txt, not .log: some apps (Claude among them) only accept known document extensions.
-            val file = File(dir, "voge-pocket-tft-registro-$stamp.txt")
+            val file = File(dir, "plancia-tft-registro-$stamp.txt")
             // ONE text file: this session first (what we almost always need), then the crash report
             // and earlier sessions below clear separators. Separate attachments confused which one
             // was "the" log (field feedback, 8 Oct 2026).
@@ -2630,7 +2630,7 @@ class MainActivity : AppCompatActivity() {
 
             val send = Intent(if (uris.size > 1) Intent.ACTION_SEND_MULTIPLE else Intent.ACTION_SEND).apply {
                 type = if (uris.size > 1) "*/*" else "text/plain"
-                putExtra(Intent.EXTRA_SUBJECT, "Voge Pocket log $stamp")
+                putExtra(Intent.EXTRA_SUBJECT, "Plancia log $stamp")
                 if (uris.size > 1) putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris)
                 else putExtra(Intent.EXTRA_STREAM, uris[0])
                 // Some apps (Claude among them) only read the shared file through ClipData; without it
@@ -2772,7 +2772,7 @@ class MainActivity : AppCompatActivity() {
                 log = LogBus.snapshot(),
             )
             val dir = File(cacheDir, "logs").apply { mkdirs() }
-            val file = File(dir, "voge-pocket-tft-rapporto.txt")
+            val file = File(dir, "plancia-tft-rapporto.txt")
             file.writeText(text)
             val uri = FileProvider.getUriForFile(this, "$packageName.fileprovider", file)
             val send = Intent(Intent.ACTION_SEND).apply {

@@ -929,7 +929,7 @@ async function newPack() {
 
 function translate() {
   document.documentElement.lang = LANG;
-  document.title = 'Voge Pocket TFT · ' + T('title');
+  document.title = 'Plancia · ' + T('title');
   document.querySelectorAll('[data-t]').forEach((e) => (e.textContent = T(e.dataset.t)));
   document.querySelectorAll('[data-title]').forEach((e) => (e.title = T(e.dataset.title)));
   document.querySelector('#variant [data-v=night]').textContent = T('night');

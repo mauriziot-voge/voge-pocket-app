@@ -16,19 +16,19 @@ android {
     val slimApk = (project.findProperty("slimApk") as String?)?.equals("false", ignoreCase = true) != true
     val abiFilter = (project.findProperty("abi") as String?)?.trim().orEmpty()
 
-    // One app, two shapes. Test (default): own id, so it lives next to the official Voge Pocket and updates the old
+    // One app, two shapes. Test (default): own id, so it lives next to the official app and updates the old
     // TFT test app. -Pofficial=true: the official id, so it updates Voge Pocket 3.x and keeps the riders' data.
     val official = (project.findProperty("official") as String?)?.equals("true", ignoreCase = true) == true
 
     defaultConfig {
         applicationId = if (official) "it.vogepocket.app" else "it.vogepocket.tft"
-        manifestPlaceholders["appLabel"] = if (official) "Voge Pocket" else "Voge Pocket Prova"
+        manifestPlaceholders["appLabel"] = if (official) "Plancia" else "Plancia Prova"
         manifestPlaceholders["appIcon"] = if (official) "@mipmap/ic_launcher" else "@mipmap/ic_prova"
         manifestPlaceholders["appIconRound"] = if (official) "@mipmap/ic_launcher_round" else "@mipmap/ic_prova_round"
         minSdk = 29
         targetSdk = 36
-        versionCode = 14
-        versionName = if (official) "4.0" else "4.0 prova 3"
+        versionCode = 15
+        versionName = if (official) "4.0" else "4.0 prova 4"
 
         // Default OpenRouteService key used when the rider hasn't entered their own. Supply it via
         // `-PorsApiKey=...`, an `orsApiKey` in gradle.properties, or the ORS_API_KEY env var so the

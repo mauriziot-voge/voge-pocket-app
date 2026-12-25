@@ -234,6 +234,7 @@ html[data-theme=light] .seg button.on{background:#fff}
 .brand{display:flex;align-items:baseline;justify-content:space-between;margin:8px 2px 14px}
 .brand .logo{font-family:var(--display);font-style:italic;font-weight:800;font-size:31px;letter-spacing:.01em;line-height:1;text-transform:uppercase}
 .brand .logo b{color:var(--ac-tx)}
+.brand .logo small{display:block;font-size:16px;letter-spacing:.03em;color:var(--ac-tx);text-transform:none;margin-top:1px}
 .brand time{color:var(--mu);font-size:13px;font-weight:600;text-align:right}
 .brand time b{display:block;color:var(--tx);font-size:22px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .fav{display:flex;align-items:center;gap:10px;width:100%;border:0;border-radius:16px;background:var(--ac-soft);color:var(--ac-tx);font-weight:750;padding:13px 16px;cursor:pointer;margin-top:12px;font-size:14.5px}
@@ -472,9 +473,20 @@ details.acc .accb .src{display:inline-block;margin-top:12px;font-size:13px}
 button.setrow{width:100%;background:none;border:0;border-bottom:1px solid var(--line);text-align:left;cursor:pointer;color:var(--tx)}
 button.setrow:last-child{border-bottom:0}
 .about{text-align:center;padding:24px 18px}
-.about img{width:96px;height:96px;margin:0 auto 12px;border-radius:50%}
+.about{overflow:hidden}
+.about .wide{display:block;width:calc(100% + 36px);max-width:none;margin:-24px -18px 16px;aspect-ratio:16/10;object-fit:cover}
+.about .badge{width:92px;height:92px;margin:14px auto 0;border-radius:50%}
+.about h2 small{display:block;font-size:18px;color:var(--ac-tx);text-transform:none}
 .about h2{font-family:var(--display);font-style:italic;font-weight:800;font-size:30px;text-transform:uppercase}
 .about h2 b{color:var(--ac-tx)}
+/* the first time Plancia opens */
+.welcome img{display:block;width:100%;margin:0 0 16px;aspect-ratio:16/10;object-fit:cover;border-radius:18px}
+@media(max-height:720px){.welcome img{aspect-ratio:16/7}}
+.sheet .welcome h3{font-family:var(--display);font-style:italic;font-weight:800;font-size:29px;line-height:1.05;letter-spacing:.005em}
+.welcome ul{list-style:none;margin:14px 0 18px;padding:0;display:grid;gap:12px}
+.welcome li{display:flex;gap:12px;align-items:flex-start;font-size:15px;line-height:1.4;color:var(--tx2)}
+.welcome li b{color:var(--tx)}
+.welcome li svg{flex:none;width:22px;height:22px;margin-top:1px;color:var(--ac-tx)}
 
 /* ---------- sheets / dialogs / toast ---------- */
 .scrim{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .25s}

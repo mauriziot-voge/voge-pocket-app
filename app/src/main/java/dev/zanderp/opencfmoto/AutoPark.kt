@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Part of Voge Pocket, community «Possessori Voge Sfida SR450X Italia». Free software under the GNU AGPL v3 or later; see NOTICE.
+// Part of Plancia, community «Possessori Voge Sfida SR450X Italia». Free software under the GNU AGPL v3 or later; see NOTICE.
 package dev.zanderp.opencfmoto
 
 import android.Manifest
@@ -16,8 +16,8 @@ import org.json.JSONObject
 
 /**
  * «Dove ho parcheggiato?» that fills itself: when the link with the TFT ends (key off, or Scollega) the phone, still next
- * to the scooter, reads its position once. Off unless the rider turns it on in Voge Pocket. The GPS is used only then and
- * for [SEARCH_MS] at most, never during the ride; the spot stays in this phone and Voge Pocket's page picks it up.
+ * to the scooter, reads its position once. Off unless the rider turns it on in Plancia. The GPS is used only then and
+ * for [SEARCH_MS] at most, never during the ride; the spot stays in this phone and Plancia's page picks it up.
  */
 object AutoPark {
     private const val PREFS = "auto_park"

@@ -1,8 +1,10 @@
-# Voge Pocket
+# Plancia
+
+Fino alla versione 3.1.1 si chiamava Voge Pocket.
 
 L'app della community **Possessori Voge Sfida SR450X Italia**: garage, scadenze, meteo, parcheggio, guide, dashcam con Studio video e Android Auto sul TFT dello scooter.
 
-- `pocket/`: le sezioni di Voge Pocket (pagine in `src/main/assets/www`, codice in `it.vogepocket.app`)
+- `pocket/`: le sezioni di Plancia (pagine in `src/main/assets/www`, codice in `it.vogepocket.app`)
 - `app/`: Android Auto e dashcam sul TFT (pagine in `src/main/assets/tft`, codice in `dev.zanderp.opencfmoto`)
 - `scripts/`: simulatori di TFT, Android Auto e dashcam per le prove senza scooter
 

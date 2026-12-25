@@ -1,4 +1,4 @@
-/* VOGE POCKET 4 — Android Auto on the TFT: its state in Home, Strumenti and Dashcam, and who may use the dashcam */
+/* PLANCIA 4 — Android Auto on the TFT: its state in Home, Strumenti and Dashcam, and who may use the dashcam */
 (()=>{'use strict';
 const P=window.Pocket,$=id=>document.getElementById(id);
 const read=()=>{const s=P.call('tftState');return s&&typeof s==='object'?s:null};

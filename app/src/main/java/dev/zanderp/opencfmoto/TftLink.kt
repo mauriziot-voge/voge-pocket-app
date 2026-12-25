@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Part of Voge Pocket, community «Possessori Voge Sfida SR450X Italia». Free software under the GNU AGPL v3 or later; see NOTICE.
+// Part of Plancia, community «Possessori Voge Sfida SR450X Italia». Free software under the GNU AGPL v3 or later; see NOTICE.
 package dev.zanderp.opencfmoto
 
 import android.app.Activity
@@ -8,7 +8,7 @@ import android.content.Intent
 import it.vogepocket.app.Tft
 import org.json.JSONObject
 
-/** What the rest of Voge Pocket can ask the TFT section, and the way back. */
+/** What the rest of Plancia can ask the TFT section, and the way back. */
 class TftLink(private val app: Context) : Tft.Link {
 
     override fun open(from: Activity) {
@@ -35,7 +35,7 @@ class TftLink(private val app: Context) : Tft.Link {
     override fun setAutoPark(on: Boolean) = AutoPark.setEnabled(app, on)
 
     companion object {
-        /** Back to Voge Pocket's own screens. This section stays alive underneath: a connection in progress must not be cut. */
+        /** Back to Plancia's own screens. This section stays alive underneath: a connection in progress must not be cut. */
         fun toPocket(a: Activity) {
             a.startActivity(Intent(a, it.vogepocket.app.MainActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_SINGLE_TOP))

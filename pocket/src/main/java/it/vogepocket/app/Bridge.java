@@ -116,7 +116,7 @@ final class Bridge {
     @JavascriptInterface public void copyText(String text) {
         activity.runOnUiThread(() -> {
             ClipboardManager clipboard = activity.getSystemService(ClipboardManager.class);
-            if (clipboard != null) clipboard.setPrimaryClip(ClipData.newPlainText("Voge Pocket", text));
+            if (clipboard != null) clipboard.setPrimaryClip(ClipData.newPlainText("Plancia", text));
         });
     }
 
@@ -147,7 +147,7 @@ final class Bridge {
         activity.runOnUiThread(() -> {
             PrintManager printer = activity.getSystemService(PrintManager.class);
             if (printer == null) return;
-            String name = title == null || title.isEmpty() ? "Voge Pocket" : title;
+            String name = title == null || title.isEmpty() ? "Plancia" : title;
             PrintDocumentAdapter adapter = activity.web.createPrintDocumentAdapter(name);
             printer.print(name, adapter, new PrintAttributes.Builder().setMediaSize(PrintAttributes.MediaSize.ISO_A4).build());
         });
@@ -183,7 +183,7 @@ final class Bridge {
         return "";
     }
 
-    // ---------- files saved in Download/Voge Pocket ----------
+    // ---------- files saved in Download/Plancia (the name of the app since 4.0) ----------
     @JavascriptInterface public synchronized String fileBegin(String name, String mime, String folder) {
         String clean = name == null ? "" : name.replaceAll("[^A-Za-z0-9 ._()-]", "_");
         if (clean.isEmpty() || clean.length() > 120) return "ERR:nome del file non valido";
@@ -192,7 +192,7 @@ final class Bridge {
         ContentValues values = new ContentValues();
         values.put(MediaStore.MediaColumns.DISPLAY_NAME, clean);
         values.put(MediaStore.MediaColumns.MIME_TYPE, mime == null || mime.isEmpty() ? "application/octet-stream" : mime);
-        values.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/Voge Pocket" + (sub.isEmpty() ? "" : "/" + sub));
+        values.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/Plancia" + (sub.isEmpty() ? "" : "/" + sub));
         values.put(MediaStore.MediaColumns.IS_PENDING, 1);
         try {
             Uri uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);

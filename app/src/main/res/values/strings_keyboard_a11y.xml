@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Optional keyboard accessibility service (GitHub build). -->
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
-    <string name="kbd_a11y_label">Tasti tastiera e telecomando Voge Pocket</string>
-    <string name="kbd_a11y_description">Permette ai tasti di una tastiera o di un telecomando Bluetooth di comandare Android Auto sul TFT anche quando Voge Pocket non è sullo schermo. Legge solo i tasti di tastiere e telecomandi esterni, solo mentre sei collegato al TFT; non legge mai il contenuto dello schermo né quello che scrivi sul telefono.</string>
+    <string name="kbd_a11y_label">Tasti tastiera e telecomando Plancia</string>
+    <string name="kbd_a11y_description">Permette ai tasti di una tastiera o di un telecomando Bluetooth di comandare Android Auto sul TFT anche quando Plancia non è sullo schermo. Legge solo i tasti di tastiere e telecomandi esterni, solo mentre sei collegato al TFT; non legge mai il contenuto dello schermo né quello che scrivi sul telefono.</string>
     <string name="kbd_a11y_button_off">Tasti in background: OFF — attiva…</string>
     <string name="kbd_a11y_button_on">Tasti in background: ON</string>
-    <string name="kbd_a11y_dialog_message">Perché i tasti insegnati funzionino anche quando Android Auto ha il focus della tastiera, attiva \"Tasti tastiera e telecomando Voge Pocket\" nelle impostazioni di accessibilità di Android (App installate / App scaricate).\n\nQuando è attivo e Voge Pocket è collegato al TFT, i tasti della tastiera esterna (anche Esc / Indietro) vanno ad Android Auto e non al telefono. Se un tasto risveglia il telefono, Voge Pocket lo blocca di nuovo subito dopo.</string>
+    <string name="kbd_a11y_dialog_message">Perché i tasti insegnati funzionino anche quando Android Auto ha il focus della tastiera, attiva \"Tasti tastiera e telecomando Plancia\" nelle impostazioni di accessibilità di Android (App installate / App scaricate).\n\nQuando è attivo e Plancia è collegata al TFT, i tasti della tastiera esterna (anche Esc / Indietro) vanno ad Android Auto e non al telefono. Se un tasto risveglia il telefono, Plancia lo blocca di nuovo subito dopo.</string>
     <string name="kbd_a11y_open">Apri impostazioni</string>
 </resources>

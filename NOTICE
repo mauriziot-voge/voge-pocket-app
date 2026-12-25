@@ -1,18 +1,18 @@
-Voge Pocket
-===========
+Plancia
+=======
 
-Voge Pocket is the app of the community «Possessori Voge Sfida SR450X Italia»
+Plancia (called Voge Pocket up to version 3) is the app of the community «Possessori Voge Sfida SR450X Italia»
 (it.vogepocket.app; its test builds use the id it.vogepocket.tft). It has two
 parts:
 
-  - Voge Pocket's own sections (module pocket). Its dashcam code (CameraDvr,
+  - Plancia's own sections (module pocket). Its dashcam code (CameraDvr,
     DvrNetwork, RtspStream, RtpAvc, AvcPreview, DvrMirrorConnection,
     DvrDownloads) comes from Voge DVR Studio 0.3, which adapts code from
     RidePasca 0.6.3, RideScreen AA and OpenCfMoto, credited below.
   - Android Auto and the dashcam on the TFT (module app), a modified version of
     RidePasca 0.6.4 (commit 75f54d0, 21 December 2026), credited below. Changes
     made in December 2026: new home, guided setup, help and licence screens
-    (assets/tft, TftHome.kt); Voge Pocket name, icon, colours and fonts; Italian
+    (assets/tft, TftHome.kt); Plancia name, icon, colours and fonts; Italian
     texts; intercom microphones; dashcam views, their Wi-Fi and the link that
     brings them back; telemetry, self-update and donations turned off; trip
     recording, rain notices and parking off unless asked; group rides, trips and

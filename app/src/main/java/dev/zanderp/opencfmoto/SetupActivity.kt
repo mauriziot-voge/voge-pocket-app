@@ -415,10 +415,10 @@ class SetupActivity : AppCompatActivity() {
             val profile = ProfilePrefs.get(this).shortLabel
             val send = Intent(Intent.ACTION_SEND).apply {
                 type = "application/json"
-                putExtra(Intent.EXTRA_SUBJECT, "Voge Pocket bike tuning — $profile")
+                putExtra(Intent.EXTRA_SUBJECT, "Plancia bike tuning — $profile")
                 putExtra(
                     Intent.EXTRA_TEXT,
-                    "Voge Pocket bike tuning ($profile) — profile / resolution / margins / buttons " +
+                    "Plancia bike tuning ($profile) — profile / resolution / margins / buttons " +
                         "(no passwords, no bike name/SSID).\n" +
                         "Import via Setup → Wi‑Fi & logs → Import…",
                 )

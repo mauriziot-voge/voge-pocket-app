@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Voge Pocket — community app for the Voge SR450X. The interface lives in assets/www.
+// Plancia — community app for the Voge SR450X. The interface lives in assets/www.
 package it.vogepocket.app;
 
 import android.Manifest;
@@ -209,7 +209,7 @@ public final class MainActivity extends Activity {
         settings.setSupportMultipleWindows(false);
         settings.setTextZoom(100);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
-        settings.setUserAgentString(settings.getUserAgentString() + " VogePocket/" + Bridge.versionName(this));
+        settings.setUserAgentString(settings.getUserAgentString() + " Plancia/" + Bridge.versionName(this));
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
         web.addJavascriptInterface(bridge, "VogeNative");
         web.setWebViewClient(new WebViewClient() {

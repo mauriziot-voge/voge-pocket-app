@@ -3,7 +3,7 @@ package it.vogepocket.app;
 
 import android.app.Activity;
 
-/** What Voge Pocket knows of its TFT section. The section itself lives in :app, which fills [link] when the app starts. */
+/** What Plancia knows of its TFT section. The section itself lives in :app, which fills [link] when the app starts. */
 public final class Tft {
     public interface Link {
         /** Opens the section, or brings it back in front as it was left. */

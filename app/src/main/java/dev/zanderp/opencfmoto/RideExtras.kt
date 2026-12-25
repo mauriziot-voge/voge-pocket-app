@@ -24,13 +24,13 @@ object RideExtras {
 
     private fun prefs(ctx: Context) = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
-    fun parking(ctx: Context) = prefs(ctx).getBoolean("parking", false)   // Voge Pocket has «Dove ho parcheggiato?»
+    fun parking(ctx: Context) = prefs(ctx).getBoolean("parking", false)   // Plancia has «Dove ho parcheggiato?»
     fun setParking(ctx: Context, on: Boolean) {
         prefs(ctx).edit().putBoolean("parking", on).apply()
         if (!on) Parking.clear(ctx)
     }
 
-    fun rain(ctx: Context) = prefs(ctx).getBoolean("rain", false)   // the position goes to the weather service only if the rider asks (Voge Pocket's own weather)
+    fun rain(ctx: Context) = prefs(ctx).getBoolean("rain", false)   // the position goes to the weather service only if the rider asks (Plancia's own weather)
     fun setRain(ctx: Context, on: Boolean) = prefs(ctx).edit().putBoolean("rain", on).apply()
 
     /** Called by RideSession.sync when projection to the dash starts / ends. */

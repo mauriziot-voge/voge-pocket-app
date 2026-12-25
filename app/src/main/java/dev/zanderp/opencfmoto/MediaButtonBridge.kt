@@ -114,7 +114,7 @@ class MediaButtonBridge(private val context: Context, private val log: (String) 
     fun start() {
         handler.post {
             try {
-                val s = MediaSession(context, "VogePocketTFT")
+                val s = MediaSession(context, "PlanciaTFT")
                 s.setCallback(callback)
                 val actions = PlaybackState.ACTION_PLAY or PlaybackState.ACTION_PAUSE or
                     PlaybackState.ACTION_PLAY_PAUSE or PlaybackState.ACTION_SKIP_TO_NEXT or
@@ -379,7 +379,7 @@ class MediaButtonBridge(private val context: Context, private val log: (String) 
                 MediaMetadata.Builder()
                     .putString(MediaMetadata.METADATA_KEY_TITLE, "Android Auto control")
                     .putString(MediaMetadata.METADATA_KEY_ARTIST, "◀ ▶ knob · ×2 ←→ · ★ OK · ★★ Back · ★hold Home")
-                    .putString(MediaMetadata.METADATA_KEY_ALBUM, "Voge Pocket")
+                    .putString(MediaMetadata.METADATA_KEY_ALBUM, "Plancia")
                     .putLong(MediaMetadata.METADATA_KEY_DURATION, TRACK_MS)
                     .build()
             )

@@ -1,4 +1,4 @@
-// Voge Pocket as a library: its own screens (assets/www) and the Java code behind them.
+// Plancia as a library: its own screens (assets/www) and the Java code behind them.
 plugins {
     alias(libs.plugins.android.library)
 }

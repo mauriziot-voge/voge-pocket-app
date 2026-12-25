@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Dashcam features of Voge Pocket, built on the DVR classes adapted from RidePasca / OpenCfMoto (see NOTICE).
+// Dashcam features of Plancia, built on the DVR classes adapted from RidePasca / OpenCfMoto (see NOTICE).
 package it.vogepocket.app;
 
 import android.Manifest;
@@ -160,7 +160,7 @@ final class Dashcam {
     void onWifiPermission() {
         if (pendingDual == null) return;
         if (activity.checkSelfPermission(wifiPermission()) == PackageManager.PERMISSION_GRANTED) doConnectDual();
-        else { activity.reply(pendingDual, error("Autorizza Voge Pocket a cercare il Wi-Fi della dashcam.")); pendingDual = null; }
+        else { activity.reply(pendingDual, error("Autorizza Plancia a cercare il Wi-Fi della dashcam.")); pendingDual = null; }
     }
 
     private void doConnectDual() {
@@ -303,9 +303,10 @@ final class Dashcam {
 
     private static Uri findSaved(ContentResolver resolver, String name) {
         String[] projection = {MediaStore.MediaColumns._ID};
-        String where = MediaStore.MediaColumns.DISPLAY_NAME + "=? AND " + MediaStore.MediaColumns.RELATIVE_PATH + "=? AND "
+        String where = MediaStore.MediaColumns.DISPLAY_NAME + "=? AND " + MediaStore.MediaColumns.RELATIVE_PATH + " IN (?,?) AND "
                 + MediaStore.MediaColumns.IS_PENDING + "=0";
-        String[] args = {name, Environment.DIRECTORY_DOWNLOADS + "/Voge Pocket/"};
+        // up to 3.x the app was called Voge Pocket and saved in that folder: its files still count
+        String[] args = {name, Environment.DIRECTORY_DOWNLOADS + "/Plancia/", Environment.DIRECTORY_DOWNLOADS + "/Voge Pocket/"};
         try (Cursor cursor = resolver.query(MediaStore.Downloads.EXTERNAL_CONTENT_URI, projection, where, args, null)) {
             if (cursor != null && cursor.moveToFirst()) return ContentUris.withAppendedId(MediaStore.Downloads.EXTERNAL_CONTENT_URI, cursor.getLong(0));
         } catch (RuntimeException ignored) { }
@@ -317,8 +318,8 @@ final class Dashcam {
         JSONArray out = new JSONArray();
         String[] projection = {MediaStore.MediaColumns._ID, MediaStore.MediaColumns.DISPLAY_NAME, MediaStore.MediaColumns.SIZE,
                 MediaStore.MediaColumns.DATE_MODIFIED, MediaStore.MediaColumns.MIME_TYPE, MediaStore.MediaColumns.RELATIVE_PATH};
-        String where = MediaStore.MediaColumns.RELATIVE_PATH + " LIKE ? AND " + MediaStore.MediaColumns.IS_PENDING + "=0";
-        String[] args = {Environment.DIRECTORY_DOWNLOADS + "/Voge Pocket/%"};
+        String where = "(" + MediaStore.MediaColumns.RELATIVE_PATH + " LIKE ? OR " + MediaStore.MediaColumns.RELATIVE_PATH + " LIKE ?) AND " + MediaStore.MediaColumns.IS_PENDING + "=0";
+        String[] args = {Environment.DIRECTORY_DOWNLOADS + "/Plancia/%", Environment.DIRECTORY_DOWNLOADS + "/Voge Pocket/%"};
         try (Cursor cursor = activity.getContentResolver().query(MediaStore.Downloads.EXTERNAL_CONTENT_URI, projection, where, args,
                 MediaStore.MediaColumns.DATE_MODIFIED + " DESC")) {
             while (cursor != null && cursor.moveToNext() && out.length() < 300) {
@@ -435,7 +436,7 @@ final class Dashcam {
         ContentValues values = new ContentValues();
         values.put(MediaStore.MediaColumns.DISPLAY_NAME, name);
         values.put(MediaStore.MediaColumns.MIME_TYPE, "image/jpeg");
-        values.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/Voge Pocket/Foto");
+        values.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/Plancia/Foto");
         values.put(MediaStore.MediaColumns.IS_PENDING, 1);
         Uri uri = null;
         try {

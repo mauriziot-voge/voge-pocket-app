@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a0e0d">
-<title>Voge Pocket</title>
+<title>Plancia</title>
 <link rel="stylesheet" href="css/app.css">
-<script>try{var t=localStorage.getItem('vogePocket26.appearanceTheme')||'dark';var l=t==='light'||t==='auto'&&matchMedia('(prefers-color-scheme: light)').matches;document.documentElement.dataset.theme=l?'light':'dark';if(window.VogeNative)document.documentElement.classList.add('native')}catch(e){}</script>
+<script>try{var t=localStorage.getItem('vogePocket26.appearanceTheme')||'dark';var l=t==='light'||t==='auto'&&matchMedia('(prefers-color-scheme: light)').matches;document.documentElement.dataset.theme=l?'light':'dark';if(window.VogeNative)document.documentElement.classList.add('native');window.hadData=Object.keys(localStorage).some(function(k){return k.indexOf('vogePocket26.')===0})}catch(e){}</script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -68,7 +68,7 @@
     <button class="iconbtn" type="button" data-go="settings" aria-label="Impostazioni"><svg><use href="#i-gear"/></svg></button>
   </div>
   <div class="brand">
-    <div class="logo">Voge <b>Pocket</b></div>
+    <div class="logo">Plancia<small>per Voge SR450X</small></div>
     <time id="pocketClockDate"><b id="pocketClockTime">--:--</b><span id="pocketClockDay"></span></time>
   </div>
   <button class="fav" id="quickFavorite" type="button" hidden><svg><use href="#i-star"/></svg><span id="quickFavoriteText"></span><svg><use href="#i-chev"/></svg></button>
@@ -135,7 +135,7 @@
     </div>
   </div>
 
-  <div class="sec-title"><div><div class="eyebrow">Pocket tools</div><h2>Cosa vuoi fare?</h2><p>Controlli, assistenza, viaggi e ricordi.</p></div></div>
+  <div class="sec-title"><div><div class="eyebrow">I tuoi strumenti</div><h2>Cosa vuoi fare?</h2><p>Controlli, assistenza, viaggi e ricordi.</p></div></div>
   <div class="tiles" id="homeTools">
     <button class="tile" data-go="check" type="button"><div class="tim"><img src="art/check.webp" alt="" style="--fp:50% 30%"></div><div class="tco"><strong>Parto adesso</strong><small>Check in un minuto</small></div></button>
     <button class="tile" data-go="assist" type="button"><div class="tim"><img src="art/assist.webp" alt="" style="--fp:50% 38%"></div><div class="tco"><strong>Ho un problema</strong><small>Indicazioni per sintomo</small></div></button>
@@ -158,13 +158,13 @@
   <div class="card news" id="homeNews"></div>
   <button class="btn ghost block" type="button" data-go="library" style="margin-top:12px">Tutta la biblioteca<svg><use href="#i-chev"/></svg></button>
 
-  <div class="foot"><div class="logo">Voge Pocket</div>Organizza, parti, vivi, ricorda.<br><b style="color:var(--tx2)">Un progetto di Maurizio T.</b><br>Per la community «Possessori Voge Sfida SR450X Italia», indipendente da Voge.<br>Sul TFT l'app mostra solo immagini: non interviene sullo scooter. Tocca il telefono solo da fermo.</div>
+  <div class="foot"><div class="logo">Plancia</div>Organizza, parti, vivi, ricorda.<br><b style="color:var(--tx2)">Un progetto di Maurizio T.</b><br>Per la community «Possessori Voge Sfida SR450X Italia», indipendente da Voge.<br>Sul TFT l'app mostra solo immagini: non interviene sullo scooter. Tocca il telefono solo da fermo.</div>
 </section>
 
 <!-- ============ HUB / STRUMENTI ============ -->
 <section class="screen" id="hub" data-title="Strumenti">
   <div class="sbar"><span class="stitle">Strumenti</span></div>
-  <div style="margin:-30px 2px 4px"><div class="eyebrow">Pocket tools</div><h1 class="display" style="font-size:44px;margin-top:4px">Tutti gli <span style="color:var(--ac-tx)">strumenti</span></h1><p class="lead" style="margin-top:6px">Controlli, assistenza e funzioni personali, sempre a portata di mano.</p></div>
+  <div style="margin:-30px 2px 4px"><div class="eyebrow">Plancia</div><h1 class="display" style="font-size:44px;margin-top:4px">Tutti gli <span style="color:var(--ac-tx)">strumenti</span></h1><p class="lead" style="margin-top:6px">Controlli, assistenza e funzioni personali, sempre a portata di mano.</p></div>
   <div class="group" data-tft-only hidden><h3>Sul TFT</h3><div class="card list">
     <button class="row" data-tft type="button"><span class="thumb"><img src="art/tft-fanale.webp" alt=""></span><span class="txt"><strong>Android Auto sul TFT</strong><small id="tftRow">Mappe, «Ehi Google» e dashcam</small></span><svg class="chev"><use href="#i-chev"/></svg></button>
   </div></div>
@@ -244,7 +244,7 @@
     </div>
 
     <button class="feature" type="button" id="dcStudio" style="aspect-ratio:16/8;--fp:50% 50%"><img src="art/tools.webp" alt=""><span class="fcopy"><span class="eyebrow" style="color:var(--ac)">Montaggio</span><h2>Studio video</h2><p>Unisci anteriore e posteriore, taglia, oscura targhe e volti, esporta e condividi.</p></span></button>
-    <div class="notice info"><svg><use href="#i-info"/></svg><span>Usa la dashcam e l'app <b>solo a scooter fermo</b>. I filmati scaricati sono in <b>Download/Voge Pocket</b>, i video dello Studio in <b>Download/Voge Pocket/Studio</b>.</span></div>
+    <div class="notice info"><svg><use href="#i-info"/></svg><span>Usa la dashcam e l'app <b>solo a scooter fermo</b>. I filmati scaricati sono in <b>Download/Plancia</b>, i video dello Studio in <b>Download/Plancia/Studio</b>.</span></div>
   </div>
 </section>
 
@@ -361,7 +361,7 @@
       <div class="btn-grid"><a class="btn danger" href="tel:112"><svg><use href="#i-phone"/></svg>112 Emergenze</a><a class="btn soft hide" id="callGarage" href="#"><svg><use href="#i-phone"/></svg>Assistenza</a></div>
     </div>
     <div class="card">
-      <div class="chead"><div class="cico"><svg><use href="#i-backup"/></svg></div><div class="grow"><h2>Backup del tuo Pocket</h2><p>Un file con profilo, dati del mezzo e scadenze. Compatibile con il backup del sito Voge Pocket.</p></div></div>
+      <div class="chead"><div class="cico"><svg><use href="#i-backup"/></svg></div><div class="grow"><h2>Backup della tua Plancia</h2><p>Un file con profilo, dati del mezzo e scadenze. Compatibile con il backup del sito Voge Pocket.</p></div></div>
       <div class="btn-grid"><button class="btn soft" type="button" id="backup"><svg><use href="#i-backup"/></svg>Esporta</button><button class="btn ghost" type="button" id="restoreBtn"><svg><use href="#i-upload"/></svg>Importa</button></div>
       <input type="file" id="restoreFile" accept="application/json,.json" hidden>
       <p class="status" id="backupStatus"></p>
@@ -463,7 +463,7 @@
 <!-- ============ PARKING ============ -->
 <section class="screen" id="parking" data-title="Parcheggio">
   <div class="sbar"><span class="stitle">Dove ho parcheggiato?</span></div>
-  <div class="hero" style="--fp:50% 100%"><img class="crop-bottom" src="art/dove-ho-parcheggiato.webp" alt=""><div class="hcopy"><div class="eyebrow">Pocket GPS</div><h1>Dove ho <b>parcheggiato?</b></h1><p>Il tuo Voge, sempre ritrovabile.</p></div></div>
+  <div class="hero" style="--fp:50% 100%"><img class="crop-bottom" src="art/dove-ho-parcheggiato.webp" alt=""><div class="hcopy"><div class="eyebrow">GPS</div><h1>Dove ho <b>parcheggiato?</b></h1><p>Il tuo Voge, sempre ritrovabile.</p></div></div>
   <div class="stack" style="margin-top:14px">
     <div class="card" id="parkSaved" hidden>
       <div class="parkmap"><span class="grid"></span><span class="road"></span><span class="road b"></span><span class="pin"><b>P</b></span></div>
@@ -512,7 +512,7 @@
 <!-- ============ SETTINGS ============ -->
 <section class="screen" id="settings" data-title="Impostazioni">
   <div class="sbar"><button class="iconbtn" data-back type="button" aria-label="Indietro"><svg><use href="#i-back"/></svg></button><span class="stitle">Impostazioni</span></div>
-  <div style="margin:4px 2px 4px"><div class="eyebrow">Personalizzazione</div><h1 class="display" style="font-size:44px;margin-top:4px">Impostazioni</h1><p class="lead" style="margin-top:6px">Il tuo Pocket, le tue preferenze.</p></div>
+  <div style="margin:4px 2px 4px"><div class="eyebrow">Personalizzazione</div><h1 class="display" style="font-size:44px;margin-top:4px">Impostazioni</h1><p class="lead" style="margin-top:6px">La tua Plancia, le tue preferenze.</p></div>
   <div class="stack" style="margin-top:16px">
     <div class="card" style="padding:6px 16px">
       <div class="setrow"><span class="si"><svg><use href="#i-moon"/></svg></span><span class="st"><b>Tema</b><small>Resta su questo telefono</small></span><select id="themeSelect"><option value="dark">Scuro</option><option value="light">Chiaro</option><option value="auto">Automatico</option></select></div>
@@ -532,11 +532,12 @@
     </div>
     <details class="acc"><summary>Privacy e dati locali</summary><div class="accb">Non è richiesto un account. Foto, nickname, Garage, preferenze, posizione del parcheggio e timer restano sul telefono. Il meteo invia coordinate approssimate a Open-Meteo solo se attivato. I documenti Drive e le mappe richiedono rete e possono aprire servizi esterni. La dashcam viene raggiunta solo sulla sua rete Wi-Fi locale. Il backup del Garage non include meteo, parcheggio o timer. Per il TFT l'app usa microfono e Wi-Fi solo durante il collegamento; il nome e la password delle reti di scooter e dashcam restano sul telefono. Android Auto e l'Assistente sono di Google e seguono le sue regole sulla privacy. Nessun tracciamento continuo.</div></details>
     <div class="card about">
-      <img src="art/icon-512.png" alt="">
-      <h2>Voge <b>Pocket</b></h2>
+      <img class="wide" src="art/plancia.webp" alt="">
+      <h2>Plancia<small>per Voge SR450X</small></h2>
       <p class="small" id="appVersion">Versione 3.0 · App Android</p>
       <p style="margin-top:12px;font-size:14.5px;line-height:1.45">Ideata e curata da <b>Maurizio T.</b><br>per la community Possessori Voge Sfida SR450X Italia</p>
-      <p class="small" style="margin-top:10px">Progetto indipendente, nessuna affiliazione con Voge. Sul TFT l'app mostra solo immagini e non interviene sullo scooter. Tocca il telefono solo da fermo.</p>
+      <img class="badge" src="art/icon-512.png" alt="Possessori Voge Sfida SR450X Italia">
+      <p class="small" style="margin-top:10px">Fino alla versione 3 si chiamava Voge Pocket. Progetto indipendente, nessuna affiliazione con Voge. Sul TFT l'app mostra solo immagini e non interviene sullo scooter. Tocca il telefono solo da fermo.</p>
       <button class="btn ghost block sm" type="button" id="licBtn" style="margin-top:16px">Licenza e crediti</button>
     </div>
   </div>
@@ -545,7 +546,7 @@
 <!-- ============ TIMER ============ -->
 <section class="screen" id="timer" data-title="Timer parcheggio">
   <div class="sbar"><button class="iconbtn" data-back type="button" aria-label="Indietro"><svg><use href="#i-back"/></svg></button><span class="stitle">Timer parcheggio</span></div>
-  <div class="hero" style="--fp:50% 62%"><img src="art/timer.webp" alt=""><div class="hcopy"><div class="eyebrow">Pocket Parking Timer</div><h1>Goditi la tua <b>sosta</b></h1><p>Ti avvisiamo noi, anche ad app chiusa.</p></div></div>
+  <div class="hero" style="--fp:50% 62%"><img src="art/timer.webp" alt=""><div class="hcopy"><div class="eyebrow">Parking Timer</div><h1>Goditi la tua <b>sosta</b></h1><p>Ti avvisiamo noi, anche ad app chiusa.</p></div></div>
   <div class="stack" style="margin-top:14px">
     <div class="card">
       <div class="clock"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="none" stroke="var(--s3)" stroke-width="7"/><circle id="timerArc" cx="50" cy="50" r="45" fill="none" stroke="var(--ac)" stroke-width="7" stroke-linecap="round" stroke-dasharray="282.7" stroke-dashoffset="282.7" style="transition:stroke-dashoffset .6s"/></svg><div><div class="tv" id="icTimerValue">--:--:--</div><div class="tl" id="icTimerEnd">Nessun timer attivo.</div></div></div>
@@ -750,5 +751,6 @@
 <script src="js/deadline.js"></script>
 <script src="js/tft.js"></script>
 <script src="js/dashcam.js"></script>
+<script src="js/welcome.js"></script>
 </body>
 </html>

@@ -16,7 +16,7 @@ object ReleaseNotes {
         val src = markdown.trim().take(maxChars)
         if (src.isEmpty()) {
             return HtmlCompat.fromHtml(
-                "A newer Voge Pocket release is available.",
+                "A newer Plancia release is available.",
                 HtmlCompat.FROM_HTML_MODE_LEGACY,
             )
         }

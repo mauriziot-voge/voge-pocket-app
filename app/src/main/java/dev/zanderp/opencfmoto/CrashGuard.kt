@@ -185,7 +185,7 @@ object CrashGuard {
         error.printStackTrace(PrintWriter(sw))
         val stack = sw.toString()
         val header = buildString {
-            append("=== Voge Pocket FATAL ")
+            append("=== Plancia FATAL ")
             append(stampFmt.format(Date()))
             append(" ===\n")
             append("version=").append(BuildConfig.VERSION_NAME)

@@ -2,7 +2,7 @@
 # Full rehearsal on an emulator: our app + fake Android Auto + fake TFT + fake dashcam. Results in ./test-out
 set -u
 OUT=$PWD/test-out; mkdir -p "$OUT"
-PKG=it.vogepocket.tft
+PKG=${PKG:-it.vogepocket.tft}
 step(){ echo "=== $(date +%T) $*" | tee -a "$OUT/steps.txt"; }
 shot(){ adb exec-out screencap -p > "$OUT/$1.png"; }
 tap(){ # tap the web/native element whose text or description is (or contains) $1; waits for it up to ~25 s
@@ -31,7 +31,7 @@ P
 icon(){ adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1; sleep 4; }   # the app's icon, as the rider does
 app(){ # the TFT section, from wherever the app is
   icon; adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1
-  adb shell cat /sdcard/u.xml | grep -q "Torna a Voge Pocket" || { tap "Home"; sleep 2; tap "Android Auto sul TFT"; sleep 4; }; }
+  adb shell cat /sdcard/u.xml | grep -q "Torna a Plancia" || { tap "Home"; sleep 2; tap "Android Auto sul TFT"; sleep 4; }; }
 
 adb wait-for-device
 adb shell settings put global hide_error_dialogs 1; adb shell settings put secure anr_show_background 0
@@ -45,7 +45,16 @@ sudo sysctl -q net.ipv4.ip_unprivileged_port_start=0; python3 scripts/fake_voge_
 for i in $(seq 1 60); do grep -q "fake Voge DVR up" "$OUT/fake-dvr.txt" && break; sleep 3; done; sleep 15
 step "install"
 adb install -r stub-aa.apk 2>&1 | tail -1 | tee -a "$OUT/steps.txt"
+if [ -f old.apk ]; then   # the riders' case: 3.1.1 with data in it, then the update on top
+  adb install -r -g old.apk 2>&1 | tail -1 | tee -a "$OUT/steps.txt"; adb shell svc wifi enable; sleep 45
+  icon; sleep 6; shot 90-vecchia-home
+  tap "Garage"; sleep 4; adb shell input swipe 540 1700 540 1000 300; sleep 2; tap "Soprannome scooter"; sleep 2; adb shell input text "IlVerdone"; adb shell input keyevent BACK; sleep 2
+  tap "Km attuali"; sleep 2; adb shell input text "8450"; adb shell input keyevent BACK; sleep 2; shot 91-vecchia-garage; tap "Salva"; sleep 3; shot 92-vecchia-salvato
+  adb emu geo fix 16.8719 41.1171; tap "Parcheggio"; sleep 4; tap "Salva posizione GPS"; sleep 12; shot 93-vecchia-parcheggio
+  adb shell am force-stop $PKG; sleep 2; echo "before: $(adb shell dumpsys package $PKG | grep -m1 versionName)" | tee -a "$OUT/steps.txt"
+fi
 adb install -r -g app-test.apk 2>&1 | tail -1 | tee -a "$OUT/steps.txt"
+echo "now: $(adb shell dumpsys package $PKG | grep -m1 versionName)" | tee -a "$OUT/steps.txt"
 adb shell cmd bluetooth_manager enable >/dev/null 2>&1 || adb shell svc bluetooth enable
 adb shell svc wifi enable; sleep 6
 adb shell ip -4 addr show wlan0 | tee -a "$OUT/steps.txt"
@@ -64,7 +73,7 @@ done
 sleep 60
 step "first launch"
 [ -n "${WVFLAGS:-}" ] && adb shell "echo '_ $WVFLAGS' > /data/local/tmp/webview-command-line; chmod 644 /data/local/tmp/webview-command-line"
-icon; sleep 6; shot 00-pocket-home
+icon; sleep 6; shot 00-benvenuto; tap "Inizia"; sleep 3; shot 00-pocket-home
 timeout 20 adb shell echo alive | grep -q alive || { echo "THE EMULATOR DIED after opening the app" | tee -a "$OUT/steps.txt"; gzip -f "$OUT/logcat.txt"; exit 1; }
 for p in Strumenti Garage Guide Parcheggio Home; do tap "$p"; sleep 4; shot "00-$p"; done
 adb emu geo fix 16.8719 41.1171 | tee -a "$OUT/steps.txt"
@@ -93,9 +102,9 @@ tap "Tutte e due"; sleep 20; shot 16b-tutte-e-due
 app; adb shell input swipe 540 1800 540 300 300; sleep 1; adb shell input swipe 540 1800 540 900 300; sleep 1
 tap "Mappa e retro"; sleep 10; shot 16c-mappa-e-retro
 tap "Mappa"; sleep 5; shot 17-ritorno
-step "Voge Pocket while the TFT is on"
+step "Plancia while the TFT is on"
 tap "Mappa e davanti"; sleep 8; adb shell input swipe 540 500 540 1900 200; sleep 1; adb shell input swipe 540 500 540 1900 200; sleep 1
-tap "Torna a Voge Pocket"; sleep 5; shot 20-pocket-collegato; tail -1 "$OUT/fake-tft.txt" | tee -a "$OUT/steps.txt"
+tap "Torna a Plancia"; sleep 5; shot 20-pocket-collegato; tail -1 "$OUT/fake-tft.txt" | tee -a "$OUT/steps.txt"
 tap "Strumenti"; sleep 3; shot 21-strumenti; tap "Dashcam SR450X"; sleep 6; shot 22-dashcam
 adb shell input swipe 540 1700 540 700 300; sleep 2; shot 22b-dashcam-giu
 tap "Anteriore · Posteriore"; sleep 4; shot 23-chiede; tap "Lasciala sul TFT"; sleep 3

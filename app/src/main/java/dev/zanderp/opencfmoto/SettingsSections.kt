@@ -33,7 +33,7 @@ enum class SettingsSection(val key: String, val host: SettingsHost) {
  */
 enum class SettingsBlock(val section: SettingsSection?, val host: SettingsHost) {
     // Setup
-    START(null, SettingsHost.SETUP),   // Voge Pocket: "Prepara il telefono" does this
+    START(null, SettingsHost.SETUP),   // Plancia: "Prepara il telefono" does this
     CONNECTION_OPTIONS(SettingsSection.CONNECTION, SettingsHost.SETUP),
     RESUME(SettingsSection.CONNECTION, SettingsHost.SETUP),
     DISPLAY_MAIN(SettingsSection.DISPLAY, SettingsHost.SETUP),

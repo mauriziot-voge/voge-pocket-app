@@ -20,13 +20,13 @@ object EarlyCrash {
             try {
                 val sw = StringWriter()
                 error.printStackTrace(PrintWriter(sw))
-                val text = "Voge Pocket early crash (thread=${thread.name})\n" + sw.toString().take(30_000)
+                val text = "Plancia early crash (thread=${thread.name})\n" + sw.toString().take(30_000)
                 try { app.filesDir.resolve("early_crash.txt").writeText(text) } catch (_: Throwable) {}
                 val send = Intent(Intent.ACTION_SEND).apply {
                     type = "text/plain"
                     putExtra(Intent.EXTRA_TEXT, text)
                 }
-                val chooser = Intent.createChooser(send, "Voge Pocket crash").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                val chooser = Intent.createChooser(send, "Plancia crash").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 app.startActivity(chooser)
                 Thread.sleep(1200)
             } catch (_: Throwable) {

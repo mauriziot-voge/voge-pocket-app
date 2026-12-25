@@ -519,7 +519,7 @@ class VideoPipeline(
 
             val flags = DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR
             virtualDisplay = projection.createVirtualDisplay(
-                "VogePocketTftMirror", initW, initH, density, flags, captureSurf, null, main,
+                "PlanciaTftMirror", initW, initH, density, flags, captureSurf, null, main,
             )
             ProjectionService.setKeepScreenOn(context, true)
             // Fold / rotate: re-apply fit if metrics change without a content-resize callback.
@@ -602,7 +602,7 @@ class VideoPipeline(
 
     /** RidePasca has no maps: the map Presentation is never built, show the normal screen instead. */
     private fun setupGpxPresentation() {
-        log("[GPX] no maps in Voge Pocket — placeholder")
+        log("[GPX] no maps in Plancia — placeholder")
         setupDisplayAndPresentation()
     }
 
@@ -617,7 +617,7 @@ class VideoPipeline(
         // OEM Yunmo path overrides via [ownDisplayDensityDpi] (187).
         val densityDpi = ownDisplayDensityDpi
             ?: Math.round(160.0 * width / TARGET_DASH_WIDTH_DP).toInt().coerceIn(160, 640)
-        val vd = dm.createVirtualDisplay("VogePocketTft", width, height, densityDpi, inputSurface, flags)
+        val vd = dm.createVirtualDisplay("PlanciaTft", width, height, densityDpi, inputSurface, flags)
         virtualDisplay = vd
         log(
             "[VIDEO] own display ${width}x${height} @${densityDpi}dpi " +
@@ -903,7 +903,7 @@ class VideoPipeline(
                 ProjectionHolder.projection != null -> "mirror"
                 else -> "own"
             }
-            val f = java.io.File(dir, "voge-pocket-tft-video-$tag.h264")
+            val f = java.io.File(dir, "plancia-tft-video-$tag.h264")
             dumpOut = java.io.BufferedOutputStream(java.io.FileOutputStream(f))
             dumpFrames = 0
             dumpPath = f.absolutePath

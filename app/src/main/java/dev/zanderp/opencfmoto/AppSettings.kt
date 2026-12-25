@@ -90,7 +90,7 @@ object AppSettings {
     fun setPocketDim(ctx: Context, on: Boolean) =
         prefs(ctx).edit().putBoolean(KEY_POCKET_DIM, on).apply()
 
-    fun logTrips(ctx: Context): Boolean = prefs(ctx).getBoolean(KEY_LOG_TRIPS, false)   // no screen shows them in Voge Pocket: no GPS track unless asked
+    fun logTrips(ctx: Context): Boolean = prefs(ctx).getBoolean(KEY_LOG_TRIPS, false)   // no screen shows them in Plancia: no GPS track unless asked
     fun setLogTrips(ctx: Context, on: Boolean) =
         prefs(ctx).edit().putBoolean(KEY_LOG_TRIPS, on).apply()
 

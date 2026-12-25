@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Voge Pocket TFT — home, guided setup and help. Talks to the engine through window.TFT (TftHome.kt).
+// Plancia — home, guided setup and help. Talks to the engine through window.TFT (TftHome.kt).
 (()=>{'use strict';
 const N=window.TFT||null,$=id=>document.getElementById(id),$$=(q,r=document)=>[...r.querySelectorAll(q)];
 const call=(m,...a)=>{try{return N&&N[m]?N[m](...a.map(String)):null}catch(e){console.warn(m,e);return null}};

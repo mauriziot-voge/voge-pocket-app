@@ -35,7 +35,7 @@ object DvrProbe {
         MaterialAlertDialogBuilder(activity)
             .setTitle("DVR probe (test)")
             .setMessage("Read-only check of what the dash serves on its Wi-Fi (no writes).\n\n" +
-                "Use it while the phone is on the bike's Wi-Fi: projecting with Voge Pocket, or joined by the official Zontes app. " +
+                "Use it while the phone is on the bike's Wi-Fi: projecting with Plancia, or joined by the official Zontes app. " +
                 "Takes about 1 minute. Then Help → Share logs.")
             .setPositiveButton("Start") { _, _ ->
                 Toast.makeText(activity, "DVR probe running…", Toast.LENGTH_SHORT).show()
@@ -46,13 +46,13 @@ object DvrProbe {
     }
 
     internal fun pickNetwork(ctx: Context): Network? {
-        BikeWifi.currentNetwork?.let { log("using Voge Pocket's bike network"); return it }
+        BikeWifi.currentNetwork?.let { log("using Plancia's bike network"); return it }
         val cm = ctx.getSystemService(ConnectivityManager::class.java)
         @Suppress("DEPRECATION")
         val wifi = cm.allNetworks.firstOrNull { n ->
             cm.getNetworkCapabilities(n)?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true
         }
-        log(if (wifi != null) "using the phone's Wi-Fi network (not Voge Pocket's)" else "no Wi-Fi network: join the bike's Wi-Fi first")
+        log(if (wifi != null) "using the phone's Wi-Fi network (not Plancia's)" else "no Wi-Fi network: join the bike's Wi-Fi first")
         return wifi
     }
 

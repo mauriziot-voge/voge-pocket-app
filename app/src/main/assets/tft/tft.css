@@ -1,4 +1,4 @@
-/* Voge Pocket TFT — additions to the Voge Pocket design system (app.css) */
+/* Plancia — additions to the Plancia design system (app.css) */
 :root{--tab-h:0px}
 .stack>[hidden]+*{margin-top:0}
 .screen{padding:0 16px 32px}
@@ -183,6 +183,6 @@ pre.lic{white-space:pre-wrap;word-break:break-word;font:12px/1.5 ui-monospace,mo
 
 .say{font-size:15px;line-height:1.5;color:var(--tx2)}
 
-/* a section of Voge Pocket: title in the middle, settings on the right */
+/* a section of Plancia: title in the middle, settings on the right */
 .sub [data-go="impostazioni"]{margin-left:auto}
 #home .card.photo{margin-top:14px}

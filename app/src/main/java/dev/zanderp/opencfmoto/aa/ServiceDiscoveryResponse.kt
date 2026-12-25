@@ -138,22 +138,22 @@ class ServiceDiscoveryResponse
             }
 
             return Control.ServiceDiscoveryResponse.newBuilder().apply {
-                make = "Voge Pocket"
+                make = "Plancia"
                 model = "AA"
                 year = "2024"
                 vehicleId = "vogepocket"
                 headUnitModel = "AA"
-                headUnitMake = "Voge Pocket"
+                headUnitMake = "Plancia"
                 headUnitSoftwareBuild = "1"
                 headUnitSoftwareVersion = "0.1.0"
                 driverPosition = Control.DriverPosition.DRIVER_POSITION_LEFT
                 canPlayNativeMediaDuringVr = false
                 hideProjectedClock = false
-                setDisplayName("Voge Pocket")
+                setDisplayName("Plancia")
                 setHeadunitInfo(Common.HeadUnitInfo.newBuilder().apply {
-                    setHeadUnitMake("Voge Pocket")
+                    setHeadUnitMake("Plancia")
                     setHeadUnitModel("AA")
-                    setMake("Voge Pocket")
+                    setMake("Plancia")
                     setModel("AA")
                     setYear("2024")
                     setVehicleId("vogepocket")

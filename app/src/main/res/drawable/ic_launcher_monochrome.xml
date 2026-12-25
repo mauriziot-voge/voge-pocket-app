@@ -1,17 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- RidePasca launcher monochrome (themed icons): a gold dial with its needle (the dashboard) and a red REC dot (the dash cam).
-     Scaled into the adaptive-icon safe zone. -->
+<!-- Plancia in one colour (themed icon and notifications): the cockpit seen by the rider, screen with the road, grips and mirrors. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <group android:pivotX="54" android:pivotY="54" android:scaleX="0.85" android:scaleY="0.85">
-        <path android:strokeColor="#FFFFFF" android:strokeWidth="6" android:strokeLineCap="round"
-            android:pathData="M37.03,74.97 A24,24 0 0,1 66,37.2" />
-        <path android:fillColor="#FFFFFF" android:pathData="M56.17,59.25 L51.83,56.75 L63,42.4 Z" />
-        <path android:fillColor="#FFFFFF" android:pathData="M49,58a5,5 0,1 0,10 0a5,5 0,1 0,-10 0z" />
-        <path android:fillColor="#FFFFFF"
-            android:pathData="M68,34a8,8 0,1 0,16 0a8,8 0,1 0,-16 0z" />
-    </group>
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="4.5" android:strokeLineJoin="round"
+        android:pathData="M42,37 H66 A4,4 0 0,1 70,41 V59 A4,4 0 0,1 66,63 H42 A4,4 0 0,1 38,59 V41 A4,4 0 0,1 42,37 Z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M52.2,45 H55.8 L62,60 H46 Z" />
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="7" android:strokeLineCap="round" android:pathData="M26,65 L34,67.500 M82,65 L74,67.500" />
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="3.500" android:strokeLineCap="round" android:pathData="M34,67.500 L46,70 H62 L74,67.500 M31,64 L28.500,48 M77,64 L79.500,48" />
+    <path android:fillColor="#FFFFFF" android:pathData="M23.500,38.500 h8 a2.500,2.500 0 0,1 2.500,2.500 v4.500 a2.500,2.500 0 0,1 -2.500,2.500 h-8 a2.500,2.500 0 0,1 -2.500,-2.500 v-4.500 a2.500,2.500 0 0,1 2.500,-2.500 z M76.500,38.500 h8 a2.500,2.500 0 0,1 2.500,2.500 v4.500 a2.500,2.500 0 0,1 -2.500,2.500 h-8 a2.500,2.500 0 0,1 -2.500,-2.500 v-4.500 a2.500,2.500 0 0,1 2.500,-2.500 z" />
 </vector>

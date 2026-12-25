@@ -122,7 +122,7 @@ object YearInReview {
             try {
                 val bmp = storyImage(activity, s)
                 val dir = File(activity.cacheDir, "share").apply { mkdirs() }
-                val f = File(dir, "Voge Pocket-${s.label.replace(' ', '-')}.jpg")
+                val f = File(dir, "Plancia-${s.label.replace(' ', '-')}.jpg")
                 f.outputStream().use { bmp.compress(Bitmap.CompressFormat.JPEG, 92, it) }
                 activity.runOnUiThread {
                     val uri = FileProvider.getUriForFile(activity, "${activity.packageName}.fileprovider", f)
@@ -159,8 +159,8 @@ object YearInReview {
         drawHeat(c, s.heat, 60f, 220f, w - 60f, 900f)
 
         p.typeface = black; p.textSize = 44f; p.color = text
-        c.drawText("Voge Pocket", 70f, 120f, p)
-        p.color = gold; c.drawText("AA", 70f + p.measureText("Voge Pocket "), 120f, p)
+        c.drawText("Plancia", 70f, 120f, p)
+        p.color = gold; c.drawText("AA", 70f + p.measureText("Plancia "), 120f, p)
         p.typeface = black; p.textSize = 96f; p.color = text
         c.drawText(ctx.getString(R.string.yir_story_title, s.label), 70f, 1030f, p)
 

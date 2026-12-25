@@ -1,4 +1,4 @@
-name: Build Voge Pocket (one app, with the TFT)
+name: Build Plancia (one app, with the TFT)
 
 on:
   push:
@@ -50,7 +50,7 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - name: Build the official shape too (same code, id of Voge Pocket 3.x)
+      - name: Build the official shape too (same code, id of Voge Pocket 3.x, so it updates it)
         run: |
           chmod +x gradlew
           set -o pipefail
@@ -76,13 +76,13 @@ jobs:
   rehearsal:
     runs-on: ubuntu-latest
     timeout-minutes: 50
-    # The software graphics of the emulator can crash on Voge Pocket's home: Android 15 draws it; twice, one is enough.
+    # The software graphics of the emulator can crash on Plancia's home: Android 15 draws it; twice, one is enough.
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { id: d, api: 35, gpu: swiftshader_indirect, wv: '' }
-          - { id: e, api: 35, gpu: swiftshader_indirect, wv: '' }
+          - { id: d, api: 35, gpu: swiftshader_indirect, wv: '', official: 'false', pkg: it.vogepocket.tft }
+          - { id: e, api: 35, gpu: swiftshader_indirect, wv: '', official: 'true', pkg: it.vogepocket.app }   # the final app, installed over 3.1.1
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -93,12 +93,16 @@ jobs:
         run: |
           chmod +x gradlew
           # The package servers sometimes refuse a download: try again before giving up.
-          for n in 1 2 3; do ./gradlew --no-daemon assembleGithubRelease -Pabi=x86_64 -PsimIp=10.0.2.2 > /tmp/g.txt 2>&1 && break; tail -25 /tmp/g.txt; sleep 20; done
+          for n in 1 2 3; do ./gradlew --no-daemon assembleGithubRelease -Pofficial=${{ matrix.official }} -Pabi=x86_64 -PsimIp=10.0.2.2 > /tmp/g.txt 2>&1 && break; tail -25 /tmp/g.txt; sleep 20; done
           find app/build/outputs/apk -name '*release*.apk' | grep -q . || exit 1
           BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1); PL=$(ls -d $ANDROID_HOME/platforms/android-3[0-9]* | sort -V | tail -1)
           keytool -genkeypair -keystore /tmp/t.jks -storepass android -keypass android -alias t -keyalg RSA -keysize 2048 -validity 30 -dname CN=test
           A=$(find app/build/outputs/apk -name '*release*.apk' | head -1)
           $BT/zipalign -f -p 4 "$A" /tmp/a.apk && $BT/apksigner sign --ks /tmp/t.jks --ks-pass pass:android --out app-test.apk /tmp/a.apk
+          if [ "${{ matrix.official }}" = true ]; then
+            git fetch -q --depth 1 origin build-output && git show FETCH_HEAD:app-release-unsigned.apk > /tmp/o.apk
+            $BT/zipalign -f -p 4 /tmp/o.apk /tmp/o2.apk && $BT/apksigner sign --ks /tmp/t.jks --ks-pass pass:android --out old.apk /tmp/o2.apk
+          fi
           # An empty app with Android Auto's package name, so the readiness checks pass; the real one is simulated on :5277
           mkdir stub && cat > stub/AndroidManifest.xml <<'M'
           <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.google.android.projection.gearhead" android:versionCode="1" android:versionName="17.6.0-prova"><uses-sdk android:minSdkVersion="29" android:targetSdkVersion="34"/><application android:label="Android Auto (finto)" android:hasCode="false"/></manifest>
@@ -117,6 +121,7 @@ jobs:
         uses: reactivecircus/android-emulator-runner@v2
         env:
           WVFLAGS: ${{ matrix.wv }}
+          PKG: ${{ matrix.pkg }}
         with:
           api-level: ${{ matrix.api }}
           arch: x86_64

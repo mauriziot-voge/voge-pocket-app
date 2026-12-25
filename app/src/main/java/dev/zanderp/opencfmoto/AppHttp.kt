@@ -33,7 +33,7 @@ import java.util.concurrent.TimeUnit
 object AppHttp {
     /** Identifying UA required by the OSM/Nominatim/Overpass usage policies. */
     val USER_AGENT: String =
-        "VogePocket/${BuildConfig.VERSION_NAME.replace(' ', '-')} (motorcycle dash; it.vogepocket)"
+        "Plancia/${BuildConfig.VERSION_NAME.replace(' ', '-')} (motorcycle dash; it.vogepocket)"
 
     private const val MAX_RESPONSE_BYTES = 8 * 1024 * 1024 // guard against runaway responses
     /** Long road routes (steps + full geometry) routinely exceed 8 MB on public demos. */

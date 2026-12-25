@@ -33,7 +33,7 @@ function renderStatus(){const s=status();st.connected=!!s.connected;$('dcDot').c
   const taken=!!window.TftUI?.state()?.usesCam;
   if(st.connected&&!st.loaded&&!st.busy){if(taken)$('dcList').innerHTML=`<div class="empty">${ICON('i-film')}La dashcam è sul TFT. Premi «Carica elenco» per usarla qui.</div>`;else loadList()}
   if(!st.connected&&!st.loaded){$('dcList').innerHTML=`<div class="empty">${ICON('i-film')}Collega la dashcam per vedere i filmati della microSD.</div>`}}
-$('dcWifi').onclick=()=>{if(!P.native){P.info('Solo nell\'app','Il collegamento alla dashcam funziona nell\'app Voge Pocket per Android.');return}P.call('dcOpenWifi')};
+$('dcWifi').onclick=()=>{if(!P.native){P.info('Solo nell\'app','Il collegamento alla dashcam funziona nell\'app Plancia per Android.');return}P.call('dcOpenWifi')};
 $('dcRecheck').onclick=()=>{renderStatus();P.toast(st.connected?'Dashcam collegata':'Dashcam non trovata: controlla il Wi-Fi')};
 $('dcDual').onclick=()=>{const w=document.createElement('div');w.innerHTML=`<h3>Collegamento rapido</h3><p class="sb">Il telefono si collega alla dashcam senza lasciare il Wi-Fi attuale. Android ti chiederà di confermare la rete.</p><label class="field"><span>Nome della rete (o l'inizio)</span><input id="dqSsid" value="wifi_camera_"></label><label class="field"><span>Password della dashcam</span><input id="dqPass" type="password" autocomplete="off"></label><p class="hint">La password resta solo in questa richiesta e non viene salvata.</p><div class="btn-grid" style="margin-top:14px"><button class="btn ghost" type="button" id="dqNo">Annulla</button><button class="btn pri" type="button" id="dqGo">Collega</button></div>`;P.sheet.open(w);
   $('dqNo').onclick=()=>P.sheet.close();$('dqGo').onclick=async()=>{const ssid=$('dqSsid').value.trim(),pass=$('dqPass').value;P.sheet.close();$('dcMsg').textContent='Collegamento in corso: conferma la rete nel pannello di Android…';try{await P.invoke('dcConnectDual',ssid||'wifi_camera_',pass);$('dcMsg').textContent='';P.toast('Dashcam collegata');renderStatus()}catch(e){$('dcMsg').textContent=e.message}}};
@@ -68,7 +68,7 @@ function renderList(){const host=$('dcList');host.classList.toggle('selecting',s
         b.onclick=()=>{if(st.selecting){st.sel.has(key)?st.sel.delete(key):st.sel.add(key);b.classList.toggle('on');updateSel()}else clipActions(c,it.d)};host.append(b)}}}}
 function clipActions(c,d){const name=baseName(camPath(c,st.cam));const w=document.createElement('div');w.innerHTML=`<h3>${d?dayLabel(d)+' · '+hms(d):esc(name)}</h3><p class="sb">${esc(name)} · ${st.cam==='rear'?'Posteriore':'Anteriore'}${c.seconds?' · '+dur(c.seconds):''}</p><div class="list boxed">
   <button class="row" type="button" data-a="play"><span class="ico">${ICON('i-play')}</span><span class="txt"><strong>Guarda in anteprima</strong><small>Si apre nel lettore video del telefono</small></span></button>
-  <button class="row" type="button" data-a="save"><span class="ico">${ICON('i-down')}</span><span class="txt"><strong>Scarica sul telefono</strong><small>In Download/Voge Pocket</small></span></button>
+  <button class="row" type="button" data-a="save"><span class="ico">${ICON('i-down')}</span><span class="txt"><strong>Scarica sul telefono</strong><small>In Download/Plancia</small></span></button>
   <button class="row" type="button" data-a="both"><span class="ico">${ICON('i-swap')}</span><span class="txt"><strong>Scarica anteriore + posteriore</strong><small>Per il montaggio affiancato nello Studio</small></span></button>
   <button class="row" type="button" data-a="studio"><span class="ico">${ICON('i-cut')}</span><span class="txt"><strong>Scarica e apri nello Studio</strong><small>Entrambe le camere, pronte da montare</small></span></button></div>`;
   P.sheet.open(w);w.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{P.sheet.close();const a=b.dataset.a;if(a==='play')playStream(c);else if(a==='save')downloadClips([c],st.cam);else if(a==='both')downloadClips([c],'both');else downloadClips([c],'both',true)})}
@@ -88,7 +88,7 @@ async function downloadClips(clips,cam,thenStudio=false){if(!clips.length)return
   dlSheet=P.sheet.open(w,{onClose:()=>{}});$('dlStop').onclick=()=>{P.call('dcCancel')};
   try{const r=await P.invoke('dcDownload',JSON.stringify(jobs));P.sheet.close();const saved=r.saved||[];P.call('haptic','success');P.toast(saved.length===1?'✓ Filmato salvato':'✓ '+saved.length+' filmati salvati');await loadSaved();renderList();
     if(thenStudio&&saved.length)openStudio(saved.map(x=>x.uri));
-    else if(saved.length&&await P.ask({title:'Download completato',text:(saved.length===1?'Il filmato è':'I filmati sono')+' in Download/Voge Pocket. Vuoi aprirli nello Studio?',ok:'Apri nello Studio',cancel:'Più tardi'}))openStudio(saved.map(x=>x.uri))}
+    else if(saved.length&&await P.ask({title:'Download completato',text:(saved.length===1?'Il filmato è':'I filmati sono')+' in Download/Plancia. Vuoi aprirli nello Studio?',ok:'Apri nello Studio',cancel:'Più tardi'}))openStudio(saved.map(x=>x.uri))}
   catch(e){P.sheet.close();P.info('Download non completato',e.message||'Errore durante il download.');loadSaved()}}
 P.on('dcProgress',d=>{if(!$('dlBar'))return;const pct=d.expected>0?Math.min(100,Math.round(100*d.copied/d.expected)):0;$('dlBar').style.width=pct+'%';$('dlPct').textContent=pct+'%';$('dlCount').textContent=(d.index+1)+' / '+d.total;$('dlName').textContent=(d.cam==='rear'?'Posteriore · ':'Anteriore · ')+(d.name||'')+(d.expected>0?' · '+mb(d.copied)+' di '+mb(d.expected):'')});
 
@@ -120,14 +120,14 @@ $('dcStudio').onclick=()=>openStudio([]);
 /* ---------- live view ---------- */
 function liveRect(){const r=$('liveVideo').getBoundingClientRect();return[r.left,r.top,r.width,r.height].map(x=>String(Math.round(x)))}
 function setLiveMsg(t){$('liveMsg').textContent=t||''}
-async function openLive(){if(window.TftUI&&!await TftUI.freeCam())return;if(!P.native&&!DEMO){P.info('Solo nell\'app','La diretta della dashcam funziona nell\'app Voge Pocket per Android, collegata al Wi-Fi della dashcam.');return}
+async function openLive(){if(window.TftUI&&!await TftUI.freeCam())return;if(!P.native&&!DEMO){P.info('Solo nell\'app','La diretta della dashcam funziona nell\'app Plancia per Android, collegata al Wi-Fi della dashcam.');return}
   if(!st.connected&&!DEMO){P.info('Dashcam non collegata','Collega prima il telefono al Wi-Fi della dashcam, poi apri la diretta.');return}
   $('live').classList.add('on');document.body.classList.add('live-on');document.documentElement.style.overflow='hidden';st.liveOn=true;$('liveSub').textContent='Collegamento…';setLiveMsg('Collegamento alla dashcam…');
   requestAnimationFrame(()=>{if(DEMO){setTimeout(()=>{setLiveMsg('');$('liveSub').textContent=(st.liveCam==='rear'?'Posteriore':'Anteriore')+' · simulazione'},500);return}P.call('keepScreenOn',true);P.call('dcLiveStart',st.liveCam,...liveRect())})}
 function closeLive(){if(!st.liveOn)return;st.liveOn=false;P.call('dcLiveStop');P.call('keepScreenOn',false);P.call('setLandscape',false);$('live').classList.remove('on','land');document.body.classList.remove('live-on');document.documentElement.style.overflow=''}
 $('dcLiveOpen').onclick=openLive;$('liveClose').onclick=closeLive;
 $('liveCam').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(b.dataset.v===st.liveCam)return;$('liveCam').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));st.liveCam=b.dataset.v;setLiveMsg('Cambio camera…');$('liveSub').textContent='Collegamento…';if(DEMO){setTimeout(()=>{setLiveMsg('');$('liveSub').textContent=(st.liveCam==='rear'?'Posteriore':'Anteriore')+' · simulazione'},400);return}P.call('dcLiveSwitch',st.liveCam)});
-$('liveShot').onclick=async()=>{if(DEMO){P.toast('Foto disponibile nell\'app');return}try{const r=await P.invoke('dcLiveShot');P.call('haptic','success');P.toast('📸 Foto salvata in Download/Voge Pocket/Foto');loadSaved()}catch(e){P.toast(e.message||'Foto non riuscita')}};
+$('liveShot').onclick=async()=>{if(DEMO){P.toast('Foto disponibile nell\'app');return}try{const r=await P.invoke('dcLiveShot');P.call('haptic','success');P.toast('📸 Foto salvata in Download/Plancia/Foto');loadSaved()}catch(e){P.toast(e.message||'Foto non riuscita')}};
 $('liveFull').onclick=()=>{$('live').classList.add('land');P.call('setLandscape',true);setTimeout(()=>P.call('dcLiveRect',...liveRect()),350)};
 $('liveExitFull').onclick=()=>{$('live').classList.remove('land');P.call('setLandscape',false);setTimeout(()=>P.call('dcLiveRect',...liveRect()),350)};
 window.addEventListener('resize',()=>{if(st.liveOn&&P.native)P.call('dcLiveRect',...liveRect())});

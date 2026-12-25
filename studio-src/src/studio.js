@@ -1,4 +1,4 @@
-// Studio Dashcam — Voge Pocket
+// Studio Dashcam — Plancia
 // Tutta l'elaborazione avviene nel browser: i video non lasciano mai il dispositivo.
 import {
   Input, BlobSource, MP4, QTFF, MPEG_TS, MATROSKA, WEBM,
@@ -1069,7 +1069,7 @@ async function shareOriginals() {
   for (const f of files) { downloadBlob(f, f.name); await new Promise((r) => setTimeout(r, 350)); }
 }
 
-// ---------- salvataggio tramite l'app Voge Pocket ----------
+// ---------- salvataggio tramite l'app Plancia ----------
 function blobToB64(b) {
   return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1] || ''); r.onerror = () => rej(r.error); r.readAsDataURL(b); });
 }
@@ -1137,8 +1137,8 @@ $('rShare').addEventListener('click', async () => {
 $('rSave').addEventListener('click', async () => {
   if (!resultData) return;
   if (NATIVE) {
-    if (resultData.saved) { toast('Già salvato in Download/Voge Pocket/Studio'); return; }
-    if (await nativeSaveResult()) toast('Salvato in Download/Voge Pocket/Studio');
+    if (resultData.saved) { toast('Già salvato in Download/Plancia/Studio'); return; }
+    if (await nativeSaveResult()) toast('Salvato in Download/Plancia/Studio');
     return;
   }
   downloadBlob(resultData.blob, resultData.name); toast('Salvato nella cartella Download');
@@ -1161,7 +1161,7 @@ if (NATIVE || !('webkitdirectory' in document.createElement('input')) || /iPhone
   const pickLbl = $('pickFilesLbl');
   if (NATIVE) {
     document.querySelector('.back').setAttribute('href', '../index.html#dashcam');
-    $('heroEyebrow').textContent = 'Voge Pocket · Studio';
+    $('heroEyebrow').textContent = 'Plancia · Studio';
     $('heroText').textContent = FROM_DVR
       ? 'I filmati scaricati dalla dashcam sono pronti: aprili per vedere anteriore e posteriore insieme, tagliare, oscurare targhe e salvare il video da condividere.'
       : 'Apri i filmati della dashcam salvati sul telefono per vedere anteriore e posteriore insieme, tagliare, oscurare targhe e salvare il video da condividere.';

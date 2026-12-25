@@ -41,9 +41,9 @@ const Pocket=window.Pocket={
     const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);return {ok:true,name};
   },
   shareSaved(r,mime){if(N&&r&&r.uri)return Pocket.call('shareUri',r.uri,mime||'*/*')},
-  share(text,title='Voge Pocket'){if(N)return Pocket.call('shareText',text,title);if(navigator.share)return navigator.share({title,text}).catch(()=>{});return Pocket.copy(text)},
+  share(text,title='Plancia'){if(N)return Pocket.call('shareText',text,title);if(navigator.share)return navigator.share({title,text}).catch(()=>{});return Pocket.copy(text)},
   async copy(text){if(N){Pocket.call('copyText',text);return true}try{await navigator.clipboard.writeText(text);return true}catch(_){return false}},
-  print(title='Voge Pocket'){if(N&&N.printPage){N.printPage(title);return}window.print()},
+  print(title='Plancia'){if(N&&N.printPage){N.printPage(title);return}window.print()},
   openExternal(url){if(N&&N.openExternal){N.openExternal(url);return}window.open(url,'_blank','noopener')},
 
   /* ---------- router ---------- */

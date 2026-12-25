@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="brand_wordmark" translatable="false">Voge Pocket</string>
+    <string name="brand_wordmark" translatable="false">Plancia</string>
     <string name="main_settings_desc">Impostazioni</string>
     <string name="stat_km_today">km oggi</string>
     <string name="stat_max_today">km/h max</string>

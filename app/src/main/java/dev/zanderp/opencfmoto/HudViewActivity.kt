@@ -188,7 +188,7 @@ class HudViewActivity : AppCompatActivity() {
         hint = findViewById(R.id.hud_hint)
         titleView = findViewById(R.id.hud_title)
         modeGroup = findViewById(R.id.hud_mode_group)
-        modeGroup.visibility = View.GONE   // Voge Pocket: Android Auto only
+        modeGroup.visibility = View.GONE   // Plancia: Android Auto only
         body = findViewById(R.id.hud_body)
         controlsPanel = findViewById(R.id.hud_controls)
         pad = findViewById(R.id.hud_pad)
@@ -438,7 +438,7 @@ class HudViewActivity : AppCompatActivity() {
         if (!on) { offlineKey = null; return }
         // The bike can connect while this screen is open: drop the preview as soon as the video is live.
         host.postDelayed(offlineWatch, 1000)
-        // Voge Pocket: no sample dashboard, just the note and the Connect button.
+        // Plancia: no sample dashboard, just the note and the Connect button.
         findViewById<ImageView>(R.id.hud_offline_img).visibility = View.GONE
         findViewById<View>(R.id.hud_offline_map).visibility = View.GONE
     }

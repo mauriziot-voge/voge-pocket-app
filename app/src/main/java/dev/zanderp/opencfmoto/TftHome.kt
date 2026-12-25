@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Part of Voge Pocket TFT (from RidePasca / RideScreen AA / OpenCfMoto). Free software under the GNU AGPL v3 or later.
+// Part of Plancia (from RidePasca / RideScreen AA / OpenCfMoto). Free software under the GNU AGPL v3 or later.
 // Added in December 2026 by the community «Possessori Voge Sfida SR450X Italia».
 package dev.zanderp.opencfmoto
 
@@ -32,7 +32,7 @@ import androidx.core.view.ViewCompat
 import org.json.JSONObject
 
 /**
- * The home of Voge Pocket: our own screens (assets/tft, the same look as Voge Pocket) on top of the engine.
+ * The home of Plancia: our own screens (assets/tft, the same look as Plancia) on top of the engine.
  *
  * MainActivity's original layout stays inflated but hidden: Connect, permissions, QR scan and the status machine keep
  * living there, and this view drives them through [Actions]. The page only sees the JSON of [state] and the methods of
@@ -54,7 +54,7 @@ class TftHome(private val a: AppCompatActivity, private val actions: Actions) {
     private val web = WebView(a)
     private val onCamera: () -> Unit = { push() }
 
-    /** The page being shown: from the first one, Back returns to Voge Pocket. */
+    /** The page being shown: from the first one, Back returns to Plancia. */
     @Volatile private var page = "home"
 
     private val back = object : OnBackPressedCallback(true) {
@@ -402,7 +402,7 @@ class TftHome(private val a: AppCompatActivity, private val actions: Actions) {
     private fun toast(text: String) = Toast.makeText(a, text, Toast.LENGTH_LONG).show()
 
     companion object {
-        private const val HOST = "tft.vogepocket.invalid"   // not Voge Pocket's own: each page keeps its storage
+        private const val HOST = "tft.vogepocket.invalid"   // not Plancia's own: each page keeps its storage
         private const val REQ_ALL = 4711
         /** RidePasca: the open source app this one derives from, often installed side by side. */
         const val OTHER_APP = "app.ridepasca"

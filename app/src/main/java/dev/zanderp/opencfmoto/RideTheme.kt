@@ -131,7 +131,7 @@ object RideThemeStore {
         val applied = java.util.WeakHashMap<Activity, Int>()
         app.registerActivityLifecycleCallbacks(object : Application.ActivityLifecycleCallbacks {
             override fun onActivityPreCreated(activity: Activity, savedInstanceState: Bundle?) {
-                if (activity.javaClass.name.startsWith("it.vogepocket.")) return   // Voge Pocket has its own look
+                if (activity.javaClass.name.startsWith("it.vogepocket.")) return   // Plancia has its own look
                 overlay(activity, current)
                 applied[activity] = revision
             }

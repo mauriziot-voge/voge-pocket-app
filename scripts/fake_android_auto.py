@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """
-fake_android_auto.py — a stand-in for Android Auto's head unit server (:5277), to test Voge Pocket TFT without Google's
+fake_android_auto.py — a stand-in for Android Auto's head unit server (:5277), to test Plancia without Google's
 app. It plays the phone's side of the protocol: version, TLS, service discovery, the video channel (a moving H.264 test
 picture) and the microphone channel. When the app sends the Assistant key it opens the microphone, listens for a few
 seconds and says how much sound arrived.

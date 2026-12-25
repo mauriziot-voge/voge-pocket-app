@@ -310,7 +310,7 @@ private fun basePhoneClientInfo(huid: String?, phoneUuid: String, supportFunctio
         put("token", 0)
         put("pubkey", RsaKeys.publicKeyBase64)
         put("encryptedHUID", huid?.let { RsaKeys.signHuid(it) } ?: "")
-        put("bluetoothName", "Voge Pocket TFT")
+        put("bluetoothName", "Plancia")
         put("supportH264IFrame", true)
         put("supportFunction", supportFunction)
         // Do NOT advertise supportSyncCorrectTime. Claiming it made some firmwares apply our

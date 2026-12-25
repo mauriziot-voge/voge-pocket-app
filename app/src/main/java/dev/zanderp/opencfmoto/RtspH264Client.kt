@@ -99,7 +99,7 @@ class RtspH264Client(
 
     private fun sendOnly(method: String, target: String, extra: String = "") {
         cseq++
-        val sb = StringBuilder("$method $target RTSP/1.0\r\nCSeq: $cseq\r\nUser-Agent: Voge Pocket\r\n")
+        val sb = StringBuilder("$method $target RTSP/1.0\r\nCSeq: $cseq\r\nUser-Agent: Plancia\r\n")
         session?.let { sb.append("Session: $it\r\n") }
         sb.append(extra).append("\r\n")
         out.write(sb.toString().toByteArray(Charsets.ISO_8859_1))

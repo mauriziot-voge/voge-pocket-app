@@ -121,7 +121,7 @@ final class RtspStream implements AutoCloseable {
     private void send(String method, URI target, String headers) throws IOException {
         String sessionHeader = session == null ? "" : "Session: " + session + "\r\n";
         String message = method + " " + target.toASCIIString() + " RTSP/1.0\r\nCSeq: " + (++sequence)
-                + "\r\nUser-Agent: VogePocketDashcam\r\n" + sessionHeader + headers + "\r\n";
+                + "\r\nUser-Agent: PlanciaDashcam\r\n" + sessionHeader + headers + "\r\n";
         output.write(message.getBytes(StandardCharsets.US_ASCII));
         output.flush();
     }

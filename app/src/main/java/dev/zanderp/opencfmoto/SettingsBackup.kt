@@ -82,7 +82,7 @@ object SettingsBackup {
         }
         val format = root.optString("format", "")
         if (format != FORMAT) {
-            return Result(false, "Not a Voge Pocket settings file (format=$format)")
+            return Result(false, "Not a Plancia settings file (format=$format)")
         }
         val ver = root.optInt("version", 0)
         if (ver < 1 || ver > VERSION) {
@@ -113,7 +113,7 @@ object SettingsBackup {
             ProfileOverride.AUTO -> "auto"
             else -> ov.id
         }
-        return "Voge Pocket-AA-$slug-settings.json"
+        return "Plancia-AA-$slug-settings.json"
     }
 
     private fun applySettings(context: Context, s: JSONObject) {

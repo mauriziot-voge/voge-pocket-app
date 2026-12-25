@@ -166,8 +166,8 @@ class DashcamImportService : Service() {
     private fun removeOrphans() {
         try {
             val base = MediaStore.Video.Media.EXTERNAL_CONTENT_URI
-            val sel = "${MediaStore.Video.Media.IS_PENDING} = 1 AND ${MediaStore.Video.Media.RELATIVE_PATH} LIKE ? AND ${MediaStore.Video.Media.DISPLAY_NAME} LIKE ?"
-            val args = arrayOf("%Voge Pocket%", "DASHCAM%")
+            val sel = "${MediaStore.Video.Media.IS_PENDING} = 1 AND (${MediaStore.Video.Media.RELATIVE_PATH} LIKE ? OR ${MediaStore.Video.Media.RELATIVE_PATH} LIKE ?) AND ${MediaStore.Video.Media.DISPLAY_NAME} LIKE ?"
+            val args = arrayOf("%Plancia%", "%Voge Pocket%", "DASHCAM%")
             val proj = arrayOf(MediaStore.Video.Media._ID)
             val cursor = if (Build.VERSION.SDK_INT >= 30) {
                 contentResolver.query(base, proj, android.os.Bundle().apply {
@@ -220,7 +220,7 @@ class DashcamImportService : Service() {
         val cv = ContentValues().apply {
             put(MediaStore.Video.Media.DISPLAY_NAME, display)
             put(MediaStore.Video.Media.MIME_TYPE, "video/mp4")
-            put(MediaStore.Video.Media.RELATIVE_PATH, Environment.DIRECTORY_MOVIES + "/Voge Pocket")
+            put(MediaStore.Video.Media.RELATIVE_PATH, Environment.DIRECTORY_MOVIES + "/Plancia")
             put(MediaStore.Video.Media.DATE_TAKEN, c.startMs)
             put(MediaStore.Video.Media.IS_PENDING, 1)
         }
@@ -241,11 +241,11 @@ class DashcamImportService : Service() {
     private fun acquireLocks() {
         try {
             val wm = applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager
-            wifiLock = wm.createWifiLock(WifiManager.WIFI_MODE_FULL_HIGH_PERF, "Voge Pocket:dashcam").apply { setReferenceCounted(false); acquire() }
+            wifiLock = wm.createWifiLock(WifiManager.WIFI_MODE_FULL_HIGH_PERF, "Plancia:dashcam").apply { setReferenceCounted(false); acquire() }
         } catch (e: Exception) { DashcamImport.log("Wi-Fi lock failed: $e") }
         try {
             val pm = getSystemService(PowerManager::class.java)
-            wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "Voge Pocket:dashcam").apply { setReferenceCounted(false); acquire(3 * 3600_000L) }
+            wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "Plancia:dashcam").apply { setReferenceCounted(false); acquire(3 * 3600_000L) }
         } catch (e: Exception) { DashcamImport.log("wake lock failed: $e") }
         DashcamImport.log("locks held (Wi-Fi high-performance, CPU)")
     }

@@ -22,7 +22,7 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Voge Pocket"
+rootProject.name = "Plancia"
 include(":app")      // Android Auto and the dashcam on the TFT
-include(":pocket")   // Voge Pocket: every other section
+include(":pocket")   // Plancia: every other section
  
