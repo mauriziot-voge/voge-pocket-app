@@ -1,5 +1,5 @@
 /* VOGE POCKET 3 — design system
-   Community Voge SR450X Italia */
+   Community SR450X Italia */
 @font-face{font-family:Inter;font-weight:400;font-display:swap;src:url(../fonts/inter-latin-400-normal.woff2) format('woff2')}
 @font-face{font-family:Inter;font-weight:500;font-display:swap;src:url(../fonts/inter-latin-500-normal.woff2) format('woff2')}
 @font-face{font-family:Inter;font-weight:600;font-display:swap;src:url(../fonts/inter-latin-600-normal.woff2) format('woff2')}
@@ -599,7 +599,7 @@ body.live-on #app,body.live-on .tabbar{visibility:hidden}
   #printArea .album-cover{text-align:center;page-break-after:always}
 }
 
-/* ---------- Voge Deadline ---------- */
+/* ---------- Deadline ---------- */
 .dl-home{padding:0;overflow:hidden}
 .dl-head{display:flex;align-items:center;gap:12px;width:100%;padding:14px;border:0;background:none;color:var(--tx);text-align:left;cursor:pointer}
 .dl-ico{width:44px;height:44px;border-radius:14px;background:var(--rd-soft);color:var(--rd);display:grid;place-items:center;flex:none}

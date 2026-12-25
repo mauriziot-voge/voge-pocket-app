@@ -1,4 +1,4 @@
-/* VOGE RESCUE 2.2 — ported, same data keys */
+/* PLANCIA RESCUE 2.2 — ported, same data keys */
 (()=>{'use strict';const P=window.Pocket,by=id=>document.getElementById(id);
 function jump(id){const el=by(id);if(!el)return;el.open=true;el.scrollIntoView({block:'start',behavior:'smooth'})}
 let gps='';const status=by('rGpsStatus');

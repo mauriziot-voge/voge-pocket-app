@@ -1,4 +1,4 @@
-/* VOGE DEADLINE — scadenzario intelligente, integrato con il Garage */
+/* DEADLINE — scadenzario intelligente, integrato con il Garage */
 (()=>{'use strict';
 const P=window.Pocket,$=id=>document.getElementById(id),esc=P.esc,KEY='vogePocket26.deadlines.v1';
 const TYPES={
@@ -40,7 +40,7 @@ const sorted=()=>[...data.items].sort((a,b)=>a.date.localeCompare(b.date));
 
 /* ---------- notifications (Android) ---------- */
 function syncNative(){if(!P.native)return;P.call('deadlinesSet',JSON.stringify(data.items.filter(i=>i.notify).map(i=>({id:i.id,title:name(i),date:i.date}))))}
-async function askNotify(){if(!P.native)return;const s=P.call('notifyStatus');if(s&&!s.notifications&&await P.ask({title:'Attiva le notifiche',text:'Voge Deadline ti avvisa una settimana prima, il giorno prima e il giorno della scadenza, anche con l\'app chiusa. Per farlo serve il permesso di mostrare notifiche.',ok:'Attiva',cancel:'Più tardi'}))P.call('requestNotify')}
+async function askNotify(){if(!P.native)return;const s=P.call('notifyStatus');if(s&&!s.notifications&&await P.ask({title:'Attiva le notifiche',text:'Deadline ti avvisa una settimana prima, il giorno prima e il giorno della scadenza, anche con l\'app chiusa. Per farlo serve il permesso di mostrare notifiche.',ok:'Attiva',cancel:'Più tardi'}))P.call('requestNotify')}
 
 /* ---------- garage integration ---------- */
 function toGarage(i){if(i.type!=='tagliando'||i.km===null)return;P.store.set('gNext',String(i.km));const f=$('gNext');if(f)f.value=String(i.km);window.dispatchEvent(new Event('pocket-garage'))}

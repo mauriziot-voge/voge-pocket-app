@@ -9,7 +9,7 @@ import {
 } from 'mediabunny';
 
 const FORMATS = [MP4, QTFF, MPEG_TS, MATROSKA, WEBM];
-// Dentro l'app Android Voge DVR Studio la pagina è servita da https://dvr-studio.invalid
+// Dentro l'app Android Plancia la pagina è servita da https://dvr-studio.invalid
 const NATIVE = !!window.VogeNative || window.__VOGE_NATIVE_TEST__ === true;
 const FROM_DVR = NATIVE && new URLSearchParams(location.search).has('filmato');
 const IS_ANDROID = /Android/i.test(navigator.userAgent);
@@ -797,7 +797,7 @@ function drawMissing(ctx, r, cam) {
 }
 function drawStamp(ctx, W, H, clockMs, approx) {
   const fs = Math.round(Math.max(14, Math.min(W, H) * 0.034));
-  const txt = `${approx ? '≈ ' : ''}${fmtDate(clockMs)} ${fmtClock(clockMs)} · VOGE SR450X`;
+  const txt = `${approx ? '≈ ' : ''}${fmtDate(clockMs)} ${fmtClock(clockMs)} · SR450X`;
   ctx.save(); ctx.font = `700 ${fs}px ui-monospace,Menlo,Consolas,monospace`; ctx.textBaseline = 'alphabetic';
   const tw = ctx.measureText(txt).width; const pd = fs * 0.45;
   ctx.fillStyle = 'rgba(0,0,0,.62)'; ctx.fillRect(fs * 0.6, H - fs * 0.6 - fs - pd, tw + pd * 2, fs + pd * 1.4);
@@ -1073,7 +1073,7 @@ async function shareOriginals() {
 function blobToB64(b) {
   return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1] || ''); r.onerror = () => rej(r.error); r.readAsDataURL(b); });
 }
-const nativeName = (name) => (name.startsWith('VOGE_') ? name : 'VOGE_' + name).replace(/[^A-Za-z0-9_.-]/g, '_');
+const nativeName = (name) => (name.startsWith('PLANCIA_') ? name : 'PLANCIA_' + name).replace(/[^A-Za-z0-9_.-]/g, '_');
 async function nativeSave(blob, name, onProgress) {
   if (blob.size > NATIVE_MAX) throw new Error(`il file pesa ${fmtMB(blob.size)}: accorcia la parte o usa la qualità Leggera`);
   const N = window.VogeNative, mime = blob.type.split(';')[0] || 'application/octet-stream';

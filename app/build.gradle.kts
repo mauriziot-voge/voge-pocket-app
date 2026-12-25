@@ -27,7 +27,7 @@ android {
         manifestPlaceholders["appIconRound"] = if (official) "@mipmap/ic_launcher_round" else "@mipmap/ic_prova_round"
         minSdk = 29
         targetSdk = 36
-        versionCode = 15
+        versionCode = 16
         versionName = if (official) "4.0" else "4.0 prova 4"
 
         // Default OpenRouteService key used when the rider hasn't entered their own. Supply it via

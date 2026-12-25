@@ -21,7 +21,7 @@ import java.util.Date;
 import java.util.Locale;
 
 /**
- * Voge Deadline reminders: 7 days before, the day before and the day of each deadline, at 9:00.
+ * Deadline reminders: 7 days before, the day before and the day of each deadline, at 9:00.
  * Only the next reminder is kept in AlarmManager; when it fires, the due ones are shown and the next is set.
  */
 public final class DeadlineAlarm extends BroadcastReceiver {
@@ -34,7 +34,7 @@ public final class DeadlineAlarm extends BroadcastReceiver {
     static void createChannel(Context context) {
         NotificationManager manager = context.getSystemService(NotificationManager.class);
         if (manager == null) return;
-        NotificationChannel channel = new NotificationChannel(CHANNEL, "Voge Deadline", NotificationManager.IMPORTANCE_HIGH);
+        NotificationChannel channel = new NotificationChannel(CHANNEL, "Deadline", NotificationManager.IMPORTANCE_HIGH);
         channel.setDescription("Avvisi di assicurazione, bollo, revisione, tagliando e altre scadenze");
         channel.enableVibration(true);
         manager.createNotificationChannel(channel);
@@ -136,7 +136,7 @@ public final class DeadlineAlarm extends BroadcastReceiver {
             Date d = new SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).parse(item.optString("date"));
             day = d == null ? "" : new SimpleDateFormat("EEEE d MMMM yyyy", Locale.ITALY).format(d);
         } catch (Exception e) { day = ""; }
-        String text = (day.isEmpty() ? "" : "Scadenza: " + day + ". ") + "Apri Voge Deadline per registrare il rinnovo.";
+        String text = (day.isEmpty() ? "" : "Scadenza: " + day + ". ") + "Apri Deadline per registrare il rinnovo.";
         Intent open = new Intent(context, MainActivity.class).putExtra("page", "deadline")
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
         PendingIntent tap = PendingIntent.getActivity(context, 8, open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);

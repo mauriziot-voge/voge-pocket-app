@@ -94,7 +94,7 @@ P.on('dcProgress',d=>{if(!$('dlBar'))return;const pct=d.expected>0?Math.min(100,
 
 /* ---------- saved on phone ---------- */
 let saved=[];
-function demoSaved(){return[{id:'1',name:'FILE261220-181200F.MP4',size:118e6,date:Date.now()-3600e3,kind:'clip'},{id:'2',name:'FILE261220-181200R.MP4',size:61e6,date:Date.now()-3500e3,kind:'clip'},{id:'3',name:'VOGE_Studio_20261220_1902.mp4',size:24e6,date:Date.now()-600e3,kind:'studio'}]}
+function demoSaved(){return[{id:'1',name:'FILE261220-181200F.MP4',size:118e6,date:Date.now()-3600e3,kind:'clip'},{id:'2',name:'FILE261220-181200R.MP4',size:61e6,date:Date.now()-3500e3,kind:'clip'},{id:'3',name:'PLANCIA_Studio_20261220_1902.mp4',size:24e6,date:Date.now()-600e3,kind:'studio'}]}
 async function loadSaved(){const host=$('dcSaved');saved=DEMO?demoSaved():(P.call('dcSaved')||[]);if(!Array.isArray(saved))saved=[];st.savedIds=new Set(saved.map(x=>String(x.name).toUpperCase()));host.replaceChildren();
   if(!P.native&&!DEMO){host.innerHTML=`<div class="empty">${ICON('i-down')}I filmati scaricati compaiono qui nell'app Android.</div>`;return}
   if(!saved.length){host.innerHTML=`<div class="empty">${ICON('i-down')}Nessun filmato sul telefono. Scaricali dall'archivio qui sopra.</div>`;return}

@@ -74,7 +74,7 @@ $('calcCons').addEventListener('click',()=>{const km=n('consKm'),l=n('consLitri'
 
 /* ---------- report ---------- */
 $('issueDate').value=new Date().toLocaleDateString('sv-SE');
-function reportText(){const kind=$('issueKind').value,km=$('issueKm').value||'Non indicato',date=$('issueDate').value||'Non indicata',desc=$('issueText').value.trim()||'Non specificato',when=$('issueWhen').value.trim()||'Non specificato',actions=$('issueActions').value.trim()||'Nessuno indicato';return `SEGNALAZIONE TECNICA – VOGE SR450X\nCommunity Voge SR450X Italia (scheda personale)\n\nCategoria: ${kind}\nData osservazione: ${date}\nChilometraggio: ${km} km\n\nDescrizione del problema:\n${desc}\n\nCondizioni in cui si presenta:\n${when}\n\nControlli/interventi già documentati:\n${actions}\n\nChiedo una valutazione tecnica e informazioni sui tempi indicativi di gestione.\n\nNota: descrizione basata su osservazioni dell'utilizzatore; causa da accertare in officina.`}
+function reportText(){const kind=$('issueKind').value,km=$('issueKm').value||'Non indicato',date=$('issueDate').value||'Non indicata',desc=$('issueText').value.trim()||'Non specificato',when=$('issueWhen').value.trim()||'Non specificato',actions=$('issueActions').value.trim()||'Nessuno indicato';return `SEGNALAZIONE TECNICA – Voge SR450X\nCommunity SR450X Italia (scheda personale)\n\nCategoria: ${kind}\nData osservazione: ${date}\nChilometraggio: ${km} km\n\nDescrizione del problema:\n${desc}\n\nCondizioni in cui si presenta:\n${when}\n\nControlli/interventi già documentati:\n${actions}\n\nChiedo una valutazione tecnica e informazioni sui tempi indicativi di gestione.\n\nNota: descrizione basata su osservazioni dell'utilizzatore; causa da accertare in officina.`}
 $('createReport').addEventListener('click',()=>{$('reportText').value=reportText();$('reportOutput').classList.remove('hide');$('reportOutput').scrollIntoView({behavior:'smooth',block:'start'})});
 $('saveReport').addEventListener('click',async()=>{try{const r=await P.saveText('Voge_SR450X_Segnalazione_Officina.txt',$('reportText').value,'text/plain');$('copyStatus').textContent=P.native?'✓ Salvato in Download/Plancia.':'✓ File scaricato.'}catch(e){$('copyStatus').textContent=e.message}});
 $('printReport').addEventListener('click',()=>{const a=$('printBody');$('journeyPrint').replaceChildren();a.textContent=$('reportText').value;P.print('Scheda officina Voge SR450X')});
@@ -203,7 +203,7 @@ renderPark();
   function applyTheme(){const v=theme.value,sysLight=P.native?P.call('systemDark')!==1:mq.matches,chosen=v==='light'||v==='auto'&&sysLight?'light':'dark';document.documentElement.dataset.theme=chosen;P.syncTheme()}
   const t=get('appearanceTheme','dark');theme.value=['dark','light','auto'].includes(t)?t:'dark';applyTheme();
   theme.onchange=()=>{set('appearanceTheme',theme.value);applyTheme();P.toast('Tema salvato')};P.on('uimode',applyTheme);if(mq.addEventListener)mq.addEventListener('change',applyTheme);
-  const names={check:'Parto adesso',assist:'Ho un problema',tools:'Autonomia e costi',library:'Biblioteca Voge',garage:'Il mio SR450X',report:'Scheda officina',parking:'Dove ho parcheggiato?',timer:'Timer parcheggio',trip:'Voge Trip Lab',duo:'Voge Duo',sunset:'Voge Sunset',memories:'Voge Memories',dashcam:'Dashcam',deadline:'Voge Deadline'};
+  const names={check:'Parto adesso',assist:'Ho un problema',tools:'Autonomia e costi',library:'Biblioteca SR450X',garage:'Il mio SR450X',report:'Scheda officina',parking:'Dove ho parcheggiato?',timer:'Timer parcheggio',trip:'Trip Lab',duo:'Duo',sunset:'Sunset',memories:'Memories',dashcam:'Dashcam',deadline:'Deadline'};
   function showFavorite(){quick.hidden=!names[fav.value];$('quickFavoriteText').textContent=names[fav.value]||''}
   const prev=get('homeFavorite','');fav.value=Object.prototype.hasOwnProperty.call(names,prev)?prev:'';showFavorite();fav.onchange=()=>{set('homeFavorite',fav.value);showFavorite();P.toast(fav.value?'Preferito aggiunto in Home':'Preferito rimosso')};
   quick.onclick=()=>{if(names[fav.value])P.navigate(fav.value)};
@@ -218,6 +218,6 @@ L'app è software libero con licenza GNU AGPL-3.0: puoi riceverne il codice sorg
 Studio video: Mediabunny (MPL-2.0).
 Caratteri: Inter e Barlow Condensed (SIL Open Font License 1.1).
 Meteo: Open-Meteo (CC BY 4.0).
-Plancia e Voge Rescue: ideati e curati da Maurizio T.</div><div class="btn-grid"><button class="btn ghost" type="button" id="licFull">Testo completo</button><button class="btn pri" type="button" onclick="Pocket.sheet.close()">Chiudi</button></div>`)&&($('licFull').onclick=()=>{P.sheet.close();location.href='licenses/index.html'});
+Plancia e Plancia Rescue: ideati e curati da Maurizio T.</div><div class="btn-grid"><button class="btn ghost" type="button" id="licFull">Testo completo</button><button class="btn pri" type="button" onclick="Pocket.sheet.close()">Chiudi</button></div>`)&&($('licFull').onclick=()=>{P.sheet.close();location.href='licenses/index.html'});
 })();
 })();

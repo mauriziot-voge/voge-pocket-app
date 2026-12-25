@@ -10,8 +10,8 @@
     <string name="dvr_cam_host">Indirizzo DVR: %1$s</string>
     <string name="dvr_cam_needs_aa">La telecamera compare sul TFT solo mentre c\'è Android Auto. Prima premi Collega.</string>
     <string name="dvr_cam_host_title">Indirizzo del DVR</string>
-    <string name="dvr_cam_host_message">Il DVR Voge è 192.72.1.1 (il telefono deve essere sul Wi-Fi del DVR). Per le prove a casa: l\'IP del PC su cui gira fake_voge_dvr.py.</string>
-    <string name="dvr_cam_host_reset">DVR Voge</string>
+    <string name="dvr_cam_host_message">Il DVR dello scooter è 192.72.1.1 (il telefono deve essere sul Wi-Fi del DVR). Per le prove a casa: l\'IP del PC su cui gira fake_voge_dvr.py.</string>
+    <string name="dvr_cam_host_reset">DVR dello scooter</string>
     <string name="dvr_cam_label_front">ANTERIORE</string>
     <string name="dvr_cam_label_rear">POSTERIORE</string>
     <string name="dvr_cam_label_connecting">%1$s · collegamento…</string>

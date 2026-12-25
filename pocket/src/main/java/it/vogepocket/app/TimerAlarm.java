@@ -154,7 +154,7 @@ public final class TimerAlarm extends BroadcastReceiver {
         long end = state[0];
         switch (action) {
             case WARN:
-                if (end > System.currentTimeMillis()) alert(context, "Mancano 10 minuti", "La sosta scade alle " + hhmm(end) + ". Torna al tuo Voge o prolunga il parcheggio.");
+                if (end > System.currentTimeMillis()) alert(context, "Mancano 10 minuti", "La sosta scade alle " + hhmm(end) + ". Torna allo scooter o prolunga il parcheggio.");
                 break;
             case END:
                 if (end == 0) break;
