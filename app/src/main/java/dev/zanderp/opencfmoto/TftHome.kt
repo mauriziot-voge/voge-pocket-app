@@ -61,8 +61,17 @@ class TftHome(private val a: AppCompatActivity, private val actions: Actions) {
         override fun handleOnBackPressed() { if (page == "home") TftLink.toPocket(a) else js("TftApp.back()") }
     }
 
+    /** The plain panel shown over the lock screen instead of the page, or null. */
+    private var cover: android.view.View? = null
+    private var loaded = false
+
+    /**
+     * [covered]: started by the scooter with the phone locked. The page isn't even loaded: nobody looks at it, and its
+     * animations compete with the pictures for the TFT just while the connection starts (25 Dec 2026 rehearsal: the
+     * interface stood still for 4 to 6 seconds, and Android closed the app once).
+     */
     @SuppressLint("SetJavaScriptEnabled")
-    fun attach() {
+    fun attach(covered: Boolean = false) {
         val root = a.findViewById<ViewGroup>(android.R.id.content)
         for (i in 0 until root.childCount) root.getChildAt(i).visibility = android.view.View.GONE
         val frame = FrameLayout(a).apply { setBackgroundColor(GROUND) }
@@ -92,7 +101,36 @@ class TftHome(private val a: AppCompatActivity, private val actions: Actions) {
         ViewCompat.requestApplyInsets(frame)
         a.onBackPressedDispatcher.addCallback(a, back)
         DvrLive.onChange = onCamera
+        if (covered) cover() else load()
+    }
+
+    private fun load() {
+        if (loaded) return
+        loaded = true
         web.loadUrl(if (SetupActivity.hasSeen(a)) "https://$HOST/index.html" else "https://$HOST/index.html#avvio-prepara")
+    }
+
+    fun cover() {
+        if (cover != null) return
+        val frame = web.parent as? ViewGroup ?: return
+        web.visibility = android.view.View.INVISIBLE
+        web.onPause()
+        cover = android.widget.TextView(a).apply {
+            text = "Plancia\nCollegamento al TFT…"
+            setTextColor(0xFFC4F03B.toInt()); textSize = 20f; gravity = android.view.Gravity.CENTER
+            setLineSpacing(0f, 1.3f)
+            setBackgroundColor(GROUND)
+        }.also { frame.addView(it, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)) }
+    }
+
+    fun uncover() {
+        val c = cover ?: return
+        cover = null
+        (c.parent as? ViewGroup)?.removeView(c)
+        web.visibility = android.view.View.VISIBLE
+        load()
+        if (a.lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) web.onResume()
+        push()
     }
 
     /** Send the current state to the page (any thread). */
@@ -100,7 +138,7 @@ class TftHome(private val a: AppCompatActivity, private val actions: Actions) {
         main.post { if (ready && !a.isDestroyed) js("TftApp.state(" + JSONObject.quote(state().toString()) + ")") }
     }
 
-    fun onResume() { web.onResume(); DvrLive.onChange = onCamera; push() }
+    fun onResume() { if (cover == null) web.onResume(); DvrLive.onChange = onCamera; push() }
     fun onPause() { web.onPause(); micTest?.stop("page hidden"); micTest = null }
 
     /** «Prova il microfono»: the same capture Android Auto gets, only measured. */

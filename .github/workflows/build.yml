@@ -84,6 +84,8 @@ jobs:
           - { id: d, api: 35, gpu: swiftshader_indirect, wv: '', official: 'false', pkg: it.vogepocket.tft }
           - { id: e, api: 35, gpu: swiftshader_indirect, wv: '', official: 'true', pkg: it.vogepocket.app }   # the final app, installed over 3.1.1
           - { id: f, api: 36, gpu: swiftshader_indirect, wv: '', official: 'false', pkg: it.vogepocket.tft, script: scooter_test.sh }   # start by itself, phone locked, Android 16
+          - { id: g, api: 36, gpu: swiftshader_indirect, wv: '', official: 'false', pkg: it.vogepocket.tft, script: scooter_test.sh }   # the same again: a freeze that comes and goes must not slip through
+          - { id: h, api: 36, gpu: swiftshader_indirect, wv: '', official: 'false', pkg: it.vogepocket.tft, script: scooter_test.sh }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4

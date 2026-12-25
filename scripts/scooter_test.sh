@@ -88,6 +88,7 @@ scooter; sleep 8; adb shell input keyevent WAKEUP; sleep 2; shot 40-avviso
 adb shell dumpsys notification --noredact | grep -A25 "pkg=$PKG" | grep -m4 "android.title\|android.text" | tee -a "$OUT/steps.txt"
 kill $AA $TFT 2>/dev/null; sleep 2; kill $LC
 grep -h "BT-TRIG\|AUTO\]\|BT trigger\|scooter on\|Background activity\|foreground serv\|startForeground\|location FGS" "$OUT/logcat.txt" | cut -c7-19,33-260 | tee -a "$OUT/steps.txt"
+echo "longest pauses of the interface (frames, 60 = 1 s):" | tee -a "$OUT/steps.txt"; grep "Skipped .* frames" "$OUT/logcat.txt" | grep -E " ($(grep "I OpenCfMoto: \[UI\]" "$OUT/logcat.txt" | awk '{print $3}' | sort -u | paste -sd"|")) " | awk '{split($0,a,"Skipped "); split(a[2],b," "); if(b[1]>=60) print "  "$2, b[1]}' | tee -a "$OUT/steps.txt"
 grep -n "FATAL EXCEPTION\|E AndroidRuntime\|ANR in $PKG" "$OUT/logcat.txt" | head -20 | tee -a "$OUT/steps.txt"
 gzip -f "$OUT/logcat.txt"; truncate -s 0 "$OUT/tft.h264"
 exit 0

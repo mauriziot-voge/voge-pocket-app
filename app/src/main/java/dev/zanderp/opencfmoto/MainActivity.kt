@@ -1046,7 +1046,7 @@ class MainActivity : AppCompatActivity() {
             override fun stopLockedFor(): Long =
                 if (!ConnectionState.phase.busy) 0L
                 else (CANCEL_LOCK_MS - (android.os.SystemClock.elapsedRealtime() - connectStartedAt)).coerceIn(0L, CANCEL_LOCK_MS)
-        }).also { it.attach() }
+        }).also { it.attach(covered = intent?.getBooleanExtra(EXTRA_BT_TRIGGER, false) == true && phoneLocked()) }
         // Play build: updates come from Google Play only (Play policy forbids self-updating).
         if (!BuildConfig.SELF_UPDATE) findViewById<View>(R.id.btn_check_update).visibility = View.GONE
 
@@ -1109,6 +1109,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        if (!overLock) tftHome?.uncover()
         Support.onResume(this)
         // Red "SIMULATORE" under the logo while the hidden test menu points Connect at a PC.
         SimulatorMenu.refreshBadge(this, findViewById(R.id.brand_version))
@@ -1257,9 +1258,10 @@ class MainActivity : AppCompatActivity() {
     private fun followScooterStart() {
         if (scooterStartRunning) return
         scooterStartRunning = true
-        if (!ScooterStart.testFolded && getSystemService(android.app.KeyguardManager::class.java)?.isKeyguardLocked == true) {
+        if (phoneLocked()) {
             overLock = true
-            setShowWhenLocked(true); setTurnScreenOn(true)
+            tftHome?.cover()
+            if (!ScooterStart.testFolded) { setShowWhenLocked(true); setTurnScreenOn(true) }
             LogBus.log("[AUTO] phone locked: showing the connection over the lock screen")
         }
         val t0 = android.os.SystemClock.elapsedRealtime()
@@ -1270,6 +1272,7 @@ class MainActivity : AppCompatActivity() {
                 if (isFinishing || isDestroyed) return
                 val now = android.os.SystemClock.elapsedRealtime()
                 val phase = ConnectionState.phase
+                if (overLock && !phoneLocked()) endOverLock()
                 if (phase == Phase.STREAMING && liveAt == 0L) liveAt = now
                 val saved = BikeMemory.lastQr(this@MainActivity) ?: SimulatorTarget.fakeQr(this@MainActivity)
                 if (phase == Phase.ERROR && again < 3 && now - t0 < 120_000L && saved != null && !AaVideoBridge.husWedged) {
@@ -1278,8 +1281,8 @@ class MainActivity : AppCompatActivity() {
                     startConnect(saved)
                 } else if ((liveAt != 0L && now - liveAt > 3_000L) || now - t0 > 150_000L || (!phase.busy && phase != Phase.STREAMING && now - t0 > 15_000L)) {
                     LogBus.log("[AUTO] start with the scooter over: ${phase.name.lowercase()} after ${(now - t0) / 1000} s" + if (overLock) ", back to the lock screen" else "")
-                    if (overLock) { setShowWhenLocked(false); setTurnScreenOn(false) }
-                    overLock = false; scooterStartRunning = false
+                    if (overLock) endOverLock()
+                    scooterStartRunning = false
                     return
                 }
                 lockHandler.postDelayed(this, 2_000L)
@@ -1287,8 +1290,18 @@ class MainActivity : AppCompatActivity() {
         }, 4_000L)
     }
 
+    private fun phoneLocked(): Boolean = getSystemService(android.app.KeyguardManager::class.java)?.isKeyguardLocked == true
+
+    /** Back to normal: the lock screen covers the app again, and the page is there when the rider opens it. */
+    private fun endOverLock() {
+        overLock = false
+        setShowWhenLocked(false); setTurnScreenOn(false)
+        // The page is loaded only now or, with the phone still locked, when the app is opened.
+        if (!phoneLocked()) tftHome?.uncover()
+    }
+
     override fun dispatchTouchEvent(ev: android.view.MotionEvent?): Boolean {
-        if (overLock && getSystemService(android.app.KeyguardManager::class.java)?.isKeyguardLocked == true) return true
+        if (overLock && phoneLocked()) return true
         return super.dispatchTouchEvent(ev)
     }
 
