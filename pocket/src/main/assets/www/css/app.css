@@ -667,3 +667,13 @@ html[data-theme=light] .dl-item{background:var(--s1);box-shadow:var(--shadow);bo
 .tftdc .shot{margin:-18px -18px 14px;aspect-ratio:2/1;overflow:hidden}
 .tftdc .shot img{width:100%;height:100%;object-fit:cover;display:block}
 .tftdc p{margin-top:6px;color:var(--tx2);font-size:14px;line-height:1.45}
+
+/* a new version is on the community Drive */
+.upd{display:flex;gap:14px;margin-top:12px;background:var(--ac-soft);border-color:var(--ac)}
+.upd[hidden],#updLink[hidden]{display:none}
+.updi{flex:none;width:42px;height:42px;border-radius:13px;background:var(--ac);color:var(--ac-ink);display:grid;place-items:center}
+.updi svg{width:21px;height:21px}
+.updt{flex:1;min-width:0}.updt>b{display:block;font-size:17px;line-height:1.25}
+.updt p{font-size:14px;line-height:1.4;color:var(--tx2);margin-top:4px}
+.updb{display:flex;gap:8px;margin-top:12px}.updb .btn{text-decoration:none}
+#updLink{text-decoration:none}

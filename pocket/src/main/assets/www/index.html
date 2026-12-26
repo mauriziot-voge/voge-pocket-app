@@ -73,6 +73,12 @@
   </div>
   <button class="fav" id="quickFavorite" type="button" hidden><svg><use href="#i-star"/></svg><span id="quickFavoriteText"></span><svg><use href="#i-chev"/></svg></button>
 
+  <div class="card upd" id="updCard" role="status" hidden>
+    <span class="updi"><svg><use href="#i-down"/></svg></span>
+    <div class="updt"><b id="updTitle">È uscita una versione nuova</b><p>Scaricala e installala sopra a questa, senza disinstallare: i tuoi dati restano.</p>
+      <div class="updb"><a class="btn pri sm" id="updGo" target="_blank" rel="noopener noreferrer">Scarica</a><button class="btn sm ghost" type="button" id="updLater">Più tardi</button></div></div>
+  </div>
+
   <div class="stack" style="margin-top:12px">
     <button class="feature tfth" type="button" id="tftHome" data-tft hidden style="--fp:50% 40%">
       <img src="art/tft.webp" alt="">
@@ -534,7 +540,9 @@
     <div class="card about">
       <img class="wide" src="art/plancia.webp" alt="">
       <h2>Plancia<small>per SR450X</small></h2>
-      <p class="small" id="appVersion">Versione 3.0 · App Android</p>
+      <p class="small" id="appVersion">Versione 4.0 · App Android</p>
+      <p class="small" id="updState"></p>
+      <a class="btn pri sm" id="updLink" target="_blank" rel="noopener noreferrer" style="margin-top:10px" hidden><svg><use href="#i-down"/></svg>Scarica</a>
       <p style="margin-top:12px;font-size:14.5px;line-height:1.45">Ideata e curata da <b>Maurizio T.</b><br>per la community Possessori Voge Sfida SR450X Italia</p>
       <img class="badge" src="art/icon-512.png" alt="Possessori Voge Sfida SR450X Italia">
       <p class="small" style="margin-top:10px">Fino alla versione 3 si chiamava Voge Pocket. Progetto indipendente, nessuna affiliazione con Voge. Sul TFT l'app mostra solo immagini e non interviene sullo scooter. Tocca il telefono solo da fermo.</p>

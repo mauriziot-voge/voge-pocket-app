@@ -91,6 +91,9 @@ step "first launch"
 icon; sleep 6; shot 00-benvenuto; tap "Inizia"; sleep 3; shot 00-pocket-home
 timeout 20 adb shell echo alive | grep -q alive || { echo "THE EMULATOR DIED after opening the app" | tee -a "$OUT/steps.txt"; gzip -f "$OUT/logcat.txt"; exit 1; }
 for p in Strumenti Garage Guide Parcheggio Home; do tap "$p"; sleep 4; shot "00-$p"; done
+# the new-version check, on the real Drive of the community: its answer is at the end of the settings
+tap "Impostazioni"; sleep 4; for i in $(seq 1 9); do adb shell input swipe 540 1900 540 400 150; done; sleep 2; shot 00-versione
+adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml | grep -oE 'text="[^"]*(Versione 4|ultima versione|versione nuova|Scarica Plancia)[^"]*"' | tee -a "$OUT/steps.txt"; tap "Home"; sleep 3
 adb emu geo fix 16.8719 41.1171 | tee -a "$OUT/steps.txt"
 tap "Parcheggio"; sleep 3; for i in 1 2; do adb shell input swipe 540 1700 540 700 300; sleep 1; done; tap "Salva da solo quando"; sleep 2; shot 30-parcheggio-attivo; tap "Home"; sleep 3
 tap "Android Auto sul TFT"; sleep 9; shot 01-prepara

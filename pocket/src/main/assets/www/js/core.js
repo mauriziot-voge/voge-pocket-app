@@ -148,15 +148,37 @@ function applyFiles(files,time,mode){if(!Array.isArray(files)||files.length>5000
 renderNews();
 try{const saved=JSON.parse(localStorage.getItem(CACHE_KEY)||'null');if(saved){applyFiles(saved.files,saved.time,'cache');driveStatus('Ultimo elenco salvato: '+stamp(syncedAt)+'. Verifica aggiornamenti…')}}catch(_){}
 async function timedFetch(url,options={},ms=16000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(url,{...options,signal:c.signal,cache:'no-store'});if(!r.ok){const e=new Error('HTTP '+r.status);e.http=r.status;throw e}return await r.json()}finally{clearTimeout(t)}}
-async function listDrive(apiKey){const queue=[{id:DRIVE_ROOT,path:'',depth:0}],visited=new Set(),records=new Map();let calls=0;
+let apkFolders=[];
+async function listDrive(apiKey){apkFolders=[];const queue=[{id:DRIVE_ROOT,path:'',depth:0}],visited=new Set(),records=new Map();let calls=0;
   while(queue.length){const folder=queue.shift();if(visited.has(folder.id))continue;visited.add(folder.id);if(visited.size>100||folder.depth>8)throw Error('Troppe sottocartelle');let token='';const tokens=new Set();
     do{if(++calls>200)throw Error('Limite di pagine');const url=new URL('https://www.googleapis.com/drive/v3/files');url.search=new URLSearchParams({q:"'"+folder.id+"' in parents and trashed = false",fields:'nextPageToken,incompleteSearch,files(id,name,mimeType,createdTime,modifiedTime,webViewLink,resourceKey)',pageSize:'100',key:apiKey});if(token)url.searchParams.set('pageToken',token);const data=await timedFetch(url.href,{referrerPolicy:'strict-origin-when-cross-origin'});if(!data||data.incompleteSearch||!Array.isArray(data.files))throw Error('Elenco incompleto');
-      for(const f of data.files){if(!f||typeof f.id!=='string'||!/^[A-Za-z0-9_-]+$/.test(f.id)||typeof f.name!=='string'||typeof f.mimeType!=='string')throw Error('Risposta non valida');if(f.mimeType===folderMime){if(!/^apk(?:\b|_)/i.test(f.name.trim()))queue.push({id:f.id,path:[folder.path,f.name].filter(Boolean).join(' / '),depth:folder.depth+1})}else if(isDocument(f.mimeType)){records.set(f.id,{...f,folder:folder.path});if(records.size>5000)throw Error('Troppi documenti')}}
+      for(const f of data.files){if(!f||typeof f.id!=='string'||!/^[A-Za-z0-9_-]+$/.test(f.id)||typeof f.name!=='string'||typeof f.mimeType!=='string')throw Error('Risposta non valida');if(f.mimeType===folderMime){if(/(?:^|[^a-z])apk(?:[^a-z]|$)/i.test(f.name))apkFolders.push(f.id);if(!/^apk(?:\b|_)/i.test(f.name.trim()))queue.push({id:f.id,path:[folder.path,f.name].filter(Boolean).join(' / '),depth:folder.depth+1})}else if(isDocument(f.mimeType)){records.set(f.id,{...f,folder:folder.path});if(records.size>5000)throw Error('Troppi documenti')}}
       token=data.nextPageToken||'';if(token&&tokens.has(token))throw Error('Paginazione ripetuta');tokens.add(token)}while(token)}
   return[...records.values()]}
+/* ---------- a new version of the app: the APK folder of the community Drive, against the installed one ---------- */
+const UPD_KEY='vogePocket26.update.v1',UPD_WAIT=3*86400000;let updBusy=false;
+/* «Plancia_4.1.apk», «Plancia 4.1 (1).apk», «Plancia per SR450X 4.1.apk» → 4.1; test copies and other apps → '' */
+function apkVersion(name){const n=String(name).trim();if(!/^plancia(?![a-z]).*\.apk$/i.test(n)||/prova|test|beta/i.test(n))return'';const m=/\d+(?:\.\d+){0,3}/.exec(n.replace(/\.apk$/i,'').replace(/sr[\s_-]*450x?/ig,''));return m?m[0]:''}
+function versionOrder(a,b){const x=a.split('.'),y=b.split('.');for(let i=0;i<4;i++){const d=(+x[i]||0)-(+y[i]||0);if(d)return d}return 0}
+const appNow=(()=>{const i=P.native&&P.call('appInfo'),m=i&&/^\d+(?:\.\d+)*/.exec(String(i.version||''));return m?m[0]:''})();
+function readUpdate(){try{const u=JSON.parse(localStorage.getItem(UPD_KEY)||'null');return u&&typeof u==='object'?u:{}}catch(_){return{}}}
+function saveUpdate(u){try{localStorage.setItem(UPD_KEY,JSON.stringify(u))}catch(_){}renderUpdate()}
+function renderUpdate(){if(!appNow)return;const u=readUpdate(),fresh=typeof u.v==='string'&&/^[A-Za-z0-9_-]+$/.test(u.id||'')&&versionOrder(u.v,appNow)>0;
+  $('updCard').hidden=!fresh||(u.later===u.v&&Date.now()<u.until);
+  if(fresh){const url='https://drive.google.com/file/d/'+u.id+'/view'+(/^[A-Za-z0-9_-]+$/.test(u.rk||'')?'?resourcekey='+encodeURIComponent(u.rk):'');$('updTitle').textContent='È uscita Plancia '+u.v;$('updGo').href=$('updLink').href=url;$('updLink').lastChild.textContent='Scarica Plancia '+u.v}
+  $('updLink').hidden=!fresh;$('updState').textContent=fresh?'C’è una versione nuova: '+u.v:u.time?'Hai l’ultima versione · controllato '+stamp(u.time):''}
+async function checkUpdate(key,folders){if(!appNow||updBusy||!folders.length)return;updBusy=true;
+  try{let best=null;for(const id of folders.slice(0,4)){let token='',page=0;do{const url=new URL('https://www.googleapis.com/drive/v3/files');url.search=new URLSearchParams({q:"'"+id+"' in parents and trashed = false",fields:'nextPageToken,files(id,name,resourceKey)',pageSize:'100',key});if(token)url.searchParams.set('pageToken',token);
+      const data=await timedFetch(url.href,{referrerPolicy:'strict-origin-when-cross-origin'});if(!data||!Array.isArray(data.files))throw Error('Elenco non valido');
+      for(const f of data.files){if(!f||typeof f.id!=='string'||!/^[A-Za-z0-9_-]+$/.test(f.id))continue;const v=apkVersion(f.name);if(v&&(!best||versionOrder(v,best.v)>0))best={v,id:f.id,rk:typeof f.resourceKey==='string'?f.resourceKey:''}}
+      token=data.nextPageToken||''}while(token&&++page<5)}
+    const old=readUpdate();saveUpdate({...(best||{}),time:Date.now(),later:old.later,until:old.until})}
+  catch(_){/* no Internet, or Drive refused: the last answer stays */}finally{updBusy=false}}
+$('updLater').addEventListener('click',()=>{const u=readUpdate();saveUpdate({...u,later:u.v,until:Date.now()+UPD_WAIT});P.toast('Va bene, te lo ricordo tra qualche giorno')});
+renderUpdate();P.onShow('home',renderUpdate);P.onShow('settings',renderUpdate);
 async function syncLibrary(force=false){if(syncBusy||(!force&&Date.now()-lastSyncAttempt<SYNC_INTERVAL))return;if(navigator.onLine===false){driveStatus((syncedAt?'Offline · ultimo elenco: '+stamp(syncedAt):'Offline · elenco di base')+'. I documenti richiedono Internet.','error');return}
   syncBusy=true;lastSyncAttempt=Date.now();$('syncDrive').disabled=true;driveStatus('Sincronizzazione in corso…');
-  try{const files=await listDrive(DRIVE_KEY);const now=Date.now();applyFiles(files,now,'live');let persisted=true;try{localStorage.setItem(CACHE_KEY,JSON.stringify({time:now,files}))}catch(_){persisted=false}driveStatus('Aggiornata: '+stamp(now)+' · '+libraryData.length+' risorse.'+(persisted?'':' Salvataggio offline non disponibile.'),'ok')}
+  try{const files=await listDrive(DRIVE_KEY);checkUpdate(DRIVE_KEY,apkFolders);const now=Date.now();applyFiles(files,now,'live');let persisted=true;try{localStorage.setItem(CACHE_KEY,JSON.stringify({time:now,files}))}catch(_){persisted=false}driveStatus('Aggiornata: '+stamp(now)+' · '+libraryData.length+' risorse.'+(persisted?'':' Salvataggio offline non disponibile.'),'ok')}
   catch(err){const reason=err.http===403?'Accesso Drive non autorizzato.':err.http===429?'Troppe richieste a Google Drive, riprova tra poco.':err.http===400?'Configurazione Drive non valida.':'Sincronizzazione non riuscita (sei connesso a Internet?).';driveStatus(reason+' '+(syncedAt?'Ultimo elenco: '+stamp(syncedAt)+'.':'Elenco di base disponibile.'),'error')}
   finally{syncBusy=false;$('syncDrive').disabled=false}}
 $('syncDrive').addEventListener('click',()=>syncLibrary(true));$('newsRefresh').addEventListener('click',()=>{syncLibrary(true);P.toast('Aggiornamento della biblioteca…')});
@@ -210,7 +232,7 @@ renderPark();
   $('settingsProfile').onclick=openProfile;
   $('settingsWeather').onclick=()=>window.Weather?.openSheet();
   $('settingsBackup').onclick=()=>{P.navigate('garage');setTimeout(()=>$('backup').scrollIntoView({block:'center',behavior:'smooth'}),80)};
-  const info=P.call('appInfo');if(info&&info.version)$('appVersion').textContent='Versione '+info.version+' · App Android';
+  const info=P.call('appInfo');if(info&&info.version)$('appVersion').textContent='Versione '+info.version+(info.build?' ('+info.build+')':'')+' · App Android';
   $('licBtn').onclick=()=>P.sheet.open(`<h3>Licenza e crediti</h3><div class="sb" style="font-size:13.5px">Plancia è un progetto indipendente della community «Possessori Voge Sfida SR450X Italia». Voge e SR450X sono marchi dei rispettivi titolari.
 
 L'app è software libero con licenza GNU AGPL-3.0: puoi riceverne il codice sorgente completo. I collegamenti al TFT e alla dashcam sono basati su progetti open source; le attribuzioni complete sono nel file di licenza incluso nell'app.

@@ -74,7 +74,8 @@ final class Bridge {
     // ---------- app ----------
     @JavascriptInterface public String appInfo() {
         try {
-            return new JSONObject().put("version", versionName(activity)).put("sdk", Build.VERSION.SDK_INT)
+            long build = activity.getPackageManager().getPackageInfo(activity.getPackageName(), 0).getLongVersionCode();
+            return new JSONObject().put("version", versionName(activity)).put("build", build).put("sdk", Build.VERSION.SDK_INT)
                     .put("device", Build.MANUFACTURER + " " + Build.MODEL).toString();
         } catch (Exception e) { return "{}"; }
     }
