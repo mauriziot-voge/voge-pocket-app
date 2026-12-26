@@ -1303,6 +1303,11 @@ class MainActivity : AppCompatActivity() {
         if (!phoneLocked()) tftHome?.uncover()
     }
 
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus && !overLock) tftHome?.uncover()
+    }
+
     override fun dispatchTouchEvent(ev: android.view.MotionEvent?): Boolean {
         if (overLock && phoneLocked()) return true
         return super.dispatchTouchEvent(ev)

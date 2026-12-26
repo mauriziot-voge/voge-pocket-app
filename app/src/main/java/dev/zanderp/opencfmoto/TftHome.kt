@@ -139,13 +139,14 @@ class TftHome(private val a: AppCompatActivity, private val actions: Actions) {
                 val waited = android.os.SystemClock.elapsedRealtime() - t0
                 val c = cover
                 if (c == null || a.isFinishing || a.isDestroyed) { uncovering = false; return }
-                // Locked again meanwhile: the panel stays, and the next opening comes back here.
+                // While the lock screen slides away Android can still call the phone locked: look again for a while.
                 val locked = a.getSystemService(android.app.KeyguardManager::class.java)?.isKeyguardLocked == true
                 val inFront = a.lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)
-                if (locked || (!inFront && waited > 300)) { uncovering = false; return }
-                if (!c.hasWindowFocus() && waited < 2_000) { main.postDelayed(this, 100); return }
-                uncovering = false
-                showPage(c)
+                val ready = !locked && inFront
+                if (ready && (c.hasWindowFocus() || waited > 2_000)) { uncovering = false; showPage(c); return }
+                // Locked again: the panel stays, and the next time this window comes to the front we are back here.
+                if (waited > 4_000) { uncovering = false; return }
+                main.postDelayed(this, 100)
             }
         }, 250)
     }
