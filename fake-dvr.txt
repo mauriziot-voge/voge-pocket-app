@@ -1,0 +1,95 @@
+21:12:39 [CLIPS] making FILE261226-100000-001200F.MP4
+/home/runner/work/voge-pocket-app/voge-pocket-app/scripts/fake_voge_dvr.py:307: DeprecationWarning: VideoStream.width is deprecated; use VideoStream.cctx.width instead
+  st.width, st.height, st.pix_fmt = 1920, 1080, "yuv420p"
+/home/runner/work/voge-pocket-app/voge-pocket-app/scripts/fake_voge_dvr.py:307: DeprecationWarning: VideoStream.height is deprecated; use VideoStream.cctx.height instead
+  st.width, st.height, st.pix_fmt = 1920, 1080, "yuv420p"
+/home/runner/work/voge-pocket-app/voge-pocket-app/scripts/fake_voge_dvr.py:307: DeprecationWarning: VideoStream.pix_fmt is deprecated; use VideoStream.cctx.pix_fmt instead
+  st.width, st.height, st.pix_fmt = 1920, 1080, "yuv420p"
+/home/runner/work/voge-pocket-app/voge-pocket-app/scripts/fake_voge_dvr.py:308: DeprecationWarning: VideoStream.bit_rate is deprecated; use VideoStream.cctx.bit_rate instead
+  st.bit_rate = 4_000_000
+/home/runner/work/voge-pocket-app/voge-pocket-app/scripts/fake_voge_dvr.py:309: DeprecationWarning: VideoStream.options is deprecated; use VideoStream.cctx.options instead
+  st.options = {"preset": "veryfast"}
+21:12:51 [CLIPS] making FILE261226-100000-001200R.MP4
+21:13:03 [CLIPS] making FILE261226-100100-001201F.MP4
+21:13:12 [CLIPS] making FILE261226-100100-001201R.MP4
+21:13:21 [CLIPS] making FILE261226-100200-001202F.MP4
+21:13:29 [CLIPS] making FILE261226-100200-001202R.MP4
+21:13:38 [CLIPS] making FILE261226-100300-001203F.MP4
+21:13:46 [CLIPS] making FILE261226-100300-001203R.MP4
+21:13:53 [CLIPS] making FILE261226-100400-001204F.MP4
+21:13:58 [CLIPS] making FILE261226-100400-001204R.MP4
+21:14:02 [CLIPS] making EMER261226-103200-001232F.MP4
+21:14:06 [CLIPS] making EMER261226-103200-001232R.MP4
+21:14:10 [DVR] fake Voge DVR up: http :80, rtsp :554/liveRTSP/v1 — Ctrl+C to quit
+21:16:52 [HTTP] live view -> front
+21:16:52 [HTTP] 127.0.0.1 "GET /cgi-bin/Config.cgi?action=set&property=Camera.Preview.Source.1.Camid&value=front HTTP/1.0" 200 -
+21:16:53 [RTSP] client 127.0.0.1
+21:16:53 [RTSP] OPTIONS rtsp://10.0.2.2:554/liveRTSP/v1
+21:16:53 [RTSP] DESCRIBE rtsp://10.0.2.2:554/liveRTSP/v1
+21:16:53 [RTSP] SETUP rtsp://127.0.0.1:554/liveRTSP/v1/track0
+21:16:53 [RTSP] PLAY rtsp://127.0.0.1:554/liveRTSP/v1/
+21:17:13 [RTSP] GET_PARAMETER rtsp://127.0.0.1:554/liveRTSP/v1/
+21:17:25 [RTSP] client gone 127.0.0.1
+21:17:25 [HTTP] live view -> rear
+21:17:25 [HTTP] 127.0.0.1 "GET /cgi-bin/Config.cgi?action=set&property=Camera.Preview.Source.1.Camid&value=rear HTTP/1.0" 200 -
+21:17:26 [RTSP] client 127.0.0.1
+21:17:26 [RTSP] OPTIONS rtsp://10.0.2.2:554/liveRTSP/v1
+21:17:26 [RTSP] DESCRIBE rtsp://10.0.2.2:554/liveRTSP/v1
+21:17:26 [RTSP] SETUP rtsp://127.0.0.1:554/liveRTSP/v1/track0
+21:17:26 [RTSP] PLAY rtsp://127.0.0.1:554/liveRTSP/v1/
+21:17:51 [RTSP] TEARDOWN rtsp://10.0.2.2:554/liveRTSP/v1
+21:17:51 [HTTP] live view -> rear
+21:17:51 [HTTP] 127.0.0.1 "GET /cgi-bin/Config.cgi?action=set&property=Camera.Preview.Source.1.Camid&value=rear HTTP/1.0" 200 -
+21:17:51 [HTTP] live view -> rear
+21:17:51 [HTTP] 127.0.0.1 "GET /cgi-bin/Config.cgi?action=set&property=Camera.Preview.Source.1.Camid&value=rear HTTP/1.0" 200 -
+21:17:51 [RTSP] client gone 127.0.0.1
+21:17:51 [RTSP] client 127.0.0.1
+21:17:51 [RTSP] OPTIONS rtsp://10.0.2.2:554/liveRTSP/v1
+21:17:52 [RTSP] DESCRIBE rtsp://10.0.2.2:554/liveRTSP/v1
+21:17:52 [RTSP] SETUP rtsp://127.0.0.1:554/liveRTSP/v1/track0
+21:17:52 [RTSP] PLAY rtsp://127.0.0.1:554/liveRTSP/v1/
+21:19:02 [RTSP] TEARDOWN rtsp://10.0.2.2:554/liveRTSP/v1
+21:19:02 [RTSP] client gone 127.0.0.1
+21:19:02 [HTTP] live view -> rear
+21:19:02 [HTTP] 127.0.0.1 "GET /cgi-bin/Config.cgi?action=set&property=Camera.Preview.Source.1.Camid&value=rear HTTP/1.0" 200 -
+21:19:03 [RTSP] client 127.0.0.1
+21:19:03 [RTSP] OPTIONS rtsp://10.0.2.2:554/liveRTSP/v1
+21:19:03 [RTSP] DESCRIBE rtsp://10.0.2.2:554/liveRTSP/v1
+21:19:03 [RTSP] SETUP rtsp://127.0.0.1:554/liveRTSP/v1/track0
+21:19:03 [RTSP] PLAY rtsp://127.0.0.1:554/liveRTSP/v1/
+21:19:23 [RTSP] GET_PARAMETER rtsp://127.0.0.1:554/liveRTSP/v1/
+21:19:38 [RTSP] client gone 127.0.0.1
+21:19:39 [HTTP] live view -> rear
+21:19:39 [HTTP] 127.0.0.1 "GET /cgi-bin/Config.cgi?action=set&property=Camera.Preview.Source.1.Camid&value=rear HTTP/1.0" 200 -
+21:19:40 [RTSP] client 127.0.0.1
+21:19:40 [RTSP] OPTIONS rtsp://10.0.2.2:554/liveRTSP/v1
+21:19:40 [RTSP] DESCRIBE rtsp://10.0.2.2:554/liveRTSP/v1
+21:19:40 [RTSP] SETUP rtsp://127.0.0.1:554/liveRTSP/v1/track0
+21:19:40 [RTSP] PLAY rtsp://127.0.0.1:554/liveRTSP/v1/
+21:20:04 [RTSP] TEARDOWN rtsp://10.0.2.2:554/liveRTSP/v1
+21:20:04 [RTSP] client gone 127.0.0.1
+21:20:04 [HTTP] live view -> rear
+21:20:04 [HTTP] 127.0.0.1 "GET /cgi-bin/Config.cgi?action=set&property=Camera.Preview.Source.1.Camid&value=rear HTTP/1.0" 200 -
+21:20:04 [RTSP] client 127.0.0.1
+21:20:04 [RTSP] OPTIONS rtsp://10.0.2.2:554/liveRTSP/v1
+21:20:05 [RTSP] DESCRIBE rtsp://10.0.2.2:554/liveRTSP/v1
+21:20:05 [RTSP] SETUP rtsp://127.0.0.1:554/liveRTSP/v1/track0
+21:20:05 [RTSP] PLAY rtsp://127.0.0.1:554/liveRTSP/v1/
+21:20:22 [RTSP] client gone 127.0.0.1
+21:20:56 [HTTP] live view -> front
+21:20:56 [HTTP] 127.0.0.1 "GET /cgi-bin/Config.cgi?action=set&property=Camera.Preview.Source.1.Camid&value=front HTTP/1.0" 200 -
+21:20:56 [RTSP] client 127.0.0.1
+21:20:56 [RTSP] OPTIONS rtsp://10.0.2.2:554/liveRTSP/v1
+21:20:57 [RTSP] DESCRIBE rtsp://10.0.2.2:554/liveRTSP/v1
+21:20:57 [RTSP] SETUP rtsp://127.0.0.1:554/liveRTSP/v1/track0
+21:20:57 [RTSP] PLAY rtsp://127.0.0.1:554/liveRTSP/v1/
+21:21:09 [RTSP] client gone 127.0.0.1
+21:21:30 [HTTP] live view -> rear
+21:21:30 [HTTP] 127.0.0.1 "GET /cgi-bin/Config.cgi?action=set&property=Camera.Preview.Source.1.Camid&value=rear HTTP/1.0" 200 -
+21:21:31 [RTSP] client 127.0.0.1
+21:21:31 [RTSP] OPTIONS rtsp://10.0.2.2:554/liveRTSP/v1
+21:21:31 [RTSP] DESCRIBE rtsp://10.0.2.2:554/liveRTSP/v1
+21:21:31 [RTSP] SETUP rtsp://127.0.0.1:554/liveRTSP/v1/track0
+21:21:31 [RTSP] PLAY rtsp://127.0.0.1:554/liveRTSP/v1/
+21:21:51 [RTSP] GET_PARAMETER rtsp://127.0.0.1:554/liveRTSP/v1/
+21:22:01 [RTSP] client gone 127.0.0.1
