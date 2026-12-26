@@ -1,0 +1,193 @@
+Downloading https://services.gradle.org/distributions/gradle-9.4.1-bin.zip
+.............10%.............20%.............30%.............40%.............50%.............60%..............70%.............80%.............90%.............100%
+
+Welcome to Gradle 9.4.1!
+
+Here are the highlights of this release:
+ - Java 26 support
+ - Non-class-based JVM tests
+ - Enhanced console progress bar
+
+For more details see https://docs.gradle.org/9.4.1/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.4.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+Calculating task graph as no cached configuration is available for tasks: assembleGithubRelease
+
+> Configure project :app
+w: file:///home/runner/work/voge-pocket-app/voge-pocket-app/app/build.gradle.kts:71:66: 'fun srcDir(srcDir: Any): Any' is deprecated. Use `directories` mutable set instead.
+
+> Task :pocket:preBuild UP-TO-DATE
+> Task :app:generateGithubReleaseAssets UP-TO-DATE
+> Task :pocket:generateReleaseAssets UP-TO-DATE
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preGithubReleaseBuild UP-TO-DATE
+> Task :pocket:preReleaseBuild UP-TO-DATE
+> Task :pocket:processReleaseNavigationResources
+> Task :pocket:generateReleaseResources
+> Task :app:mergeGithubReleaseJniLibFolders
+> Task :pocket:mergeReleaseJniLibFolders
+> Task :pocket:javaPreCompileRelease
+> Task :pocket:mergeReleaseNativeLibs NO-SOURCE
+> Task :app:generateGithubReleaseBuildConfig
+> Task :pocket:packageReleaseResources
+> Task :app:generateGithubReleaseResources
+> Task :app:packageGithubReleaseResources
+> Task :pocket:copyReleaseJniLibsProjectOnly
+> Task :pocket:parseReleaseLocalResources
+> Task :pocket:generateReleaseRFile
+> Task :pocket:compileReleaseKotlin NO-SOURCE
+> Task :app:processGithubReleaseNavigationResources
+> Task :app:checkGithubReleaseDuplicateClasses
+> Task :app:javaPreCompileGithubRelease FROM-CACHE
+> Task :pocket:prepareReleaseArtProfile
+> Task :app:parseGithubReleaseLocalResources
+> Task :app:mergeGithubReleaseArtProfile
+> Task :pocket:writeReleaseAarMetadata
+> Task :app:mergeGithubReleaseNativeLibs
+> Task :app:generateGithubReleaseRFile
+> Task :app:mapGithubReleaseSourceSetPaths
+> Task :app:compileGithubReleaseNavigationResources
+> Task :app:checkGithubReleaseAarMetadata
+> Task :app:createGithubReleaseCompatibleScreenManifests
+> Task :app:extractDeepLinksGithubRelease
+> Task :pocket:extractDeepLinksRelease
+
+> Task :app:stripGithubReleaseDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libbarhopper_v3.so, libconscrypt_jni.so, libimage_processing_util_jni.so, libsurface_util_jni.so. Run with --info option to learn more.
+
+> Task :app:extractGithubReleaseNativeSymbolTables
+> Task :app:mergeGithubReleaseNativeDebugMetadata NO-SOURCE
+> Task :pocket:mapReleaseSourceSetPaths
+> Task :pocket:processReleaseManifest
+> Task :pocket:compileReleaseLibraryResources
+> Task :app:extractProguardFiles
+> Task :pocket:processReleaseJavaRes NO-SOURCE
+> Task :app:mergeGithubReleaseStartupProfile
+> Task :pocket:mergeReleaseAssets
+
+> Task :app:processGithubReleaseMainManifest
+/home/runner/work/voge-pocket-app/voge-pocket-app/app/src/main/AndroidManifest.xml:84:9-61 Warning:
+	Element package#net.easyconn.easyride.wws at AndroidManifest.xml:84:9-61 duplicated with element declared at AndroidManifest.xml:76:9-61
+
+> Task :app:processGithubReleaseManifest
+> Task :app:processGithubReleaseManifestForPackage
+> Task :app:mergeGithubReleaseAssets
+> Task :app:extractGithubReleaseVersionControlInfo
+> Task :app:collectGithubReleaseDependencies
+> Task :app:compressGithubReleaseAssets
+> Task :app:writeGithubReleaseAppMetadata
+> Task :app:writeGithubReleaseSigningConfigVersions
+> Task :app:sdkGithubReleaseDependencyData
+> Task :pocket:compileReleaseJavaWithJavac
+> Task :pocket:mergeReleaseGeneratedProguardFiles
+> Task :pocket:exportReleaseConsumerProguardFiles
+> Task :pocket:bundleLibCompileToJarRelease
+> Task :pocket:bundleLibRuntimeToJarRelease
+> Task :app:mergeGithubReleaseResources
+> Task :app:processGithubReleaseResources
+> Task :app:compileGithubReleaseKotlin
+w: file:///home/runner/work/voge-pocket-app/voge-pocket-app/app/src/main/java/dev/zanderp/opencfmoto/AppHttp.kt:148:22 'val allNetworks: Array<(out) Network!>' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/voge-pocket-app/voge-pocket-app/app/src/main/java/dev/zanderp/opencfmoto/BikeWatchService.kt:104:98 'fun startScan(): Boolean' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/voge-pocket-app/voge-pocket-app/app/src/main/java/dev/zanderp/opencfmoto/BikeWifi.kt:390:28 'val connectionInfo: WifiInfo!' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/voge-pocket-app/voge-pocket-app/app/src/main/java/dev/zanderp/opencfmoto/BikeWifi.kt:395:23 'fun startScan(): Boolean' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/voge-pocket-app/voge-pocket-app/app/src/main/java/dev/zanderp/opencfmoto/BikeWifi.kt:401:28 'field SSID: String!' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/voge-pocket-app/voge-pocket-app/app/src/main/java/dev/zanderp/opencfmoto/BikeWifi.kt:402:30 'field SSID: String!' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/voge-pocket-app/voge-pocket-app/app/src/main/java/dev/zanderp/opencfmoto/BikeWifi.kt:513:16 'val allNetworks: Array<(out) Network!>' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/voge-pocket-app/voge-pocket-app/app/src/main/java/dev/zanderp/opencfmoto/BikeWifi.kt:527:16 'val allNetworks: Array<(out) Network!>' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/voge-pocket-app/voge-pocket-app/app/src/main/java/dev/zanderp/opencfmoto/BleWakeUp.kt:194:76 'var value: ByteArray!' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/voge-pocket-app/voge-pocket-app/app/src/main/java/dev/zanderp/opencfmoto/ButtonTimingPrefs.kt:13:60 This annotation is currently applied to the value parameter only, but in the future it will also be applied to field.
+- To opt in to applying to both value parameter and field, add '-Xannotation-default-target=param-property' to your compiler arguments.
+- To keep applying to the value parameter only, use the '@param:' annotation target.
+
+See https://youtrack.jetbrains.com/issue/KT-73255 for more details.
+w: file:///home/runner/work/voge-pocket-app/voge-pocket-app/app/src/main/java/dev/zanderp/opencfmoto/ButtonTimingPrefs.kt:25:60 This annotation is currently applied to the value parameter only, but in the future it will also be applied to field.
+- To opt in to applying to both value parameter and field, add '-Xannotation-default-target=param-property' to your compiler arguments.
+- To keep applying to the value parameter only, use the '@param:' annotation target.
+
+See https://youtrack.jetbrains.com/issue/KT-73255 for more details.
+w: file:///home/runner/work/voge-pocket-app/voge-pocket-app/app/src/main/java/dev/zanderp/opencfmoto/ConnectionState.kt:15:18 This annotation is currently applied to the value parameter only, but in the future it will also be applied to field.
+- To opt in to applying to both value parameter and field, add '-Xannotation-default-target=param-property' to your compiler arguments.
+- To keep applying to the value parameter only, use the '@param:' annotation target.
+
+See https://youtrack.jetbrains.com/issue/KT-73255 for more details.
+w: file:///home/runner/work/voge-pocket-app/voge-pocket-app/app/src/main/java/dev/zanderp/opencfmoto/EasyConnDiscovery.kt:78:25 'fun resolveService(p0: NsdServiceInfo!, p1: NsdManager.ResolveListener!): Unit' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/voge-pocket-app/voge-pocket-app/app/src/main/java/dev/zanderp/opencfmoto/EasyConnDiscovery.kt:85:33 Java type mismatch: inferred type is 'String?', but 'String' was expected.
+w: file:///home/runner/work/voge-pocket-app/voge-pocket-app/app/src/main/java/dev/zanderp/opencfmoto/HubActivity.kt:42:14 This annotation is currently applied to the value parameter only, but in the future it will also be applied to field.
+- To opt in to applying to both value parameter and field, add '-Xannotation-default-target=param-property' to your compiler arguments.
+- To keep applying to the value parameter only, use the '@param:' annotation target.
+
+See https://youtrack.jetbrains.com/issue/KT-73255 for more details.
+w: file:///home/runner/work/voge-pocket-app/voge-pocket-app/app/src/main/java/dev/zanderp/opencfmoto/MainActivity.kt:990:69 'static field SHOW_FORCED: Int' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/voge-pocket-app/voge-pocket-app/app/src/main/java/dev/zanderp/opencfmoto/MapPhrases.kt:18:63 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/voge-pocket-app/voge-pocket-app/app/src/main/java/dev/zanderp/opencfmoto/NightPrefs.kt:16:40 This annotation is currently applied to the value parameter only, but in the future it will also be applied to field.
+- To opt in to applying to both value parameter and field, add '-Xannotation-default-target=param-property' to your compiler arguments.
+- To keep applying to the value parameter only, use the '@param:' annotation target.
+
+See https://youtrack.jetbrains.com/issue/KT-73255 for more details.
+w: file:///home/runner/work/voge-pocket-app/voge-pocket-app/app/src/main/java/dev/zanderp/opencfmoto/OfflineRoadGraph.kt:322:28 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'Long?'.
+w: file:///home/runner/work/voge-pocket-app/voge-pocket-app/app/src/main/java/dev/zanderp/opencfmoto/P2pClientDiscovery.kt:179:21 Java type mismatch: inferred type is 'String?', but 'String' was expected.
+w: file:///home/runner/work/voge-pocket-app/voge-pocket-app/app/src/main/java/dev/zanderp/opencfmoto/P2pClientDiscovery.kt:182:60 Java type mismatch: inferred type is 'String?', but 'String' was expected.
+w: file:///home/runner/work/voge-pocket-app/voge-pocket-app/app/src/main/java/dev/zanderp/opencfmoto/P2pClientDiscovery.kt:183:25 Java type mismatch: inferred type is 'String?', but 'String' was expected.
+w: file:///home/runner/work/voge-pocket-app/voge-pocket-app/app/src/main/java/dev/zanderp/opencfmoto/P2pClientDiscovery.kt:295:54 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'String?'.
+w: file:///home/runner/work/voge-pocket-app/voge-pocket-app/app/src/main/java/dev/zanderp/opencfmoto/ProfileOverride.kt:13:88 This annotation is currently applied to the value parameter only, but in the future it will also be applied to field.
+- To opt in to applying to both value parameter and field, add '-Xannotation-default-target=param-property' to your compiler arguments.
+- To keep applying to the value parameter only, use the '@param:' annotation target.
+
+See https://youtrack.jetbrains.com/issue/KT-73255 for more details.
+w: file:///home/runner/work/voge-pocket-app/voge-pocket-app/app/src/main/java/dev/zanderp/opencfmoto/SimulatorTarget.kt:79:26 'val allNetworks: Array<(out) Network!>' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/voge-pocket-app/voge-pocket-app/app/src/main/java/dev/zanderp/opencfmoto/SpeedVolume.kt:32:5 This annotation is currently applied to the value parameter only, but in the future it will also be applied to field.
+- To opt in to applying to both value parameter and field, add '-Xannotation-default-target=param-property' to your compiler arguments.
+- To keep applying to the value parameter only, use the '@param:' annotation target.
+
+See https://youtrack.jetbrains.com/issue/KT-73255 for more details.
+w: file:///home/runner/work/voge-pocket-app/voge-pocket-app/app/src/main/java/dev/zanderp/opencfmoto/ThemeActivity.kt:67:16 'var statusBarColor: Int' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/voge-pocket-app/voge-pocket-app/app/src/main/java/dev/zanderp/opencfmoto/ThemeActivity.kt:68:16 'var navigationBarColor: Int' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/voge-pocket-app/voge-pocket-app/app/src/main/java/dev/zanderp/opencfmoto/VideoPrefs.kt:16:67 This annotation is currently applied to the value parameter only, but in the future it will also be applied to field.
+- To opt in to applying to both value parameter and field, add '-Xannotation-default-target=param-property' to your compiler arguments.
+- To keep applying to the value parameter only, use the '@param:' annotation target.
+
+See https://youtrack.jetbrains.com/issue/KT-73255 for more details.
+w: file:///home/runner/work/voge-pocket-app/voge-pocket-app/app/src/main/java/dev/zanderp/opencfmoto/VideoPrefs.kt:30:41 This annotation is currently applied to the value parameter only, but in the future it will also be applied to field.
+- To opt in to applying to both value parameter and field, add '-Xannotation-default-target=param-property' to your compiler arguments.
+- To keep applying to the value parameter only, use the '@param:' annotation target.
+
+See https://youtrack.jetbrains.com/issue/KT-73255 for more details.
+w: file:///home/runner/work/voge-pocket-app/voge-pocket-app/app/src/main/java/dev/zanderp/opencfmoto/VideoPrefs.kt:48:55 This annotation is currently applied to the value parameter only, but in the future it will also be applied to field.
+- To opt in to applying to both value parameter and field, add '-Xannotation-default-target=param-property' to your compiler arguments.
+- To keep applying to the value parameter only, use the '@param:' annotation target.
+
+See https://youtrack.jetbrains.com/issue/KT-73255 for more details.
+w: file:///home/runner/work/voge-pocket-app/voge-pocket-app/app/src/main/java/dev/zanderp/opencfmoto/VideoPrefs.kt:67:46 This annotation is currently applied to the value parameter only, but in the future it will also be applied to field.
+- To opt in to applying to both value parameter and field, add '-Xannotation-default-target=param-property' to your compiler arguments.
+- To keep applying to the value parameter only, use the '@param:' annotation target.
+
+See https://youtrack.jetbrains.com/issue/KT-73255 for more details.
+w: file:///home/runner/work/voge-pocket-app/voge-pocket-app/app/src/main/java/dev/zanderp/opencfmoto/VideoPrefs.kt:97:49 This annotation is currently applied to the value parameter only, but in the future it will also be applied to field.
+- To opt in to applying to both value parameter and field, add '-Xannotation-default-target=param-property' to your compiler arguments.
+- To keep applying to the value parameter only, use the '@param:' annotation target.
+
+See https://youtrack.jetbrains.com/issue/KT-73255 for more details.
+
+> Task :app:processGithubReleaseJavaRes
+> Task :app:mergeGithubReleaseJavaResource
+
+> Task :app:compileGithubReleaseJavaWithJavac
+Note: /home/runner/work/voge-pocket-app/voge-pocket-app/app/src/main/java/dev/zanderp/opencfmoto/aa/proto/Control.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :app:mergeGithubReleaseGeneratedProguardFiles
+> Task :app:expandGithubReleaseArtProfileWildcards
+> Task :app:minifyGithubReleaseWithR8
+> Task :app:compileGithubReleaseArtProfile
+> Task :app:convertShrunkResourcesToBinaryGithubRelease
+> Task :app:optimizeGithubReleaseResources
+> Task :app:packageGithubRelease
+> Task :app:assembleGithubRelease
+> Task :app:createGithubReleaseApkListingFileRedirect
+
+[Incubating] Problems report is available at: file:///home/runner/work/voge-pocket-app/voge-pocket-app/build/reports/problems/problems-report.html
+
+BUILD SUCCESSFUL in 3m 24s
+64 actionable tasks: 63 executed, 1 from cache
+Configuration cache entry stored.
