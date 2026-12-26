@@ -1,0 +1,111 @@
+21:12:11 [fake-aa] head unit server on 5277
+21:17:09 [fake-aa] the app connected
+21:17:09 [fake-aa] version request 000100010002
+21:17:09 [fake-aa] TLS ok: TLSv1.2 — auth complete
+21:17:09 [fake-aa] video asked by the app: resolution (1280, 720) margins [0] [140] dpi [160]
+21:17:09 [fake-aa] RESULT service discovery ok, head unit: ['Plancia', 'AA', '2024', 'vogepocket', 'Plancia', 'AA', '1', '0.1.0', 'Plancia']
+21:17:11 [fake-aa] microphone channel open
+21:17:11 [fake-aa] video focus GAIN
+21:17:11 [fake-aa] RESULT streaming 1280x720 test video, 240 frames in loop
+21:17:21 [fake-aa] sent 300 frames, acknowledged 299
+21:17:31 [fake-aa] sent 600 frames, acknowledged 599
+21:17:41 [fake-aa] sent 900 frames, acknowledged 899
+21:17:51 [fake-aa] sent 1200 frames, acknowledged 1199
+21:18:01 [fake-aa] sent 1500 frames, acknowledged 1499
+21:18:11 [fake-aa] sent 1800 frames, acknowledged 1799
+21:18:21 [fake-aa] sent 2100 frames, acknowledged 2099
+21:18:31 [fake-aa] sent 2400 frames, acknowledged 2399
+21:18:41 [fake-aa] sent 2700 frames, acknowledged 2699
+21:18:46 [fake-aa] RESULT new margins from the app: left 0, top 70, right 512, bottom 70 
+21:18:48 [fake-aa] RESULT laid out again in 768 x 580
+21:18:51 [fake-aa] sent 3000 frames, acknowledged 2999
+21:19:01 [fake-aa] sent 3300 frames, acknowledged 3299
+21:19:11 [fake-aa] sent 3600 frames, acknowledged 3599
+21:19:21 [fake-aa] sent 3900 frames, acknowledged 3899
+21:19:23 [fake-aa] RESULT new margins from the app: left 0, top 70, right 0, bottom 70 
+21:19:25 [fake-aa] RESULT laid out again in 1280 x 580
+21:19:31 [fake-aa] sent 4200 frames, acknowledged 4196
+21:19:41 [fake-aa] sent 4500 frames, acknowledged 4499
+21:19:51 [fake-aa] sent 4800 frames, acknowledged 4799
+21:20:01 [fake-aa] sent 5100 frames, acknowledged 5099
+21:20:11 [fake-aa] sent 5400 frames, acknowledged 5399
+21:20:21 [fake-aa] sent 5700 frames, acknowledged 5699
+21:20:31 [fake-aa] sent 6000 frames, acknowledged 5999
+21:20:41 [fake-aa] sent 6300 frames, acknowledged 6299
+21:20:51 [fake-aa] sent 6600 frames, acknowledged 6599
+21:21:01 [fake-aa] sent 6900 frames, acknowledged 6898
+21:21:10 [fake-aa] RESULT new margins from the app: left 0, top 70, right 512, bottom 70 
+21:21:11 [fake-aa] sent 7200 frames, acknowledged 7199
+21:21:12 [fake-aa] RESULT laid out again in 768 x 580
+21:21:21 [fake-aa] sent 7500 frames, acknowledged 7499
+21:21:31 [fake-aa] sent 7800 frames, acknowledged 7799
+21:21:41 [fake-aa] sent 8100 frames, acknowledged 8099
+21:21:42 [fake-aa] RESULT new margins from the app: left 0, top 70, right 0, bottom 70 
+21:21:45 [fake-aa] RESULT laid out again in 1280 x 580
+21:21:51 [fake-aa] sent 8400 frames, acknowledged 8399
+21:22:01 [fake-aa] sent 8700 frames, acknowledged 8699
+21:22:09 [fake-aa] RESULT new margins from the app: left 0, top 70, right 512, bottom 70 
+21:22:11 [fake-aa] sent 9000 frames, acknowledged 8999
+21:22:11 [fake-aa] RESULT laid out again in 768 x 580
+21:22:21 [fake-aa] sent 9300 frames, acknowledged 9299
+21:22:31 [fake-aa] sent 9600 frames, acknowledged 9599
+21:22:41 [fake-aa] sent 9900 frames, acknowledged 9895
+21:22:51 [fake-aa] sent 10200 frames, acknowledged 10197
+21:23:01 [fake-aa] sent 10500 frames, acknowledged 10499
+21:23:11 [fake-aa] sent 10800 frames, acknowledged 10799
+21:23:19 [fake-aa] RESULT new margins from the app: left 0, top 70, right 0, bottom 70 
+21:23:21 [fake-aa] sent 11100 frames, acknowledged 11099
+21:23:22 [fake-aa] RESULT laid out again in 1280 x 580
+21:23:31 [fake-aa] sent 11400 frames, acknowledged 11399
+21:23:41 [fake-aa] sent 11700 frames, acknowledged 11699
+21:23:51 [fake-aa] sent 12000 frames, acknowledged 11996
+21:24:01 [fake-aa] sent 12300 frames, acknowledged 12299
+21:24:11 [fake-aa] sent 12600 frames, acknowledged 12599
+21:24:21 [fake-aa] sent 12900 frames, acknowledged 12899
+21:24:31 [fake-aa] sent 13200 frames, acknowledged 13198
+21:24:41 [fake-aa] sent 13500 frames, acknowledged 13497
+21:24:51 [fake-aa] sent 13800 frames, acknowledged 13796
+21:25:01 [fake-aa] sent 14100 frames, acknowledged 14099
+21:25:11 [fake-aa] sent 14400 frames, acknowledged 14399
+21:25:21 [fake-aa] sent 14700 frames, acknowledged 14697
+21:25:31 [fake-aa] sent 15000 frames, acknowledged 14998
+21:25:41 [fake-aa] sent 15300 frames, acknowledged 15299
+21:25:51 [fake-aa] sent 15600 frames, acknowledged 15599
+21:26:01 [fake-aa] sent 15900 frames, acknowledged 15898
+21:26:11 [fake-aa] sent 16200 frames, acknowledged 16199
+21:26:21 [fake-aa] sent 16500 frames, acknowledged 16499
+21:26:31 [fake-aa] sent 16800 frames, acknowledged 16799
+21:26:41 [fake-aa] sent 17100 frames, acknowledged 17099
+21:26:51 [fake-aa] sent 17400 frames, acknowledged 17399
+21:27:01 [fake-aa] sent 17700 frames, acknowledged 17699
+21:27:11 [fake-aa] sent 18000 frames, acknowledged 17999
+21:27:21 [fake-aa] sent 18300 frames, acknowledged 18299
+21:27:31 [fake-aa] sent 18600 frames, acknowledged 18599
+21:27:41 [fake-aa] sent 18900 frames, acknowledged 18899
+21:27:51 [fake-aa] sent 19200 frames, acknowledged 19196
+21:28:01 [fake-aa] sent 19500 frames, acknowledged 19499
+21:28:11 [fake-aa] sent 19800 frames, acknowledged 19799
+21:28:21 [fake-aa] sent 20100 frames, acknowledged 20099
+21:28:31 [fake-aa] sent 20400 frames, acknowledged 20399
+21:28:41 [fake-aa] sent 20700 frames, acknowledged 20699
+21:28:42 [fake-aa] session over: ConnectionError closed by the app
+21:30:38 [fake-aa] the app connected
+21:30:38 [fake-aa] version request 000100010002
+21:30:38 [fake-aa] TLS ok: TLSv1.2 — auth complete
+21:30:38 [fake-aa] video asked by the app: resolution (1280, 720) margins [0] [140] dpi [160]
+21:30:38 [fake-aa] RESULT service discovery ok, head unit: ['Plancia', 'AA', '2024', 'vogepocket', 'Plancia', 'AA', '1', '0.1.0', 'Plancia']
+21:30:41 [fake-aa] microphone channel open
+21:30:41 [fake-aa] video focus GAIN
+21:30:41 [fake-aa] RESULT streaming 1280x720 test video, 240 frames in loop
+21:30:50 [fake-aa] sent 300 frames, acknowledged 299
+21:31:00 [fake-aa] sent 600 frames, acknowledged 599
+21:31:10 [fake-aa] sent 900 frames, acknowledged 899
+21:31:20 [fake-aa] sent 1200 frames, acknowledged 1199
+21:31:30 [fake-aa] sent 1500 frames, acknowledged 1499
+21:31:40 [fake-aa] sent 1800 frames, acknowledged 1799
+21:31:50 [fake-aa] sent 2100 frames, acknowledged 2099
+21:32:00 [fake-aa] sent 2400 frames, acknowledged 2399
+21:32:10 [fake-aa] sent 2700 frames, acknowledged 2699
+21:32:20 [fake-aa] sent 3000 frames, acknowledged 2999
+21:32:30 [fake-aa] sent 3300 frames, acknowledged 3299
+21:32:40 [fake-aa] sent 3600 frames, acknowledged 3599
