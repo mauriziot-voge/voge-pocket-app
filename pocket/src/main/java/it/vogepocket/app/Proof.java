@@ -136,6 +136,13 @@ final class Proof {
             y += gap;
         }
 
+        /** Small print at the right end of the line just written: the file's fingerprint next to its name. */
+        void beside(String text) {
+            p.setTypeface(mono); p.setTextSize(6.4f); p.setColor(0xFF6B7772);
+            c.drawText(text, W - M - p.measureText(text), y - 3.2f, p);
+            y += 5;
+        }
+
         void head(String text) {
             room(46);
             y += 10;
@@ -180,10 +187,10 @@ final class Proof {
         s.head(n == 1 ? "1 filmato" : n + " filmati");
         for (int i = 0; i < n; i++) {
             JSONObject f = files.getJSONObject(i);
-            s.room(44);
+            s.room(32);
             s.text(("rear".equals(f.optString("cam")) ? "Posteriore" : "Anteriore") + " · " + f.optString("time") + " · " + f.optString("mb"), s.bold, 10, 0xFF1B2420, 0);
-            s.text(f.optString("name"), s.plain, 9.5f, 0xFF3A4541, 0);
-            s.text("SHA-256 " + f.optString("sha"), s.mono, 6.8f, 0xFF6B7772, 6);
+            s.text(f.optString("name"), s.plain, 9, 0xFF3A4541, 0);
+            s.beside("SHA-256 " + f.optString("sha"));
         }
         if (!in.optString("failed").isEmpty()) s.text(in.optString("failed"), s.plain, 9.5f, 0xFF6B7772, 4);
         s.text("Gli orari dei filmati sono quelli dell'orologio della dashcam. L'impronta SHA-256 cambia se un file viene modificato: "

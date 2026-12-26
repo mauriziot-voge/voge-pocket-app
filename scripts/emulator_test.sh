@@ -134,11 +134,11 @@ step "Salva la prova: the dashcam's last clips, while the TFT shows it"
 adb shell input keyevent BACK; sleep 3; tap "Strumenti"; sleep 3; tap "Salva la prova"; sleep 4; shot 50-prova; tap "button:Salva la prova"; sleep 6; shot 51-prova-in-corso
 for i in $(seq 1 45); do sleep 5; adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml > "$OUT/ui.xml"; grep -q "Prova salvata\|Ora e luogo salvati" "$OUT/ui.xml" && break; [ $((i%5)) = 0 ] && shot 52-prova-$i; done
 grep -q "Prova salvata" "$OUT/ui.xml" && echo "OK the proof is saved after about $((i*5)) s" | tee -a "$OUT/steps.txt" || echo "FAILED the proof" | tee -a "$OUT/steps.txt"
-shot 53-prova-salvata; adb shell input swipe 540 1700 540 600 300; sleep 1; shot 54-prova-giu
+shot 53-prova-salvata; adb shell input swipe 540 1700 540 600 300; sleep 1; shot 54-prova-giu; adb shell input swipe 540 1700 540 900 300; sleep 1
 adb shell "ls -lR /sdcard/Download/Plancia/Prove" | tee -a "$OUT/steps.txt"; mkdir -p "$OUT/prove"; adb pull /sdcard/Download/Plancia/Prove "$OUT/prove" >/dev/null 2>&1
 find "$OUT/prove" -name "*.MP4" -exec sha256sum {} \; | sed 's/  .*\//  /' | tee -a "$OUT/steps.txt"; find "$OUT/prove" -name "*.MP4" -delete
 grep -h "PROVA\]" "$OUT/logcat.txt" | cut -c7-19,33-230 | tee -a "$OUT/steps.txt"; tail -1 "$OUT/fake-tft.txt" | tee -a "$OUT/steps.txt"
-tap "button:Condividi"; sleep 3; shot 55-condividi; tap "Scheda e filmati"; sleep 5; shot 56-condividi-android; adb shell input keyevent BACK; sleep 2; app
+tap "button:Condividi"; sleep 3; shot 55-condividi; tap "Scheda e filmati"; sleep 5; shot 56-condividi-android; adb shell input keyevent BACK; sleep 2; tap "button:Scheda PDF"; sleep 6; shot 57-scheda-pdf; adb shell input keyevent BACK; sleep 2; app
 step "screen off for 20 s"
 adb shell input keyevent POWER; sleep 20; tail -2 "$OUT/fake-tft.txt" | tee -a "$OUT/steps.txt"; tail -1 "$OUT/fake-aa.txt" | tee -a "$OUT/steps.txt"; adb shell input keyevent WAKEUP; adb shell wm dismiss-keyguard; sleep 2
 step "stop"

@@ -50,7 +50,7 @@ class BtConnectTrigger : BroadcastReceiver() {
 
     private fun arrived(context: Context, mac: String?, name: String?) {
         // Whether or not the start with the scooter is on: a session already waiting for the TFT can go on at once.
-        val dash = BikeMemory.lastQr(context)?.ssid
+        val dash = (BikeMemory.lastQr(context) ?: SimulatorTarget.fakeQr(context))?.ssid
         val scooter = dash != null && ScooterStart.startsAtOnce(name, dash)
         // Off for more than three minutes: Android Auto has been put to sleep, and after a while nobody looks for the TFT any more.
         val asleep = scooter && AndroidAutoService.isRunning && (AndroidAutoService.isParked || ConnectionState.phase == Phase.ERROR)

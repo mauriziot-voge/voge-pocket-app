@@ -26,14 +26,15 @@ function choose(rec,normal,event){
   const t=rec.at+rec.shift,[a,b]=WINDOWS[rec.off]||WINDOWS[0],from=t+a*MIN,to=t+b*MIN,when=rec.moment+rec.shift,now=Date.now()+rec.shift;
   const near=(x,y)=>Math.abs((x.start+x.end)/2-when)-Math.abs((y.start+y.end)/2-when);
   let list=normal.filter(c=>c.start<=to&&c.end>=from);rec.guess=!list.length&&normal.length>0;
-  if(rec.guess)list=[...normal].sort(near).slice(0,3);
+  let ea=from-MIN,eb=to+MIN;
+  if(rec.guess){list=[...normal].sort(near).slice(0,3);ea=Math.min(...list.map(c=>c.start))-MIN;eb=Math.max(...list.map(c=>c.end))+MIN}
   list=list.filter(c=>c.end+2000<=now||now<c.start);                    // the one being recorded comes later, when it is whole
-  return[...event.filter(c=>c.start<=to+MIN&&c.end>=from-MIN).sort(near),...list.sort(near)].slice(0,PER_CAMERA)}
+  return[...event.filter(c=>c.start<=eb&&c.end>=ea).sort(near),...list.sort(near)].slice(0,PER_CAMERA)}
 
 /* ---------- the work ---------- */
 function newRecord(){const at=Date.now(),d=new Date(at);const day=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());let id=day+' '+pad(d.getHours())+'.'+pad(d.getMinutes()),n=2;while(list.some(x=>x.id===id))id=day+' '+pad(d.getHours())+'.'+pad(d.getMinutes())+' ('+(n++)+')';
   let name='';try{name=(localStorage.getItem('vogePocket26.gName')||'').trim()}catch(_){}
-  return{id:id.replace(/[()]/g,''),at,off,moment:at-off*MIN,vehicle:'SR450X'+(name?' · '+name:''),notes:'',files:[],missed:[],shift:0,place:'',sheet:''}}
+  return{id:id.replace(/[()]/g,''),at,off,moment:at-off*MIN,vehicle:'Voge SR450X'+(name?' · '+name:''),notes:'',files:[],missed:[],shift:0,place:'',sheet:''}}
 function locate(rec){return new Promise(done=>{if(rec.lat!=null||!navigator.geolocation){done();return}const t=setTimeout(done,20000);
   navigator.geolocation.getCurrentPosition(p=>{clearTimeout(t);rec.lat=p.coords.latitude;rec.lon=p.coords.longitude;rec.acc=Math.round(p.coords.accuracy||0);done()},()=>{clearTimeout(t);done()},{enableHighAccuracy:true,timeout:18000,maximumAge:20000})})}
 class Stop extends Error{}
@@ -58,7 +59,7 @@ function left(r){if(!r.queue?.length||r.ms<1500)return'';const rear=r.rec.files.
   const todo=r.queue.reduce((s,[c,cam],i)=>s+(cam==='rear'?R:c.size||F)*(i?1:1-(r.pct||0)),0),min=todo/(r.bytes/r.ms)/MIN;return min<.75?' · meno di un minuto':' · circa '+Math.ceil(min)+' min'}
 async function pause(r,ms){const end=Date.now()+ms;while(Date.now()<end){alive(r);await wait(300)}}
 async function clips(r){
-  const rec=r.rec;r.step=2;draw();let{normal,event}=await read(r);const len=lengthOf(normal),known=new Set(normal.map(c=>c.path));
+  const rec=r.rec;r.step=2;draw();let{normal,event}=await read(r);const len=lengthOf(normal),known=new Set([...normal,...event].map(c=>c.path));
   await pass(r,choose(rec,normal,event));
   /* The minute that matters most may still be in the clip that the dashcam is recording. */
   const when=rec.moment+rec.shift,covered=()=>rec.files.some(f=>f.cam==='front'&&f.start<=when&&f.end>=when-2000);
