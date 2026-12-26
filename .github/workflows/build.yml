@@ -84,6 +84,8 @@ jobs:
           - { id: d, api: 35, gpu: swiftshader_indirect, wv: '', official: 'false', pkg: it.vogepocket.tft }
           - { id: e, api: 35, gpu: swiftshader_indirect, wv: '', official: 'true', pkg: it.vogepocket.app }   # the final app, installed over 3.1.1
           - { id: f, api: 36, gpu: swiftshader_indirect, wv: '', official: 'false', pkg: it.vogepocket.tft, script: scooter_test.sh }   # start by itself, phone locked, Android 16
+          - { id: f2, api: 36, gpu: swiftshader_indirect, wv: '', official: 'false', pkg: it.vogepocket.tft, script: scooter_test.sh }   # the same twice more: what is slow there changes from run to run
+          - { id: f3, api: 36, gpu: swiftshader_indirect, wv: '', official: 'false', pkg: it.vogepocket.tft, script: scooter_test.sh }
           - { id: g, api: 35, gpu: swiftshader_indirect, wv: '', official: 'false', pkg: it.vogepocket.tft, script: camera_test.sh }   # the dashcam beside the map
           - { id: h, api: 36, gpu: swiftshader_indirect, wv: '', official: 'false', pkg: it.vogepocket.tft, script: camera_test.sh, aa: '--deaf' }   # an Android Auto that ignores the new margins
     steps:

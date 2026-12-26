@@ -123,8 +123,34 @@ class TftHome(private val a: AppCompatActivity, private val actions: Actions) {
         }.also { frame.addView(it, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)) }
     }
 
+    private var uncovering = false
+
+    /**
+     * The phone is open again: the page takes the panel's place. First Android gives this window the focus, then the page
+     * is loaded: drawing it for the first time while the TFT is live can hold the interface for seconds on a slow phone, and
+     * with the focus still waiting Android takes the app for frozen and closes it, TFT included (26 Dec 2026 rehearsal).
+     */
     fun uncover() {
-        val c = cover ?: return
+        if (cover == null || uncovering) return
+        uncovering = true
+        val t0 = android.os.SystemClock.elapsedRealtime()
+        main.postDelayed(object : Runnable {
+            override fun run() {
+                val waited = android.os.SystemClock.elapsedRealtime() - t0
+                val c = cover
+                if (c == null || a.isFinishing || a.isDestroyed) { uncovering = false; return }
+                // Locked again meanwhile: the panel stays, and the next opening comes back here.
+                val locked = a.getSystemService(android.app.KeyguardManager::class.java)?.isKeyguardLocked == true
+                val inFront = a.lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)
+                if (locked || (!inFront && waited > 300)) { uncovering = false; return }
+                if (!c.hasWindowFocus() && waited < 2_000) { main.postDelayed(this, 100); return }
+                uncovering = false
+                showPage(c)
+            }
+        }, 250)
+    }
+
+    private fun showPage(c: android.view.View) {
         cover = null
         (c.parent as? ViewGroup)?.removeView(c)
         web.visibility = android.view.View.VISIBLE
