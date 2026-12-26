@@ -113,6 +113,33 @@ final class CameraDvr {
         }
     }
 
+    /** What the dashcam's own clock says, "yyyy-MM-dd HH:mm:ss", or "" if it won't tell. Only reads. */
+    String clock() throws InterruptedIOException {
+        HttpURLConnection request = null;
+        try {
+            request = open(CGI + "?action=get&property=Camera.Preview.MJPEG.TimeStamp.*");
+            if (request.getResponseCode() != HttpURLConnection.HTTP_OK) return "";
+            String text;
+            try (InputStream body = request.getInputStream()) { text = readSmall(body, 8 * 1024); }
+            int[] parts = new int[6];
+            String[] names = {"year", "month", "day", "hour", "minute", "second"};
+            for (int i = 0; i < 6; i++) {
+                Matcher m = Pattern.compile("TimeStamp\\." + names[i] + "\\s*=\\s*(\\d{1,4})", Pattern.CASE_INSENSITIVE).matcher(text);
+                if (!m.find()) return "";
+                parts[i] = Integer.parseInt(m.group(1));
+            }
+            if (parts[0] < 100) parts[0] += 2000;
+            return String.format(Locale.ROOT, "%04d-%02d-%02d %02d:%02d:%02d", parts[0], parts[1], parts[2], parts[3], parts[4], parts[5]);
+        } catch (InterruptedIOException stopped) {
+            if (Thread.currentThread().isInterrupted()) throw stopped;
+            return "";
+        } catch (IOException | RuntimeException silent) {
+            return "";
+        } finally {
+            if (request != null) request.disconnect();
+        }
+    }
+
     List<Clip> list(Folder folder) throws IOException {
         for (String property : folder.properties) {
             LinkedHashMap<String, Clip> found = new LinkedHashMap<>();

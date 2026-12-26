@@ -122,7 +122,7 @@ function render(){
   $('dvrRow').textContent=dv.saved?'Wi‑Fi: '+dv.ssid:'Wi‑Fi da scrivere una volta';
   $('dvrState').textContent=dv.saved?'Salvato: '+dv.ssid+'. L\'app ci entra da sola.':'Serve una volta sola.';
   $('dvrForget').hidden=!dv.saved;$('dvrNeed').hidden=!want;
-  $('askOn').checked=dv.ask!==false;
+  $('askOn').checked=dv.ask!==false;$('mirrorOn').checked=dv.mirror!==false;
   $('sizeCard').hidden=!s.saved;$('sizeText').textContent=live?'Se la cambi adesso, il TFT riparte: ci vogliono circa 10 secondi.':'Con «Piccola» vedi più mappa.';
   $$('#sizeSeg button').forEach(b=>b.classList.toggle('on',b.dataset.size===(s.size||'small')));
   $$('#insetSeg button').forEach(b=>b.classList.toggle('on',b.dataset.top===String(!!dv.top)));
@@ -182,6 +182,7 @@ function warned(go){const on=(S.cam||'aa')!=='aa'||(S.dvr||{}).problem==='moving
 $('nYes').onclick=()=>{const go=ask;call('camNotice',$('nNever').checked);notice(null);if(go)go()};
 $('nNo').onclick=$('nScrim').onclick=()=>notice(null);
 $('askOn').onchange=e=>call('camAsk',e.target.checked);
+$('mirrorOn').onchange=e=>call('camMirror',e.target.checked);
 function view(v){if(v==='aa'||v==='off')call('camera',v);else warned(()=>{if(call('camera',v)===false){want=v;show('dashcam')}})}
 function openDvr(){
   const dv=S.dvr||{};$('dvrSsid').value=dv.ssid||'';$('dvrPwd').value='';$('dvrPwd').placeholder=dv.saved?'Già salvata':'';$('dvrErr').hidden=true;render();

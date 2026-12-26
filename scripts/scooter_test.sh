@@ -82,6 +82,12 @@ adb shell input keyevent SLEEP; sleep 12; phone | tee -a "$OUT/steps.txt"
 echo "scooter on: $(adb shell su 0 am broadcast -n $PKG/dev.zanderp.opencfmoto.BtConnectTrigger -a it.vogepocket.TEST_SCOOTER_ON --ez folded true | tail -1)" | tee -a "$OUT/steps.txt"
 wait_video 70 "D (folded)"; sleep 5; phone | tee -a "$OUT/steps.txt"; adb shell dumpsys activity services $PKG | grep -m3 "isForeground\|foregroundServiceType\|types=" | tee -a "$OUT/steps.txt"
 sleep 20; wait_video 20 "D2 (still running)"; adb shell input keyevent WAKEUP; sleep 3; shot 45-chiuso-avviso; unlock; app; sleep 4; shot 46-aperto; adb shell dumpsys activity services $PKG | grep -m3 "isForeground\|types=" | tee -a "$OUT/steps.txt"
+step "F: a long stop with the app still open: the TFT is off for four minutes, then the scooter is on again, phone locked"
+adb shell input keyevent SLEEP; kill $TFT; sleep 240; grep -h "parked\|parking" "$OUT/logcat.txt" | tail -2 | cut -c7-19,33-200 | tee -a "$OUT/steps.txt"
+echo "process: '$(adb shell pidof $PKG)'" | tee -a "$OUT/steps.txt"; phone | tee -a "$OUT/steps.txt"
+scooter; sleep 2; python3 scripts/fake_voge_dash.py --headless --phone 127.0.0.1 --dump "$OUT/tft2.h264" > "$OUT/fake-tft2.txt" 2>&1 & TFT=$!
+video(){ stat -c %s "$OUT/tft2.h264" 2>/dev/null || echo 0; }
+wait_video 90 "F (after a long stop)"; sleep 5; phone | tee -a "$OUT/steps.txt"; sleep 15; wait_video 20 "F2 (still running)"; unlock; app; sleep 4; shot 47-dopo-la-sosta
 step "E: without «Mostra sopra altre app», locked: a notification to tap"
 app; tap "Scollega"; sleep 65; adb shell appops set $PKG SYSTEM_ALERT_WINDOW deny; adb shell input keyevent HOME; sleep 2; adb shell input keyevent SLEEP; sleep 5
 scooter; sleep 8; adb shell input keyevent WAKEUP; sleep 2; shot 40-avviso
@@ -90,5 +96,5 @@ kill $AA $TFT 2>/dev/null; sleep 2; kill $LC
 grep -h "BT-TRIG\|AUTO\]\|BT trigger\|scooter on\|Background activity\|foreground serv\|startForeground\|location FGS" "$OUT/logcat.txt" | cut -c7-19,33-260 | tee -a "$OUT/steps.txt"
 echo "longest pauses of the interface (frames, 60 = 1 s):" | tee -a "$OUT/steps.txt"; grep "Skipped .* frames" "$OUT/logcat.txt" | grep -E " ($(grep "I OpenCfMoto: \[UI\]" "$OUT/logcat.txt" | awk '{print $3}' | sort -u | paste -sd"|")) " | awk '{split($0,a,"Skipped "); split(a[2],b," "); if(b[1]>=60) print "  "$2, b[1]}' | tee -a "$OUT/steps.txt"
 grep -n "FATAL EXCEPTION\|E AndroidRuntime\|ANR in $PKG" "$OUT/logcat.txt" | head -20 | tee -a "$OUT/steps.txt"
-gzip -f "$OUT/logcat.txt"; truncate -s 0 "$OUT/tft.h264"
+gzip -f "$OUT/logcat.txt"; truncate -s 0 "$OUT/tft.h264" "$OUT/tft2.h264"
 exit 0

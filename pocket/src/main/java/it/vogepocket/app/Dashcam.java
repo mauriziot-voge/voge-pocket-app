@@ -301,6 +301,152 @@ final class Dashcam {
         };
     }
 
+    // ---------- «Salva la prova»: the clips of a moment, both cameras, with their fingerprints ----------
+    /** Rehearsals only: the simulated dashcam, once the page has asked for it. */
+    private volatile String simHost;
+
+    private CameraDvr proofClient() throws IOException {
+        return simHost != null ? DvrNetwork.client(connections.getActiveNetwork(), simHost) : DvrNetwork.client(network());
+    }
+
+    /** Into the dashcam's Wi-Fi, by itself if it can: {ok} or {ok:false, why, error}. */
+    void proofConnect(String callback) {
+        stopLive();
+        start(() -> {
+            String why = "";
+            try { network(); } catch (IOException notThere) { why = Tft.link == null ? "setup" : Tft.link.joinCamera(); }
+            if (why.isEmpty() && Tft.link != null) {
+                simHost = Tft.link.testHost();
+                if (Tft.link.usesCamera()) { Tft.link.releaseCamera(); Thread.sleep(3500); }   // it feeds one screen at a time
+            }
+            note(why.isEmpty() ? "in the dashcam's Wi-Fi" : "no dashcam: " + why);
+            if (why.isEmpty()) { activity.reply(callback, "{\"ok\":true}"); activity.emit("dcNetwork", "{}"); return; }
+            String text;
+            switch (why) {
+                case "setup": text = "Entra tu nel Wi-Fi della dashcam: appena ci sei, riparto da solo."; break;
+                case "pwd": text = "La password salvata per la dashcam non va bene. Entra tu nel suo Wi-Fi: appena ci sei, riparto da solo."; break;
+                case "busy": text = "Il Wi-Fi del telefono è occupato dal TFT. Scollega il TFT e riprova."; break;
+                case "notfound": text = "Il telefono non vede la dashcam. Accendi il quadro, aspetta mezzo minuto e riprova."; break;
+                default: text = "Non riesco a entrare nel Wi-Fi della dashcam. Controlla che il quadro sia acceso, poi riprova o entraci tu.";
+            }
+            try { activity.reply(callback, new JSONObject().put("ok", false).put("why", why).put("error", text).toString()); }
+            catch (org.json.JSONException ignored) { }
+        }, callback);
+    }
+
+    void proofList(String folderName, String callback) {
+        CameraDvr.Folder folder = "event".equals(folderName) ? CameraDvr.Folder.EVENT : CameraDvr.Folder.NORMAL;
+        start(() -> {
+            CameraDvr dvr = proofClient();
+            List<CameraDvr.Clip> result = new ArrayList<>();
+            retryAfterLive(() -> { result.clear(); result.addAll(dvr.list(folder)); });
+            String clock = folder == CameraDvr.Folder.NORMAL ? dvr.clock() : "";
+            long at = System.currentTimeMillis();
+            note(folderName + ": " + result.size() + " clips, newest " + (result.isEmpty() ? "-" : result.get(0).time + " (" + (int) result.get(0).seconds + " s)") + ", dashcam clock " + (clock.isEmpty() ? "not told" : clock));
+            JSONArray out = new JSONArray();
+            try {
+                for (CameraDvr.Clip clip : result) {
+                    clips.put(clip.path(CameraDvr.Camera.FRONT), clip);
+                    if (out.length() < 80) out.put(new JSONObject().put("path", clip.path(CameraDvr.Camera.FRONT)).put("name", clip.name(CameraDvr.Camera.FRONT))
+                            .put("time", clip.time).put("seconds", clip.seconds).put("size", clip.size));
+                }
+                activity.reply(callback, new JSONObject().put("ok", true).put("clips", out).put("clock", clock).put("at", at).toString());
+            } catch (org.json.JSONException e) {
+                activity.reply(callback, error("Elenco non leggibile."));
+            }
+        }, callback);
+    }
+
+    /** For the report that the rider can send: never the place, never the network's name. */
+    private static void note(String text) { Tft.Link link = Tft.link; if (link != null) link.log("[PROVA] " + text); }
+
+    /**
+     * One after the other into Download/Plancia/Prove/[folder]. A clip that can't be copied (the one being recorded, a rear
+     * camera that isn't there) doesn't stop the others. {ok, saved:[{uri,name,cam,size,sha}], failed:[{path,cam,error}], stopped}
+     */
+    void proofSave(String json, String callback) {
+        start(() -> {
+            JSONArray saved = new JSONArray(), failed = new JSONArray();
+            String stopped = "";
+            try {
+                JSONObject request = new JSONObject(json);
+                String folder = Proof.folder(request.getString("folder"));
+                JSONArray jobs = request.getJSONArray("jobs");
+                ContentResolver resolver = activity.getContentResolver();
+                int total = Math.min(jobs.length(), 60);
+                for (int i = 0; i < total; i++) {
+                    CameraDvr.checkCancelled();
+                    JSONObject item = jobs.getJSONObject(i);
+                    String cam = item.optString("cam", "front");
+                    CameraDvr.Camera camera = "rear".equals(cam) ? CameraDvr.Camera.REAR : CameraDvr.Camera.FRONT;
+                    CameraDvr.Clip clip = clips.get(item.getString("path"));
+                    if (clip == null) continue;
+                    String name = clip.name(camera);
+                    int position = i;
+                    long began = SystemClock.elapsedRealtime();
+                    try {
+                        java.security.MessageDigest sha = java.security.MessageDigest.getInstance("SHA-256");
+                        CameraDvr dvr = proofClient();
+                        Uri[] file = new Uri[1];
+                        retryAfterLive(() -> {
+                            sha.reset();
+                            file[0] = DvrDownloads.save(resolver, name, "video/mp4", folder, output -> dvr.copy(clip, camera,
+                                    new java.security.DigestOutputStream(output, sha), progress(position, total, name, cam)));
+                        });
+                        if (!Proof.plays(activity, file[0])) {
+                            resolver.delete(file[0], null, null);
+                            throw new IOException("La dashcam lo stava ancora registrando.");
+                        }
+                        saved.put(new JSONObject().put("uri", file[0].toString()).put("name", name).put("cam", cam)
+                                .put("path", item.getString("path")).put("size", Proof.size(resolver, file[0])).put("sha", Proof.hex(sha.digest())));
+                        note("saved " + name + " in " + (SystemClock.elapsedRealtime() - began) / 1000 + " s");
+                    } catch (InterruptedIOException cancelled) {
+                        if (Thread.currentThread().isInterrupted() || !(cancelled instanceof SocketTimeoutException)) throw cancelled;
+                        failed.put(new JSONObject().put("path", item.getString("path")).put("cam", cam).put("name", name).put("error", message(cancelled)));
+                    } catch (IOException problem) {
+                        note(name + " not saved: " + message(problem));
+                        failed.put(new JSONObject().put("path", item.getString("path")).put("cam", cam).put("name", name).put("error", message(problem)));
+                    }
+                    if (simHost == null) {
+                        try { network(); } catch (IOException gone) { stopped = "La dashcam si è scollegata."; break; }
+                    }
+                }
+            } catch (InterruptedException | InterruptedIOException cancelled) {
+                stopped = "Interrotto.";
+            } catch (org.json.JSONException | java.security.NoSuchAlgorithmException e) {
+                stopped = "Richiesta non valida.";
+            }
+            // Whatever is on the phone by now is worth keeping, however it ended.
+            try { activity.reply(callback, new JSONObject().put("ok", true).put("saved", saved).put("failed", failed).put("stopped", stopped).toString()); }
+            catch (org.json.JSONException ignored) { }
+        }, callback);
+    }
+
+    /** Done with the dashcam: the phone goes back to its own Wi-Fi, unless the TFT needs this one. */
+    void proofDone() { simHost = null; if (Tft.link != null) worker.submit(() -> Tft.link.leaveCamera()); }
+
+    /** The sheet (PDF) of a proof; never cancelled by, nor cancelling, what the dashcam is doing. */
+    void proofSheet(String json, String callback) {
+        new Thread(() -> {
+            try { activity.reply(callback, Proof.sheet(activity, new JSONObject(json))); }
+            catch (Exception e) { activity.reply(callback, error("Scheda non salvata.")); }
+        }, "proof-sheet").start();
+    }
+
+    /** Deletes the files of a proof (only this app's own, one by one). */
+    String proofDelete(String uris) {
+        int gone = 0;
+        try {
+            JSONArray list = new JSONArray(uris);
+            for (int i = 0; i < list.length(); i++) {
+                Uri uri = Uri.parse(list.getString(i));
+                if (!uri.toString().startsWith("content://media/")) continue;
+                try { gone += activity.getContentResolver().delete(uri, null, null); } catch (RuntimeException ignored) { }
+            }
+        } catch (org.json.JSONException e) { return error("Eliminazione non riuscita."); }
+        return "{\"ok\":true,\"count\":" + gone + "}";
+    }
+
     private static Uri findSaved(ContentResolver resolver, String name) {
         String[] projection = {MediaStore.MediaColumns._ID};
         String where = MediaStore.MediaColumns.DISPLAY_NAME + "=? AND " + MediaStore.MediaColumns.RELATIVE_PATH + " IN (?,?) AND "

@@ -677,3 +677,20 @@ html[data-theme=light] .dl-item{background:var(--s1);box-shadow:var(--shadow);bo
 .updt p{font-size:14px;line-height:1.4;color:var(--tx2);margin-top:4px}
 .updb{display:flex;gap:8px;margin-top:12px}.updb .btn{text-decoration:none}
 #updLink{text-decoration:none}
+
+/* «Salva la prova» */
+.row .thumb.icon{display:grid;place-items:center;background:var(--rd-soft);color:var(--rd)}
+.row .thumb.icon svg{width:26px;height:26px}
+.pfs{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-direction:column;gap:12px}
+.pfs li{display:flex;align-items:center;gap:12px;color:var(--mu);font-weight:600;font-size:15px}
+.pfs i{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--s3);font-style:normal;font-size:13px;font-weight:800;flex:none}
+.pfs i svg{width:16px;height:16px}
+.pfs .on{color:var(--tx)}.pfs .on i{background:var(--ac-soft);color:var(--ac-tx);animation:pfp 1.2s ease-in-out infinite alternate}
+.pfs .ok{color:var(--tx2)}.pfs .ok i{background:var(--ac);color:#10160a}
+@keyframes pfp{to{opacity:.45}}
+@media (prefers-reduced-motion:reduce){.pfs .on i{animation:none}}
+.pfw{display:flex;gap:8px;align-items:flex-start;color:var(--tx2);font-size:14px;margin:0 0 12px}.pfw svg{width:18px;height:18px;flex:none;color:var(--ac-tx)}
+#pfDone .notice{margin-bottom:10px}
+.pfl .clip>svg{width:20px;height:20px;color:var(--tx2);flex:none}
+.notice .btn svg{color:inherit;width:20px;height:20px;margin:0}
+#pfWhen button{white-space:nowrap;font-size:13.5px;padding:0 2px}

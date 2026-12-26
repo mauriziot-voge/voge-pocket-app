@@ -225,7 +225,7 @@ renderPark();
   function applyTheme(){const v=theme.value,sysLight=P.native?P.call('systemDark')!==1:mq.matches,chosen=v==='light'||v==='auto'&&sysLight?'light':'dark';document.documentElement.dataset.theme=chosen;P.syncTheme()}
   const t=get('appearanceTheme','dark');theme.value=['dark','light','auto'].includes(t)?t:'dark';applyTheme();
   theme.onchange=()=>{set('appearanceTheme',theme.value);applyTheme();P.toast('Tema salvato')};P.on('uimode',applyTheme);if(mq.addEventListener)mq.addEventListener('change',applyTheme);
-  const names={check:'Parto adesso',assist:'Ho un problema',tools:'Autonomia e costi',library:'Biblioteca SR450X',garage:'Il mio SR450X',report:'Scheda officina',parking:'Dove ho parcheggiato?',timer:'Timer parcheggio',trip:'Trip Lab',duo:'Duo',sunset:'Sunset',memories:'Memories',dashcam:'Dashcam',deadline:'Deadline'};
+  const names={check:'Parto adesso',assist:'Ho un problema',tools:'Autonomia e costi',library:'Biblioteca SR450X',garage:'Il mio SR450X',report:'Scheda officina',parking:'Dove ho parcheggiato?',timer:'Timer parcheggio',trip:'Trip Lab',duo:'Duo',sunset:'Sunset',memories:'Memories',dashcam:'Dashcam',proof:'Salva la prova',deadline:'Deadline'};
   function showFavorite(){quick.hidden=!names[fav.value];$('quickFavoriteText').textContent=names[fav.value]||''}
   const prev=get('homeFavorite','');fav.value=Object.prototype.hasOwnProperty.call(names,prev)?prev:'';showFavorite();fav.onchange=()=>{set('homeFavorite',fav.value);showFavorite();P.toast(fav.value?'Preferito aggiunto in Home':'Preferito rimosso')};
   quick.onclick=()=>{if(names[fav.value])P.navigate(fav.value)};

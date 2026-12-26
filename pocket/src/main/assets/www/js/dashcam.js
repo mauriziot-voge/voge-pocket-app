@@ -25,7 +25,7 @@ function demoEvents(){const d=new Date();d.setHours(18,15,30,0);return[{path:'/S
 
 /* ---------- connection ---------- */
 function status(){if(DEMO)return{connected:true,network:'wifi',dualSupported:true};return P.call('dcStatus')||{connected:false,dualSupported:false,unsupported:!P.native}}
-function renderStatus(){const s=status();st.connected=!!s.connected;$('dcDot').classList.toggle('on',st.connected);
+function renderStatus(){if(window.ProofUI?.busy())return;const s=status();st.connected=!!s.connected;$('dcDot').classList.toggle('on',st.connected);
   $('dcState').textContent=st.connected?'Dashcam collegata':'Dashcam non collegata';
   $('dcStateSub').textContent=st.connected?(s.network==='tft'?'Collegata insieme al TFT: Internet resta sui dati mobili.':s.network==='dual'?'Collegamento rapido attivo: il Wi-Fi di casa resta acceso.':'Il telefono è sul Wi-Fi della dashcam. Internet torna quando ti scolleghi.'):(P.native?'Collega il telefono al Wi-Fi della dashcam.':'Il collegamento funziona nell\'app Android installata.');
   $('dcHelp').hidden=st.connected;$('dcDual').hidden=!s.dualSupported;

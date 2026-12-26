@@ -19,6 +19,7 @@ function render(){
 document.addEventListener('click',e=>{if(e.target.closest('[data-tft]')){e.preventDefault();P.call('tftOpen')}});
 /* The dashcam feeds one screen at a time: ask before taking it away from the TFT. */
 async function freeCam(){
+  if(window.ProofUI?.busy()){P.toast('Sto salvando la prova: aspetta che finisca.');return false}
   const s=read();if(!s||!s.usesCam)return true;
   if(!await P.ask({title:'La dashcam è sul TFT',text:'Manda le immagini a uno schermo alla volta. La tolgo dal TFT e la uso qui? Sul TFT resta Android Auto.',ok:'Usala qui',cancel:'Lasciala sul TFT'}))return false;
   P.call('tftReleaseCam');P.toast('Libero la dashcam…',3200);await new Promise(r=>setTimeout(r,3500));render();return true;

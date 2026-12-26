@@ -24,7 +24,7 @@ object DirectLink {
      * no Wi-Fi list, so this is the only sure moment; and the rider has just asked for the dashcam, so he knows why the
      * TFT goes dark. Android Auto keeps running meanwhile. [done] with true when the dashcam is there.
      */
-    fun fetchDashcam(context: Context, done: (Boolean) -> Unit) {
+    fun fetchDashcam(context: Context, wanted: () -> Boolean = { DvrLive.enabled }, done: (Boolean) -> Unit) {
         val ctx = context.applicationContext
         val qr = BikeMemory.lastQr(ctx)
         if (moving) return
@@ -38,7 +38,7 @@ object DirectLink {
         BikeWifiP2p.stop(LogBus::log)
         Thread({
             Thread.sleep(500)
-            val ok = try { DvrWifi.join(ctx) { !over() && DvrLive.enabled } } catch (e: Exception) { LogBus.log("[LINK] $e"); false }
+            val ok = try { DvrWifi.join(ctx) { !over() && wanted() } } catch (e: Exception) { LogBus.log("[LINK] $e"); false }
             LogBus.log("[LINK] dashcam ${if (ok) "taken" else "not there"}, ${android.os.SystemClock.elapsedRealtime() - t0} ms — back to the dash")
             main.post { back(ctx, qr, ok, 1, t0, done) }
         }, "dashcam-fetch").start()

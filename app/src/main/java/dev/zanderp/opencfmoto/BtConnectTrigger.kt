@@ -51,7 +51,10 @@ class BtConnectTrigger : BroadcastReceiver() {
     private fun arrived(context: Context, mac: String?, name: String?) {
         // Whether or not the start with the scooter is on: a session already waiting for the TFT can go on at once.
         val dash = BikeMemory.lastQr(context)?.ssid
-        if (dash != null && ScooterStart.startsAtOnce(name, dash) && AndroidAutoService.isRunning && BikeWifiP2p.isRejoining) BikeWifiP2p.retryNow()
+        val scooter = dash != null && ScooterStart.startsAtOnce(name, dash)
+        // Off for more than three minutes: Android Auto has been put to sleep, and after a while nobody looks for the TFT any more.
+        val asleep = scooter && AndroidAutoService.isRunning && (AndroidAutoService.isParked || ConnectionState.phase == Phase.ERROR)
+        if (scooter && AndroidAutoService.isRunning && !(asleep && ScooterStart.isOn(context))) BikeWifiP2p.searchAgain()
         var want = AppSettings.btTriggerMac(context)
         if (want == null && mac != null && !AppSettings.btTriggerChosen(context) && looksLikeSavedBike(context, mac, name)) {
             // v2.3: riders believe "connect on Bluetooth" is on but never picked the device (field log
@@ -73,6 +76,15 @@ class BtConnectTrigger : BroadcastReceiver() {
         LogBus.log("[BT-TRIG] trigger device ${name ?: "?"} ($mac) connected · AA service=${AndroidAutoService.isRunning}")
         if (AndroidAutoService.isOrphan) {
             LogBus.log("[BT-TRIG] Android Auto service is up but has no session (left over) — connecting normally")
+        } else if (asleep) {
+            // A stop at work or for dinner is the end of a ride: the same start as with the app closed, because only an app in
+            // front can bring Android Auto and the microphone back with the phone locked. (Until 26 Dec 2026 the session was
+            // woken up without looking for the TFT's Wi-Fi: after 40 minutes nothing would have come of it.)
+            if (!ScooterStart.first()) { LogBus.log("[BT-TRIG] already starting — ignored"); return }
+            LogBus.log("→ BT trigger: ${name ?: mac} connected — the scooter is on again after a long stop, starting Connect")
+            val pending = goAsync()
+            launchConnect(context.applicationContext, "scooter on again") { pending.finish() }
+            return
         } else if (AndroidAutoService.isRunning) {
             // v2: within 20 min of switching off, the service is still up and parked — it used to
             // swallow the trigger here. The dash's Bluetooth means the bike is on: resume now.

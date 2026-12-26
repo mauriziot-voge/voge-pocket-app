@@ -10,7 +10,10 @@ parts:
     DvrDownloads) comes from Voge DVR Studio 0.3, which adapts code from
     RidePasca 0.6.3, RideScreen AA and OpenCfMoto, credited below.
   - Android Auto and the dashcam on the TFT (module app), a modified version of
-    RidePasca 0.6.4 (commit 75f54d0, 21 December 2026), credited below. Changes
+    RidePasca 0.6.4 (commit 75f54d0, 21 December 2026), credited below. The
+    rear camera flipped like a mirror, the time over the full-screen camera and
+    the silence before the connection chime follow RidePasca 0.6.5 (commit
+    08a5a42, 25 December 2026). Changes
     made in December 2026: new home, guided setup, help and licence screens
     (assets/tft, TftHome.kt); Plancia name, icon, colours and fonts; Italian
     texts; intercom microphones; dashcam views, their Wi-Fi and the link that

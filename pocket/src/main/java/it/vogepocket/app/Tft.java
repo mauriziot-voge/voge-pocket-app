@@ -18,6 +18,13 @@ public final class Tft {
         boolean busy();
         /** Back to Android Auto alone on the TFT; the dashcam's Wi-Fi stays. */
         void releaseCamera();
+        /** Into the dashcam's Wi-Fi with what is saved, nothing on the TFT. Blocking; "" when in, else the reason. */
+        String joinCamera() throws InterruptedException;
+        void leaveCamera();
+        /** A line in the report that the rider can send. */
+        void log(String line);
+        /** Rehearsals only: the simulated dashcam's address, or null. */
+        String testHost();
         /** JSON: on (the rider wants the spot saved by itself) and, if there is one, lat, lon, accuracy, time. */
         String autoPark();
         void setAutoPark(boolean on);

@@ -226,7 +226,7 @@ class TftHome(private val a: AppCompatActivity, private val actions: Actions) {
             .put("bike", BikeMemory.lastBikeName(a).orEmpty())
             .put("cam", DvrLive.shownName())
             .put("dvr", JSONObject().put("wifi", DvrWifi.state.name).put("ssid", DvrWifi.ssid(a)).put("saved", DvrWifi.configured(a))
-                .put("why", DvrWifi.why).put("problem", DvrLive.problem).put("both", DvrBoth.known(a)).put("trying", DvrBoth.trying).put("on", DvrLive.enabled).put("top", DvrLive.insetTop(a)).put("ask", !DvrLive.noticeOff(a)))
+                .put("why", DvrWifi.why).put("problem", DvrLive.problem).put("both", DvrBoth.known(a)).put("trying", DvrBoth.trying).put("on", DvrLive.enabled).put("top", DvrLive.insetTop(a)).put("mirror", DvrLive.rearMirror(a)).put("ask", !DvrLive.noticeOff(a)))
             .put("size", TftSize.get(a).id)
             .put("wedged", AaVideoBridge.husWedged && !AaVideoBridge.aaDecoding)
             .put("noNet", DvrWifi.stealsInternet(a))
@@ -411,6 +411,8 @@ class TftHome(private val a: AppCompatActivity, private val actions: Actions) {
             if (never == "true") DvrLive.setNoticeOff(a, true)
             push()
         }
+
+        @JavascriptInterface fun camMirror(on: String) = ui { DvrLive.setRearMirror(a, on == "true"); push() }
 
         @JavascriptInterface fun camAsk(on: String) = ui { DvrLive.setNoticeOff(a, on != "true"); push() }
 

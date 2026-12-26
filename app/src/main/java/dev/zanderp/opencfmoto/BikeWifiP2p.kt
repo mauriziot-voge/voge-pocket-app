@@ -126,6 +126,13 @@ object BikeWifiP2p {
     private val hurry = java.util.concurrent.Semaphore(0)
     /** The scooter has just been switched on (its Bluetooth says so): no need to wait for the next attempt's turn. */
     fun retryNow() { if (rejoining) hurry.release() }
+    /** The same, also when the search has been given up after [REJOIN_FOR_MS]: a session left waiting goes on by itself. */
+    fun searchAgain() {
+        if (rejoining) { hurry.release(); return }
+        if (connected || lastJoin == null) return
+        LogBus.log("$TAG the scooter is on again after a long time: looking for the dash again")
+        startRejoin(LogBus::log); hurry.release()
+    }
 
     /**
      * Ignition off and on again: the group disappears, and until version 0.2 nobody asked to join the new one (22 Dec

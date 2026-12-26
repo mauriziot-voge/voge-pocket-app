@@ -181,6 +181,14 @@ object DvrLive {
         if (cam != null) AaVideoBridge.pipeline?.setCameraLayout(view.ordinal, top)
     }
 
+    /** The rear camera on the TFT like a rear-view mirror (default), or as the dashcam records it. */
+    fun rearMirror(ctx: Context) = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean("rearMirror", true)
+    fun setRearMirror(ctx: Context, on: Boolean) {
+        ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean("rearMirror", on).apply()
+        log("[CAM] rear camera as a mirror: $on")
+        AaVideoBridge.pipeline?.setRearMirror(on)
+    }
+
     fun showNamed(ctx: Context, name: String): Boolean = when (name) {
         "front" -> show(ctx, Cam.FRONT)
         "rear" -> show(ctx, Cam.REAR)
@@ -228,6 +236,7 @@ object DvrLive {
     /** The label in the corner of the dash: which camera, and whether it is still connecting. */
     private fun setLabel(ctx: Context, pipe: VideoPipeline, which: Cam) {
         pipe.setCameraLayout(view.ordinal, insetTop(ctx))
+        pipe.setRearMirror(rearMirror(ctx))
         pipe.setCameraSide(which.ordinal)
         val name = ctx.getString(if (which == Cam.FRONT) R.string.dvr_cam_label_front else R.string.dvr_cam_label_rear)
         pipe.setCameraLabel(name, ctx.getString(R.string.dvr_cam_label_connecting, name))

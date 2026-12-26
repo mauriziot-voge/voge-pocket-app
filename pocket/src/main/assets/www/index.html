@@ -176,6 +176,7 @@
   </div></div>
   <div class="group"><h3>Dashcam</h3><div class="card list">
     <button class="row" data-go="dashcam" type="button"><span class="thumb"><img src="art/sunset.webp" alt="" style="object-position:50% 60%"></span><span class="txt"><strong>Dashcam SR450X</strong><small>Diretta, archivio, download e Studio video</small></span><svg class="chev"><use href="#i-chev"/></svg></button>
+    <button class="row" data-go="proof" type="button"><span class="thumb icon"><svg><use href="#i-shield"/></svg></span><span class="txt"><strong>Salva la prova</strong><small>Dopo un incidente: ultimi filmati, ora e luogo</small></span><svg class="chev"><use href="#i-chev"/></svg></button>
   </div></div>
   <div class="group"><h3>Prima di partire</h3><div class="card list">
     <button class="row" data-go="check" type="button"><span class="thumb"><img src="art/check.webp" alt=""></span><span class="txt"><strong>Parto adesso</strong><small>Check interattivo in un minuto</small></span><svg class="chev"><use href="#i-chev"/></svg></button>
@@ -203,6 +204,36 @@
     <button class="row" data-go="settings" type="button"><span class="thumb"><img src="art/settings.webp" alt=""></span><span class="txt"><strong>Impostazioni</strong><small>Tema, profilo, backup e informazioni</small></span><svg class="chev"><use href="#i-chev"/></svg></button>
   </div></div>
   <div class="foot">Progetto indipendente di «Possessori Voge Sfida SR450X Italia». Nessuna affiliazione tecnica ufficiale con Voge. Sul TFT l'app mostra solo immagini: non interviene sul veicolo e non fa diagnosi. Priorità al manuale del mezzo, agli avvisi ufficiali e al personale qualificato.</div>
+</section>
+
+<!-- ============ SALVA LA PROVA ============ -->
+<section class="screen" id="proof" data-title="Salva la prova">
+  <div class="sbar"><button class="iconbtn" data-back type="button" aria-label="Indietro"><svg><use href="#i-back"/></svg></button><span class="stitle">Salva la prova</span></div>
+  <div class="hero" style="--fp:50% 62%"><img src="art/sunset.webp" alt=""><div class="hcopy"><div class="eyebrow">Dopo un incidente</div><h1>Salva la <b>prova</b></h1><p>Gli ultimi filmati della dashcam, davanti e dietro, con ora e luogo. Sul telefono, prima che vengano sovrascritti.</p></div></div>
+  <div class="stack" style="margin-top:14px">
+    <div class="card" id="pfAsk">
+      <div class="notice danger" style="align-items:center"><svg><use href="#i-warn"/></svg><span style="flex:1"><b>Ci sono feriti?</b> Prima chiama il 112.</span><a class="btn sos sm" href="tel:112"><svg><use href="#i-phone"/></svg>112</a></div>
+      <h2 style="margin:18px 0 10px">Quando è successo?</h2>
+      <div class="seg" id="pfWhen"><button class="on" data-v="0" type="button">Adesso</button><button data-v="5" type="button">5 min fa</button><button data-v="10" type="button">10 min fa</button><button data-v="30" type="button">30 min fa</button></div>
+      <button class="btn pri block" type="button" id="pfGo" style="margin-top:14px;min-height:60px;font-size:18px"><svg><use href="#i-shield"/></svg>Salva la prova</button>
+      <p class="hint" style="margin-top:12px">Tieni il quadro acceso e l'app aperta: senza corrente la dashcam si spegne.</p>
+    </div>
+    <div class="card" id="pfRun" hidden>
+      <div class="chead"><div class="cico"><svg><use href="#i-shield"/></svg></div><div class="grow"><h2>Salvo la prova</h2><p>Lascia il quadro acceso e l'app aperta.</p></div></div>
+      <ol class="pfs" id="pfSteps"></ol>
+      <p class="status" id="pfNow"></p>
+      <div class="progress" style="margin-top:12px"><i id="pfBar"></i></div>
+      <div class="btn-grid" id="pfFix" style="margin-top:14px" hidden><button class="btn pri" type="button" id="pfWifi"><svg><use href="#i-wifi"/></svg>Apri il Wi‑Fi</button><button class="btn soft" type="button" id="pfRetry"><svg><use href="#i-refresh"/></svg>Riprova</button></div>
+      <button class="btn ghost block" type="button" id="pfStop" style="margin-top:14px">Interrompi</button>
+    </div>
+    <div class="card" id="pfDone" hidden></div>
+    <div class="card" id="pfOld" hidden>
+      <div class="chead"><div class="cico"><svg><use href="#i-folder"/></svg></div><div class="grow"><h2>Prove salvate</h2><p>Restano su questo telefono finché non le elimini.</p></div></div>
+      <div class="list" id="pfList"></div>
+    </div>
+    <div class="notice info"><svg><use href="#i-info"/></svg><span>I file sono in <b>Download/Plancia/Prove</b>. Consegnali a polizia, assicurazione o avvocato. Se vuoi pubblicarli, prima copri targhe e volti con lo Studio.</span></div>
+    <button class="btn ghost block" type="button" data-go="dashcam"><svg><use href="#i-film"/></svg>Cerca nell'archivio della dashcam</button>
+  </div>
 </section>
 
 <!-- ============ DASHCAM ============ -->
@@ -234,6 +265,8 @@
       <h2>Dashcam sul TFT</h2><p id="dcTftText"></p>
       <button class="btn soft block" type="button" data-tft style="margin-top:14px"><svg><use href="#i-tft"/></svg>Android Auto sul TFT</button>
     </div>
+
+    <div class="card list"><button class="row" data-go="proof" type="button"><span class="thumb icon"><svg><use href="#i-shield"/></svg></span><span class="txt"><strong>Salva la prova</strong><small>Dopo un incidente: ultimi filmati, ora e luogo</small></span><svg class="chev"><use href="#i-chev"/></svg></button></div>
 
     <div class="card" id="dcArchiveCard">
       <div class="chead"><div class="cico"><svg><use href="#i-film"/></svg></div><div class="grow"><h2>Archivio della dashcam</h2><p>I filmati sulla microSD, raggruppati per viaggio.</p></div></div>
@@ -405,6 +438,7 @@
       <a class="btn sos block" href="tel:112"><svg><use href="#i-phone"/></svg>SOS 112</a>
       <p class="small" style="color:rgba(255,255,255,.7);margin:10px 0 0;text-align:center">Apre il telefono per chiamare i soccorsi</p>
     </div>
+    <div class="card list"><button class="row" data-go="proof" type="button"><span class="thumb icon"><svg><use href="#i-shield"/></svg></span><span class="txt"><strong>Salva la prova</strong><small>Dopo un incidente: ultimi filmati, ora e luogo</small></span><svg class="chev"><use href="#i-chev"/></svg></button></div>
     <div class="card">
       <div class="chead"><div class="cico" style="background:var(--bl-soft);color:var(--bl)"><svg><use href="#i-gps"/></svg></div><div class="grow"><h2>La mia posizione</h2><p>Rilevazione solo su richiesta. Comunica anche riferimenti stradali. Non è inviata automaticamente al 112.</p></div></div>
       <div class="btn-grid"><button class="btn pri" type="button" id="rGps"><svg><use href="#i-gps"/></svg>Rileva GPS</button><button class="btn ghost" type="button" id="rCopy" disabled><svg><use href="#i-copy"/></svg>Copia</button></div>
@@ -759,6 +793,7 @@
 <script src="js/deadline.js"></script>
 <script src="js/tft.js"></script>
 <script src="js/dashcam.js"></script>
+<script src="js/proof.js"></script>
 <script src="js/welcome.js"></script>
 </body>
 </html>

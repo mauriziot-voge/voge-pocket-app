@@ -1233,8 +1233,11 @@ class MainActivity : AppCompatActivity() {
         if (intent?.getBooleanExtra(EXTRA_BT_TRIGGER, false) != true) return
         intent.removeExtra(EXTRA_BT_TRIGGER)
         BtConnectTrigger.clearNotification(this)
-        if (AndroidAutoService.isRunning && !AndroidAutoService.isOrphan) return
-        if (ConnectionState.phase.busy ||
+        // Asleep since a long stop: its session goes on from here, like a new one.
+        val asleep = AndroidAutoService.isRunning && (AndroidAutoService.isParked || ConnectionState.phase == Phase.ERROR)
+        if (AndroidAutoService.isRunning && !AndroidAutoService.isOrphan && !asleep) return
+        if (asleep) AndroidAutoService.notifyForegroundResuming()
+        else if (ConnectionState.phase.busy ||
             ConnectionState.phase == Phase.STREAMING ||
             ConnectionState.phase == Phase.MIRRORING
         ) return

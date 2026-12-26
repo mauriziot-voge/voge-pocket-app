@@ -144,6 +144,34 @@ final class Bridge {
         });
     }
 
+    /** Several files at once, e.g. the sheet of a proof and its clips. */
+    @JavascriptInterface public void shareUris(String json, String mime) {
+        java.util.ArrayList<Uri> list = new java.util.ArrayList<>();
+        try {
+            org.json.JSONArray all = new org.json.JSONArray(json);
+            for (int i = 0; i < all.length() && i < 60; i++) if (all.getString(i).startsWith("content://")) list.add(Uri.parse(all.getString(i)));
+        } catch (org.json.JSONException e) { return; }
+        if (list.isEmpty()) return;
+        activity.runOnUiThread(() -> {
+            Intent send = new Intent(Intent.ACTION_SEND_MULTIPLE);
+            send.setType(mime == null || mime.isEmpty() ? "*/*" : mime);
+            send.putParcelableArrayListExtra(Intent.EXTRA_STREAM, list);
+            android.content.ClipData clip = android.content.ClipData.newRawUri("", list.get(0));
+            for (int i = 1; i < list.size(); i++) clip.addItem(new android.content.ClipData.Item(list.get(i)));
+            send.setClipData(clip);
+            send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            activity.startActivity(Intent.createChooser(send, "Condividi"));
+        });
+    }
+
+    @JavascriptInterface public void viewUri(String uri, String mime) {
+        if (uri == null || !uri.startsWith("content://")) return;
+        activity.runOnUiThread(() -> {
+            try { activity.startActivity(new Intent(Intent.ACTION_VIEW).setDataAndType(Uri.parse(uri), mime).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)); }
+            catch (android.content.ActivityNotFoundException none) { shareUri(uri, mime); }
+        });
+    }
+
     @JavascriptInterface public void printPage(String title) {
         activity.runOnUiThread(() -> {
             PrintManager printer = activity.getSystemService(PrintManager.class);
@@ -337,6 +365,12 @@ final class Bridge {
     @JavascriptInterface public void dcConnectDual(String ssid, String password, String callback) { activity.runOnUiThread(() -> activity.dashcam.connectDual(ssid, password, callback)); }
     @JavascriptInterface public void dcList(String folder, String callback) { activity.dashcam.list(folder, callback); }
     @JavascriptInterface public void dcDownload(String jobs, String callback) { activity.dashcam.download(jobs, callback); }
+    @JavascriptInterface public void proofConnect(String callback) { activity.runOnUiThread(() -> activity.dashcam.proofConnect(callback)); }
+    @JavascriptInterface public void proofList(String folder, String callback) { activity.dashcam.proofList(folder, callback); }
+    @JavascriptInterface public void proofSave(String json, String callback) { activity.dashcam.proofSave(json, callback); }
+    @JavascriptInterface public void proofSheet(String json, String callback) { activity.dashcam.proofSheet(json, callback); }
+    @JavascriptInterface public void proofDone() { activity.dashcam.proofDone(); }
+    @JavascriptInterface public String proofDelete(String uris) { return activity.dashcam.proofDelete(uris); }
     @JavascriptInterface public void dcCancel() { activity.dashcam.cancel(); }
     @JavascriptInterface public String dcSaved() { return activity.dashcam.saved(); }
     @JavascriptInterface public String dcDelete(String id) { return activity.dashcam.delete(id); }

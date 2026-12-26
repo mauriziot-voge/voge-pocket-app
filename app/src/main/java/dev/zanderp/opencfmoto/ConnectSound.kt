@@ -23,6 +23,7 @@ object ConnectSound {
     private const val PREFS = "connect_sound"
     private const val KEY_ON = "on"
     private const val RATE = 44_100
+    private const val LEAD_MS = 800
     private const val LOST_GRACE_MS = 4_000L
 
     @Volatile private var app: Context? = null
@@ -88,9 +89,12 @@ object ConnectSound {
         val segs = if (up) style.up else style.down
         Thread {
             try {
-                val total = segs.sumOf { RATE * (it.ms + it.gapMs) / 1000 }
+                // An intercom wakes its audio link only when a sound begins, and loses the first half second: some silence
+                // goes ahead of the chime (idea credited in NOTICE).
+                val lead = RATE * LEAD_MS / 1000
+                val total = lead + segs.sumOf { RATE * (it.ms + it.gapMs) / 1000 }
                 val pcm = ShortArray(total)
-                var i = 0
+                var i = lead
                 for (sg in segs) {
                     val per = RATE * sg.ms / 1000
                     var phase = 0.0

@@ -403,6 +403,8 @@ class VideoPipeline(
     /** How the camera shares the dash with Android Auto (DvrLive.View), and in which corner the inset goes. */
     fun setCameraLayout(layout: Int, insetTop: Boolean) { aaCompositor?.setCameraLayout(layout, insetTop) }
     fun setCameraSide(side: Int) { aaCompositor?.setCameraSide(side) }
+    /** The rear camera flipped left to right, like a rear-view mirror. */
+    fun setRearMirror(on: Boolean) { aaCompositor?.setRearMirror(on) }
     /** See [AaCompositor.setCameraState]. */
     fun setCameraState(state: Int) { aaCompositor?.setCameraState(state) }
     /** What Android Auto has to leave empty on its right for the camera's column (0: nothing). */

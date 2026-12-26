@@ -419,6 +419,29 @@ class AaCompositor(private val log: (String) -> Unit) {
         return out
     }
 
+    /**
+     * The rear camera like a rear-view mirror: who overtakes on the left is seen on the left. Idea and method (a flip
+     * of the texture's matrix) are credited in NOTICE. Recordings aren't touched.
+     */
+    @Volatile private var rearMirror = true
+    private val flipped = FloatArray(16)
+    private val flipX = FloatArray(16).also { Matrix.setIdentityM(it, 0); Matrix.translateM(it, 0, 1f, 0f, 0f); Matrix.scaleM(it, 0, -1f, 1f, 1f) }
+    fun setRearMirror(on: Boolean) { rearMirror = on }
+    /** [matrix] as it is for the front camera, flipped left to right for the rear one. */
+    private fun seen(side: Int, matrix: FloatArray): FloatArray {
+        if (side != 1 || !rearMirror) return matrix
+        Matrix.multiplyMM(flipped, 0, matrix, 0, flipX, 0)
+        return flipped
+    }
+
+    private val clockFmt = java.text.SimpleDateFormat("HH:mm", java.util.Locale.ITALY)
+    /** The time, top right: with the camera on the whole dash there is no other clock to look at. */
+    private fun drawClock() {
+        val v = visible(); val m = maxOf(8, canvasH / 40)
+        val t = tag(clockFmt.format(java.util.Date()), canvasH) ?: return
+        drawTex(t.tex, v[0] + v[2] - m - t.w, v[1] + m, t.w, t.h, blend = true, fromGl = false)
+    }
+
     private fun bindVideoQuad(tex: Int = camTexId, matrix: FloatArray = camMatrix) {
         GLES20.glUseProgram(program)
         quad.position(0)
@@ -458,7 +481,7 @@ class AaCompositor(private val log: (String) -> Unit) {
             GLES20.glFramebufferTexture2D(GLES20.GL_FRAMEBUFFER, GLES20.GL_COLOR_ATTACHMENT0, GLES20.GL_TEXTURE_2D, sideTex[side], 0)
             GLES20.glDisable(GLES20.GL_SCISSOR_TEST)
             GLES20.glViewport(0, 0, w, h)
-            bindVideoQuad(tex, matrix)
+            bindVideoQuad(tex, seen(side, matrix))
             val src = fromW.toFloat() / fromH; val pane = w.toFloat() / h
             if (src > pane) GLES20.glUniform2f(uCrop, pane / src, 1f) else GLES20.glUniform2f(uCrop, 1f, src / pane)
             drawVideoQuad()
@@ -500,11 +523,16 @@ class AaCompositor(private val log: (String) -> Unit) {
 
     /** A label over the picture; the last few texts stay in memory. */
     private fun drawTag(text: String, x: Int, y: Int, size: Int) {
+        val t = tag(text, size) ?: return
+        drawTex(t.tex, x, y, t.w, t.h, blend = true, fromGl = false)
+    }
+
+    private fun tag(text: String, size: Int): Tag? {
         val key = "$size|$text"
-        val t = tags.remove(key) ?: (buildCameraLabel(text, size) ?: return).let { b -> Tag(upload(b), b.width, b.height).also { b.recycle() } }
+        val t = tags.remove(key) ?: (buildCameraLabel(text, size) ?: return null).let { b -> Tag(upload(b), b.width, b.height).also { b.recycle() } }
         tags[key] = t
         while (tags.size > 12) { val old = tags.keys.first(); tags.remove(old)?.let { GLES20.glDeleteTextures(1, intArrayOf(it.tex), 0) } }
-        drawTex(t.tex, x, y, t.w, t.h, blend = true, fromGl = false)
+        return t
     }
 
     private var shadeTex = 0
@@ -554,7 +582,7 @@ class AaCompositor(private val log: (String) -> Unit) {
         box(x, y, w, h, 0.05f, 0.07f, 0.065f)
         if (camState == CAM_LIVE && camHas && camTexId != 0) {
             GLES20.glViewport(x, canvasH - y - h, w, h)
-            bindVideoQuad()
+            bindVideoQuad(matrix = seen(camSide, camMatrix))
             GLES20.glUniform2f(uCrop, 1f, 1f)
             drawVideoQuad()
             if (!live) shade(x, y, w, h)
@@ -631,6 +659,7 @@ class AaCompositor(private val log: (String) -> Unit) {
             if ((k == camSide || (k == 1 && cam2Shown)) && age < 1200) { box(x, y + h - 4, w, 4, 0.77f, 0.94f, 0.23f); drawTag(name, x + 10, y + 10, canvasH * 4 / 5) }
             else { shade(x, y, w, h); drawTag("$name · ${maxOf(1L, age / 1000)} s fa", x + 10, y + 10, canvasH * 4 / 5) }
         }
+        drawClock()
     }
 
     /** The camera frame (or black while it connects), aspect-fit into ([rx],[ry],[rw],[rh]) of the current target. */
@@ -640,6 +669,7 @@ class AaCompositor(private val log: (String) -> Unit) {
         drawCameraVideo(rx, ry, rw, rh)
         if (camHas && !camFresh() && rw == visible()[2]) shade(rx, canvasH - ry - rh, rw, rh)
         drawCameraLabel(rx, ry, rw, rh)
+        if (rw == visible()[2]) drawClock()
     }
 
     private fun drawCameraVideo(rx: Int, ry: Int, rw: Int, rh: Int) {
@@ -656,7 +686,7 @@ class AaCompositor(private val log: (String) -> Unit) {
         quad.position(2)
         GLES20.glVertexAttribPointer(aTexCoord, 2, GLES20.GL_FLOAT, false, 16, quad)
         GLES20.glEnableVertexAttribArray(aTexCoord)
-        GLES20.glUniformMatrix4fv(uTexMatrix, 1, false, camMatrix, 0)
+        GLES20.glUniformMatrix4fv(uTexMatrix, 1, false, seen(camSide, camMatrix), 0)
         GLES20.glUniform2f(uCrop, 1f, 1f)
         GLES20.glActiveTexture(GLES20.GL_TEXTURE0)
         GLES20.glBindTexture(GLES11Ext.GL_TEXTURE_EXTERNAL_OES, camTexId)

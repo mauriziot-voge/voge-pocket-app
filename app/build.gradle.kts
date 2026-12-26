@@ -27,8 +27,8 @@ android {
         manifestPlaceholders["appIconRound"] = if (official) "@mipmap/ic_launcher_round" else "@mipmap/ic_prova_round"
         minSdk = 29
         targetSdk = 36
-        versionCode = 20
-        versionName = if (official) "4.0" else "4.0 prova 7"
+        versionCode = 21
+        versionName = if (official) "4.0" else "4.0 prova 8"
 
         // Default OpenRouteService key used when the rider hasn't entered their own. Supply it via
         // `-PorsApiKey=...`, an `orsApiKey` in gradle.properties, or the ORS_API_KEY env var so the
@@ -67,6 +67,8 @@ android {
         // where run-as can't set them). Empty in every real build, so the simulator stays off.
         val simIp = (project.findProperty("simIp") as String?)?.trim().orEmpty()
         buildConfigField("String", "SIM_IP", "\"$simIp\"")
+        manifestPlaceholders["netConfig"] = if (simIp.isEmpty()) "@xml/network_security_config" else "@xml/network_security_config_sim"
+        if (simIp.isNotEmpty()) sourceSets.getByName("main").res.srcDir("src/sim/res")
 
     }
 

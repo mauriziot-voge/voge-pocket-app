@@ -48,7 +48,11 @@ final class DvrNetwork {
     }
 
     static CameraDvr client(Network network) {
-        return new CameraDvr(URI.create("http://" + CameraDvr.HOST + "/"),
+        return client(network, CameraDvr.HOST);
+    }
+
+    static CameraDvr client(Network network, String host) {
+        return new CameraDvr(URI.create("http://" + host + "/"),
                 url -> (HttpURLConnection) network.openConnection(url, Proxy.NO_PROXY));
     }
 }
