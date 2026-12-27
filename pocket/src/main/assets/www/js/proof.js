@@ -42,7 +42,7 @@ const alive=r=>{if(run!==r||r.stop)throw new Stop()};
 async function copy(r,c,cam){alive(r);const rec=r.rec;if(rec.files.some(f=>f.path===c.path&&f.cam===cam))return'';
   r.now=c;r.cam=cam;r.pct=0;r.began=Date.now();draw();
   const a=await P.invoke('proofSave',JSON.stringify({folder:rec.id,jobs:[{path:c.path,cam}]}));
-  const f=(a.saved||[])[0];if(f){r.bytes+=f.size||0;r.ms+=Date.now()-r.began;rec.missed=rec.missed.filter(m=>!(m.path===c.path&&m.cam===cam));rec.files.push({uri:f.uri,name:f.name,cam,path:c.path,start:c.start,end:c.end,size:f.size,sha:f.sha,event:!!c.event});store(rec);draw()}
+  const f=(a.saved||[])[0];if(f){r.bytes+=f.size||0;r.ms+=Date.now()-r.began;rec.missed=rec.missed.filter(m=>!(m.path===c.path&&m.cam===cam));rec.files.push({uri:f.uri,name:f.name,cam,path:c.path,start:c.start,end:c.end,size:f.size,sha:f.sha,event:!!c.event,part:r.began+rec.shift<c.start+(r.len||0)-1000});store(rec);draw()}
   if(a.stopped)throw a.stopped==='Interrotto.'?new Stop():new Error(a.stopped);
   return f?'':((a.failed||[])[0]?.error||'Filmato non copiato.')}
 async function read(r){alive(r);const n=await P.invoke('proofList','normal');alive(r);let e={clips:[]};try{e=await P.invoke('proofList','event')}catch(_){}alive(r);
@@ -59,7 +59,7 @@ function left(r){if(!r.queue?.length||r.ms<1500)return'';const rear=r.rec.files.
   const todo=r.queue.reduce((s,[c,cam],i)=>s+(cam==='rear'?R:c.size||F)*(i?1:1-(r.pct||0)),0),min=todo/(r.bytes/r.ms)/MIN;return min<.75?' · meno di un minuto':' · circa '+Math.ceil(min)+' min'}
 async function pause(r,ms){const end=Date.now()+ms;while(Date.now()<end){alive(r);await wait(300)}}
 async function clips(r){
-  const rec=r.rec;r.step=2;draw();let{normal,event}=await read(r);const len=lengthOf(normal),known=new Set([...normal,...event].map(c=>c.path));
+  const rec=r.rec;r.step=2;draw();let{normal,event}=await read(r);const len=r.len=lengthOf(normal),known=new Set([...normal,...event].map(c=>c.path));
   await pass(r,choose(rec,normal,event));
   /* The minute that matters most may still be in the clip that the dashcam is recording. */
   const when=rec.moment+rec.shift,covered=()=>rec.files.some(f=>f.cam==='front'&&f.start<=when&&f.end>=when-2000);
@@ -91,7 +91,7 @@ async function sheet(rec){
   const files=[...rec.files].sort((a,b)=>a.start-b.start||(a.cam<b.cam?-1:1));rec.files=files;
   const o={folder:rec.id,when:day(rec.at)+' alle '+hms(rec.at),moment:rec.off?day(rec.moment)+', '+rec.off+' minuti prima del salvataggio: verso le '+hm(rec.moment)+'.':day(rec.at)+' alle '+hm(rec.at)+', o nei minuti prima.',clock:clockLine(rec),vehicle:rec.vehicle,notes:rec.notes,place:rec.place,old:rec.sheet,
     failed:rec.missed.length?'Non salvati: '+rec.missed.map(m=>(m.cam==='rear'?'posteriore':'anteriore')+' delle '+hms(m.start)).join(', ')+'.':'',
-    files:files.map(f=>({name:f.name,cam:f.cam,time:day(f.start)+' '+hms(f.start)+(f.event?' · evento':''),mb:mb(f.size),sha:f.sha}))};
+    files:files.map(f=>({name:f.name,cam:f.cam,time:day(f.start)+' '+hms(f.start)+(f.event?' · evento':'')+(f.part?' · copiato mentre la dashcam lo registrava':''),mb:mb(f.size),sha:f.sha}))};
   if(rec.lat!=null){o.lat=rec.lat;o.lon=rec.lon;o.accuracy=rec.acc}
   try{const a=await P.invoke('proofSheet',JSON.stringify(o));rec.sheet=a.uri;rec.place=a.place||rec.place}catch(e){P.toast(e.message)}
   store(rec)}
@@ -111,10 +111,10 @@ function result(rec){const n=rec.files.length,host=$('pfDone');
   host.innerHTML=`<div class="chead"><div class="cico">${ICON(n?'i-check':'i-info')}</div><div class="grow"><h2>${n?'Prova salvata':'Ora e luogo salvati'}</h2><p>${day(rec.at)} alle ${hm(rec.at)} · ${n?count(n):'nessun filmato'}</p></div><button class="iconbtn" type="button" id="pfClose" aria-label="Chiudi" style="background:var(--s2);color:var(--tx)">${ICON('i-close')}</button></div>
   <p class="pfw">${ICON('i-pin')}<span>${esc(where)}</span></p>
   ${rec.left?`<div class="notice warn">${ICON('i-warn')}<span>${esc(rec.left)}</span></div>`:''}${clockLine(rec)?`<div class="notice info">${ICON('i-clock')}<span>${esc(clockLine(rec))}</span></div>`:''}
-  <div class="pfl">${rec.files.map((f,i)=>`<button class="clip" type="button" data-i="${i}"><span class="cth${f.event?' ev':''}">${f.cam==='rear'?'POST':'ANT'}</span><span class="ctx"><b>${hms(f.start)}</b><small>${[f.cam==='rear'?'Posteriore':'Anteriore',mb(f.size),f.event?'Evento':''].filter(Boolean).join(' · ')}</small></span>${ICON('i-play')}</button>`).join('')}</div>
+  <div class="pfl">${rec.files.map((f,i)=>`<button class="clip" type="button" data-i="${i}"><span class="cth${f.event?' ev':''}">${f.cam==='rear'?'POST':'ANT'}</span><span class="ctx"><b>${hms(f.start)}</b><small>${[f.cam==='rear'?'Posteriore':'Anteriore',mb(f.size),f.event?'Evento':'',f.part?'In corso':''].filter(Boolean).join(' · ')}</small></span>${ICON('i-play')}</button>`).join('')}</div>
   ${rec.missed.length?`<p class="hint">Non salvati: ${rec.missed.map(m=>(m.cam==='rear'?'posteriore':'anteriore')+' delle '+hms(m.start)).join(', ')}.</p>`:''}
   <label class="field" style="margin-top:14px"><span>Note: targhe, testimoni, cosa è successo</span><textarea id="pfNotes" rows="4" maxlength="1500">${esc(rec.notes)}</textarea></label>
-  <div class="btn-grid" style="margin-top:12px"><button class="btn pri" type="button" id="pfSheet">${ICON('i-doc')}Scheda PDF</button><button class="btn soft" type="button" id="pfShare">${ICON('i-share')}Condividi</button></div>
+  <div class="btn-grid" style="margin-top:12px"><button class="btn pri" type="button" id="pfSheet">${ICON('i-doc')}Scheda</button><button class="btn soft" type="button" id="pfShare">${ICON('i-share')}Condividi</button></div>
   ${rec.left||!n||rec.missed.some(m=>!/^Non c'è/.test(m.why))?`<button class="btn ghost block" type="button" id="pfAgain" style="margin-top:10px">${ICON('i-refresh')}Riprova con i filmati</button>`:''}
   <button class="linkbtn" type="button" id="pfDel" style="margin-top:14px;color:var(--rd)">Elimina questa prova</button>`;
   $('pfClose').onclick=()=>{shown='';draw()};

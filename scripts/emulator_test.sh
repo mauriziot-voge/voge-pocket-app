@@ -138,7 +138,7 @@ shot 53-prova-salvata; adb shell input swipe 540 1700 540 600 300; sleep 1; shot
 adb shell "ls -lR /sdcard/Download/Plancia/Prove" | tee -a "$OUT/steps.txt"; mkdir -p "$OUT/prove"; adb pull /sdcard/Download/Plancia/Prove "$OUT/prove" >/dev/null 2>&1
 find "$OUT/prove" -name "*.MP4" -exec sha256sum {} \; | sed 's/  .*\//  /' | tee -a "$OUT/steps.txt"; find "$OUT/prove" -name "*.MP4" -delete
 grep -h "PROVA\]" "$OUT/logcat.txt" | cut -c7-19,33-230 | tee -a "$OUT/steps.txt"; tail -1 "$OUT/fake-tft.txt" | tee -a "$OUT/steps.txt"
-tap "button:Condividi"; sleep 3; shot 55-condividi; tap "Scheda e filmati"; sleep 5; shot 56-condividi-android; adb shell input keyevent BACK; sleep 2; tap "button:Scheda PDF"; sleep 6; shot 57-scheda-pdf; adb shell input keyevent BACK; sleep 2; app
+tap "button:Condividi"; sleep 3; shot 55-condividi; tap "Scheda e filmati"; sleep 5; shot 56-condividi-android; adb shell input keyevent BACK; sleep 2; tap "button:Scheda"; sleep 6; shot 57-scheda-pdf; adb shell input keyevent BACK; sleep 2; app
 step "screen off for 20 s"
 adb shell input keyevent POWER; sleep 20; tail -2 "$OUT/fake-tft.txt" | tee -a "$OUT/steps.txt"; tail -1 "$OUT/fake-aa.txt" | tee -a "$OUT/steps.txt"; adb shell input keyevent WAKEUP; adb shell wm dismiss-keyguard; sleep 2
 step "stop"
