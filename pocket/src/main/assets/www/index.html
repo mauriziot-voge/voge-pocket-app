@@ -223,7 +223,7 @@
       <ol class="pfs" id="pfSteps"></ol>
       <p class="status" id="pfNow"></p>
       <div class="progress" style="margin-top:12px"><i id="pfBar"></i></div>
-      <div class="btn-grid" id="pfFix" style="margin-top:14px" hidden><button class="btn pri" type="button" id="pfWifi"><svg><use href="#i-wifi"/></svg>Apri il Wi‑Fi</button><button class="btn soft" type="button" id="pfRetry"><svg><use href="#i-refresh"/></svg>Riprova</button></div>
+      <div class="btn-grid" id="pfFix" style="margin-top:14px" hidden><button class="btn pri" type="button" id="pfWifi"><svg><use href="#i-wifi"/></svg>Collega la dashcam</button><button class="btn soft" type="button" id="pfRetry"><svg><use href="#i-refresh"/></svg>Riprova</button></div>
       <button class="btn ghost block" type="button" id="pfStop" style="margin-top:14px">Interrompi</button>
     </div>
     <div class="card" id="pfDone" hidden></div>
@@ -244,14 +244,15 @@
     <div class="card">
       <div class="dc-status"><div class="dc-dot" id="dcDot"><svg><use href="#i-wifi"/></svg></div><div style="flex:1;min-width:0"><b id="dcState" style="font-size:16px">Dashcam non collegata</b><p class="small" id="dcStateSub">Collega il telefono al Wi-Fi della dashcam.</p></div></div>
       <div id="dcHelp" style="margin-top:16px">
-        <ol class="steps">
-          <li>Accendi lo scooter: la dashcam crea una rete Wi-Fi (di solito inizia con «wifi_camera_»).</li>
-          <li>Apri il Wi-Fi del telefono, scegli la rete della dashcam e inserisci la password.</li>
-          <li>Se Android avvisa che la rete è senza Internet, scegli di restare connesso. Poi torna qui.</li>
-        </ol>
-        <div class="btn-grid" style="margin-top:16px"><button class="btn pri" type="button" id="dcWifi"><svg><use href="#i-wifi"/></svg>Apri Wi-Fi</button><button class="btn ghost" type="button" id="dcRecheck"><svg><use href="#i-refresh"/></svg>Ricontrolla</button></div>
-        <button class="linkbtn" type="button" id="dcDual" style="margin-top:14px">Collegamento rapido, senza lasciare il Wi-Fi di casa<svg style="width:16px;height:16px"><use href="#i-chev"/></svg></button>
+        <p class="small" id="dcHow">Accendi il quadro e aspetta mezzo minuto: il Wi‑Fi della dashcam parte dopo lo schermo.</p>
+        <div class="btn-grid" style="margin-top:14px"><button class="btn pri" type="button" id="dcWifi"><svg><use href="#i-wifi"/></svg>Collega</button><button class="btn ghost" type="button" id="dcRecheck"><svg><use href="#i-refresh"/></svg>Ricontrolla</button></div>
+        <button class="linkbtn" type="button" id="dcEdit" style="margin-top:14px" hidden>Cambia rete o password</button>
       </div>
+      <div id="dcHand" hidden style="margin-top:14px">
+        <div class="notice warn"><svg><use href="#i-warn"/></svg><span><b>Ci sei entrato dal Wi‑Fi del telefono.</b> Lì Internet non c'è, quindi mappe ed «Ehi Google» non rispondono. Quando hai finito tocca l'ingranaggio di questa rete e premi <b>Dimentica</b>: da lì in poi ci entra solo Plancia.</span></div>
+        <button class="btn soft block" type="button" id="dcPhoneWifi" style="margin-top:10px"><svg><use href="#i-wifi"/></svg>Apri il Wi‑Fi del telefono</button>
+      </div>
+      <button class="linkbtn" type="button" id="dcOff" style="margin-top:14px" hidden>Scollega la dashcam</button>
       <p class="status" id="dcMsg"></p>
     </div>
 

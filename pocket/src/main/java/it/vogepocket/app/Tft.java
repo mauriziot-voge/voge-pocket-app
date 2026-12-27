@@ -21,6 +21,10 @@ public final class Tft {
         /** Into the dashcam's Wi-Fi with what is saved, nothing on the TFT. Blocking; "" when in, else the reason. */
         String joinCamera() throws InterruptedException;
         void leaveCamera();
+        /** JSON: ssid, saved, near[]. The dashcam's Wi-Fi as the app knows it, never its password. */
+        String cameraWifi();
+        /** False when the name or the password can't be right. */
+        boolean saveCamera(String ssid, String password);
         /** A line in the report that the rider can send. */
         void log(String line);
         /** Rehearsals only: the simulated dashcam's address, or null. */

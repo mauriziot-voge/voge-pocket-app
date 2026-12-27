@@ -75,7 +75,7 @@ async function go(rec){
   try{
     r.step=1;draw();
     for(let tries=0;;tries++){alive(r);
-      try{await P.invoke('proofConnect')}catch(e){alive(r);r.problem=e.message||'Dashcam non raggiungibile.';draw();
+      try{await P.invoke('proofConnect')}catch(e){alive(r);r.problem=e.message||'Dashcam non raggiungibile.';r.why=e.why;draw();
         await new Promise(res=>{r.retry=res});alive(r);r.problem='';r.step=1;draw();continue}
       try{await clips(r);break}catch(e){if(e instanceof Stop||tries>1)throw e;await pause(r,3000);r.step=1;draw()}}
   }catch(e){if(!(e instanceof Stop))why=e.message||'La dashcam non risponde.';else why=r.skip?'':r.waiting?'Fermato prima dell\'ultimo minuto. Se ti serve, premi «Riprova con i filmati» a quadro acceso.':'Salvataggio interrotto prima della fine.'}
@@ -135,7 +135,7 @@ function drawList(){const old=list.filter(x=>x.id!==shown&&x!==run?.rec);$('pfOl
 $('pfWhen').querySelectorAll('button').forEach(b=>b.onclick=()=>{off=+b.dataset.v;$('pfWhen').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))});
 $('pfGo').onclick=()=>{if(!P.native||!window.VogeNative.proofSave){P.info('Solo nell\'app','Il salvataggio dei filmati funziona nell\'app Plancia per Android.');return}window.DashcamUI?.closeLive();const rec=newRecord();store(rec);go(rec);window.scrollTo({top:0,behavior:'smooth'})};
 $('pfStop').onclick=()=>{const r=run;if(!r)return;r.skip=!!r.problem;r.stop=true;P.call('dcCancel');r.retry?.()};
-$('pfWifi').onclick=()=>P.call('dcOpenWifi');$('pfRetry').onclick=()=>run?.retry?.();
+$('pfWifi').onclick=async()=>{const r=run;if(await window.DashcamUI.join(r?.why==='setup'||r?.why==='pwd')&&r===run)r?.retry?.()};$('pfRetry').onclick=()=>run?.retry?.();
 P.on('dcProgress',d=>{if(!run||run.step!==2)return;const p=d.expected>0?d.copied/d.expected:0;run.pct=p;$('pfBar').style.width=(run.total?Math.min(100,Math.round(100*(run.rec.files.length+p)/run.total)):2)+'%';if(Date.now()-(run.told||0)>3000){run.told=Date.now();draw()}});
 /* He has just entered the dashcam's Wi-Fi by hand: it goes on by itself. */
 P.on('dcNetwork',()=>{if(run?.problem&&P.call('dcStatus')?.connected)run.retry?.()});

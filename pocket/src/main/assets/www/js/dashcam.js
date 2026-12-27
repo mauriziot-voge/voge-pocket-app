@@ -27,16 +27,31 @@ function demoEvents(){const d=new Date();d.setHours(18,15,30,0);return[{path:'/S
 function status(){if(DEMO)return{connected:true,network:'wifi',dualSupported:true};return P.call('dcStatus')||{connected:false,dualSupported:false,unsupported:!P.native}}
 function renderStatus(){if(window.ProofUI?.busy())return;const s=status();st.connected=!!s.connected;$('dcDot').classList.toggle('on',st.connected);
   $('dcState').textContent=st.connected?'Dashcam collegata':'Dashcam non collegata';
-  $('dcStateSub').textContent=st.connected?(s.network==='tft'?'Collegata insieme al TFT: Internet resta sui dati mobili.':s.network==='dual'?'Collegamento rapido attivo: il Wi-Fi di casa resta acceso.':'Il telefono è sul Wi-Fi della dashcam. Internet torna quando ti scolleghi.'):(P.native?'Collega il telefono al Wi-Fi della dashcam.':'Il collegamento funziona nell\'app Android installata.');
-  $('dcHelp').hidden=st.connected;$('dcDual').hidden=!s.dualSupported;
+  $('dcStateSub').textContent=st.connected?(s.network==='tft'?'Ci è entrata solo Plancia: Internet resta sui dati mobili.':s.network==='dual'?'Collegamento rapido attivo: il Wi-Fi di casa resta acceso.':'Il telefono è entrato nel Wi‑Fi della dashcam.'):(P.native?'La collega Plancia: tu resti sui dati mobili.':'Il collegamento funziona nell\'app Android installata.');
+  $('dcHelp').hidden=st.connected;$('dcHand').hidden=!(st.connected&&s.network==='wifi'&&P.native);$('dcOff').hidden=!(st.connected&&s.network==='tft'&&!window.TftUI?.state()?.live);$('dcEdit').hidden=!P.native;
   $('dcLoad').disabled=!st.connected&&!DEMO;
   const taken=!!window.TftUI?.state()?.usesCam;
   if(st.connected&&!st.loaded&&!st.busy){if(taken)$('dcList').innerHTML=`<div class="empty">${ICON('i-film')}La dashcam è sul TFT. Premi «Carica elenco» per usarla qui.</div>`;else loadList()}
   if(!st.connected&&!st.loaded){$('dcList').innerHTML=`<div class="empty">${ICON('i-film')}Collega la dashcam per vedere i filmati della microSD.</div>`}}
-$('dcWifi').onclick=()=>{if(!P.native){P.info('Solo nell\'app','Il collegamento alla dashcam funziona nell\'app Plancia per Android.');return}P.call('dcOpenWifi')};
+/* Only the app goes into the dashcam's Wi-Fi: joined from the phone's settings it takes the Internet away from maps and «Ehi Google». */
+let joining=false;
+function askWifi(w,note){return new Promise(done=>{const h=document.createElement('div'),near=(w.near||[]).slice(0,6);h.innerHTML=`<h3>Wi‑Fi della dashcam</h3><p class="sb">Si scrive una volta sola e resta su questo telefono. Il nome di solito inizia con «wifi_camera_».</p>${note?`<div class="notice warn" style="margin-bottom:12px">${ICON('i-warn')}<span>${esc(note)}</span></div>`:''}<label class="field"><span>Nome della rete</span><input id="dqSsid" value="${esc(w.ssid||near.find(n=>/cam|dvr|voge/i.test(n))||'')}" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="32"></label>${near.length?`<div class="chips" style="margin-top:10px">${near.map(n=>`<button class="chip" type="button">${esc(n)}</button>`).join('')}</div>`:''}<label class="field" style="margin-top:14px"><span>Password della dashcam</span><input id="dqPass" type="password" autocomplete="off" autocapitalize="off" maxlength="63"></label><p class="hint" id="dqErr" style="color:var(--rd)" hidden></p><button class="btn pri block" type="button" id="dqGo" style="margin-top:16px">Salva e collega</button>`;
+  let ok=false;P.sheet.open(h,{onClose:()=>done(ok)});h.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{$('dqSsid').value=b.textContent});
+  $('dqGo').onclick=()=>{const r=P.call('dcSaveWifi',$('dqSsid').value.trim(),$('dqPass').value);if(!r?.ok){$('dqErr').textContent='Controlla il nome della rete. La password ha da 8 a 63 caratteri.';$('dqErr').hidden=false;return}ok=true;P.sheet.close();done(true)}})}
+async function join(edit){
+  if(!P.native){P.info('Solo nell\'app','Il collegamento alla dashcam funziona nell\'app Plancia per Android.');return false}
+  if(!window.VogeNative.dcJoin){P.call('dcOpenWifi');return false}
+  if(joining)return false;joining=true;const say=t=>{$('dcMsg').textContent=t};
+  try{let w=await P.invoke('dcCameraWifi'),note='';
+    for(let i=0;i<3;i++){
+      if(edit||!w.saved||note){if(!await askWifi(w,note))return false;edit=false;w=await P.invoke('dcCameraWifi')}
+      say('Entro nel Wi‑Fi della dashcam. Se Android chiede conferma, accetta.'+(window.TftUI?.state()?.live?' Il TFT può spegnersi per 10–15 secondi.':''));
+      try{await P.invoke('dcJoin');say('');renderStatus();if(st.connected)P.toast('Dashcam collegata');return true}
+      catch(e){if(e.why!=='pwd'){say(e.message);return false}say('');note='La dashcam ha rifiutato la password. Riscrivila.'}}
+    return false}catch(e){say(e.message);return false}finally{joining=false}}
+$('dcWifi').onclick=()=>join();$('dcEdit').onclick=()=>join(true);$('dcPhoneWifi').onclick=()=>P.call('dcOpenWifi');
+$('dcOff').onclick=()=>{closeLive();P.call('dcLeave');P.toast('Dashcam scollegata')};
 $('dcRecheck').onclick=()=>{renderStatus();P.toast(st.connected?'Dashcam collegata':'Dashcam non trovata: controlla il Wi-Fi')};
-$('dcDual').onclick=()=>{const w=document.createElement('div');w.innerHTML=`<h3>Collegamento rapido</h3><p class="sb">Il telefono si collega alla dashcam senza lasciare il Wi-Fi attuale. Android ti chiederà di confermare la rete.</p><label class="field"><span>Nome della rete (o l'inizio)</span><input id="dqSsid" value="wifi_camera_"></label><label class="field"><span>Password della dashcam</span><input id="dqPass" type="password" autocomplete="off"></label><p class="hint">La password resta solo in questa richiesta e non viene salvata.</p><div class="btn-grid" style="margin-top:14px"><button class="btn ghost" type="button" id="dqNo">Annulla</button><button class="btn pri" type="button" id="dqGo">Collega</button></div>`;P.sheet.open(w);
-  $('dqNo').onclick=()=>P.sheet.close();$('dqGo').onclick=async()=>{const ssid=$('dqSsid').value.trim(),pass=$('dqPass').value;P.sheet.close();$('dcMsg').textContent='Collegamento in corso: conferma la rete nel pannello di Android…';try{await P.invoke('dcConnectDual',ssid||'wifi_camera_',pass);$('dcMsg').textContent='';P.toast('Dashcam collegata');renderStatus()}catch(e){$('dcMsg').textContent=e.message}}};
 P.on('dcNetwork',()=>{st.loaded=false;renderStatus()});
 P.onShow('dashcam',()=>{renderStatus();loadSaved()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&P.current==='dashcam')renderStatus()});
@@ -77,7 +92,7 @@ $('dcSelect').onclick=()=>{st.selecting=!st.selecting;st.sel.clear();renderList(
 function updateSel(){$('selbar').hidden=!st.selecting;$('selCount').textContent=st.sel.size===1?'1 selezionato':st.sel.size+' selezionati';$('selDownload').disabled=!st.sel.size;$('dcSelect').classList.toggle('soft',st.selecting)}
 $('selCancel').onclick=()=>{st.selecting=false;st.sel.clear();renderList();updateSel()};
 $('selDownload').onclick=()=>{const list=st.clips.filter(c=>st.sel.has(c.path));st.selecting=false;st.sel.clear();updateSel();renderList();downloadClips(list,st.cam)};
-window.DashcamUI={cancelSelect(){if(!st.selecting)return false;$('selCancel').click();return true},closeLive};
+window.DashcamUI={join,cancelSelect(){if(!st.selecting)return false;$('selCancel').click();return true},closeLive};
 P.onShow('*',page=>{if(page!=='dashcam'&&st.selecting){st.selecting=false;st.sel.clear();updateSel()}});
 
 /* ---------- downloads ---------- */
@@ -121,7 +136,7 @@ $('dcStudio').onclick=()=>openStudio([]);
 function liveRect(){const r=$('liveVideo').getBoundingClientRect();return[r.left,r.top,r.width,r.height].map(x=>String(Math.round(x)))}
 function setLiveMsg(t){$('liveMsg').textContent=t||''}
 async function openLive(){if(window.TftUI&&!await TftUI.freeCam())return;if(!P.native&&!DEMO){P.info('Solo nell\'app','La diretta della dashcam funziona nell\'app Plancia per Android, collegata al Wi-Fi della dashcam.');return}
-  if(!st.connected&&!DEMO){P.info('Dashcam non collegata','Collega prima il telefono al Wi-Fi della dashcam, poi apri la diretta.');return}
+  if(!st.connected&&!DEMO){if(!await join())return}
   $('live').classList.add('on');document.body.classList.add('live-on');document.documentElement.style.overflow='hidden';st.liveOn=true;$('liveSub').textContent='Collegamento…';setLiveMsg('Collegamento alla dashcam…');
   requestAnimationFrame(()=>{if(DEMO){setTimeout(()=>{setLiveMsg('');$('liveSub').textContent=(st.liveCam==='rear'?'Posteriore':'Anteriore')+' · simulazione'},500);return}P.call('keepScreenOn',true);P.call('dcLiveStart',st.liveCam,...liveRect())})}
 function closeLive(){if(!st.liveOn)return;st.liveOn=false;P.call('dcLiveStop');P.call('keepScreenOn',false);P.call('setLandscape',false);$('live').classList.remove('on','land');document.body.classList.remove('live-on');document.documentElement.style.overflow=''}

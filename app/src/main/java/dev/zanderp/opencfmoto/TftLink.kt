@@ -29,7 +29,18 @@ class TftLink(private val app: Context) : Tft.Link {
 
     override fun usesCamera(): Boolean = DvrLive.shownName() != "aa" || DirectLink.moving || DvrPlayback.active
 
-    override fun holdsCamera(): Boolean = DvrWifi.state == DvrWifi.State.READY
+    /** The dashcam's Wi-Fi is this app's own, not one that the phone has joined by hand. */
+    override fun holdsCamera(): Boolean = DvrWifi.network != null
+
+    override fun cameraWifi(): String = JSONObject().put("ssid", DvrWifi.ssid(app)).put("saved", DvrWifi.configured(app))
+        .put("near", org.json.JSONArray(DvrWifi.nearby(app))).toString()
+
+    override fun saveCamera(ssid: String, password: String): Boolean {
+        val s = ssid.trim()
+        if (s.isEmpty() || s.toByteArray().size > 32 || (password.isNotEmpty() && password.length !in 8..63)) return false
+        DvrWifi.save(app, s, password)
+        return true
+    }
 
     override fun busy(): Boolean = ConnectionState.phase.let { it.busy || it == Phase.STREAMING }
 

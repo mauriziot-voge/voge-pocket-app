@@ -362,6 +362,10 @@ final class Bridge {
     // ---------- dashcam ----------
     @JavascriptInterface public String dcStatus() { return activity.dashcam.status(); }
     @JavascriptInterface public void dcOpenWifi() { activity.runOnUiThread(activity.dashcam::openWifi); }
+    @JavascriptInterface public void dcCameraWifi(String callback) { activity.runOnUiThread(() -> activity.dashcam.cameraWifi(callback)); }
+    @JavascriptInterface public String dcSaveWifi(String ssid, String password) { return "{\"ok\":" + (Tft.link != null && Tft.link.saveCamera(ssid, password)) + "}"; }
+    @JavascriptInterface public void dcJoin(String callback) { activity.runOnUiThread(() -> activity.dashcam.join(callback)); }
+    @JavascriptInterface public void dcLeave() { activity.runOnUiThread(() -> activity.dashcam.leave()); }
     @JavascriptInterface public void dcConnectDual(String ssid, String password, String callback) { activity.runOnUiThread(() -> activity.dashcam.connectDual(ssid, password, callback)); }
     @JavascriptInterface public void dcList(String folder, String callback) { activity.dashcam.list(folder, callback); }
     @JavascriptInterface public void dcDownload(String jobs, String callback) { activity.dashcam.download(jobs, callback); }

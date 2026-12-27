@@ -157,7 +157,24 @@ final class Dashcam {
                 : new String[] {Manifest.permission.ACCESS_COARSE_LOCATION, wifiPermission()}, MainActivity.REQ_WIFI);
     }
 
+    /** What the app knows of the dashcam's Wi-Fi; asks for the permission to see the networks around, and goes on without it. */
+    void cameraWifi(String callback) {
+        if (Tft.link == null) { activity.reply(callback, error("Funzione non disponibile su questo telefono.")); return; }
+        if (activity.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) { replyCameraWifi(callback); return; }
+        if (pendingNets != null) replyCameraWifi(pendingNets);
+        pendingNets = callback;
+        activity.requestPermissions(new String[] {Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION}, MainActivity.REQ_WIFI);
+    }
+
+    private String pendingNets;
+
+    private void replyCameraWifi(String callback) {
+        try { activity.reply(callback, new JSONObject(Tft.link.cameraWifi()).put("ok", true).toString()); }
+        catch (org.json.JSONException e) { activity.reply(callback, error("Elenco delle reti non leggibile.")); }
+    }
+
     void onWifiPermission() {
+        if (pendingNets != null) { String callback = pendingNets; pendingNets = null; replyCameraWifi(callback); return; }
         if (pendingDual == null) return;
         if (activity.checkSelfPermission(wifiPermission()) == PackageManager.PERMISSION_GRANTED) doConnectDual();
         else { activity.reply(pendingDual, error("Autorizza Plancia a cercare il Wi-Fi della dashcam.")); pendingDual = null; }
@@ -310,12 +327,23 @@ final class Dashcam {
     }
 
     /** Into the dashcam's Wi-Fi, by itself if it can: {ok} or {ok:false, why, error}. */
-    void proofConnect(String callback) {
+    void proofConnect(String callback) { connect(callback, true); }
+
+    /** The same for the dashcam's page: only the app goes in, so the phone keeps its Internet and «Ehi Google» its voice. */
+    void join(String callback) { connect(callback, false); }
+
+    /** The phone goes back to its own Wi-Fi, unless the TFT needs this one. */
+    void leave() {
+        stopLive();
+        worker.submit(() -> { if (Tft.link != null) Tft.link.leaveCamera(); activity.emit("dcNetwork", "{}"); });
+    }
+
+    private void connect(String callback, boolean proof) {
         stopLive();
         start(() -> {
             String why = "";
             try { network(); } catch (IOException notThere) { why = Tft.link == null ? "setup" : Tft.link.joinCamera(); }
-            if (why.isEmpty() && Tft.link != null) {
+            if (proof && why.isEmpty() && Tft.link != null) {
                 simHost = Tft.link.testHost();
                 if (Tft.link.usesCamera()) { Tft.link.releaseCamera(); Thread.sleep(3500); }   // it feeds one screen at a time
             }
@@ -323,11 +351,11 @@ final class Dashcam {
             if (why.isEmpty()) { activity.reply(callback, "{\"ok\":true}"); activity.emit("dcNetwork", "{}"); return; }
             String text;
             switch (why) {
-                case "setup": text = "Entra tu nel Wi-Fi della dashcam: appena ci sei, riparto da solo."; break;
-                case "pwd": text = "La password salvata per la dashcam non va bene. Entra tu nel suo Wi-Fi: appena ci sei, riparto da solo."; break;
+                case "setup": text = "Manca il Wi-Fi della dashcam. Premi «Collega la dashcam» e scrivilo: si fa una volta sola."; break;
+                case "pwd": text = "La password salvata per la dashcam non va bene. Premi «Collega la dashcam» e riscrivila."; break;
                 case "busy": text = "Il Wi-Fi del telefono è occupato dal TFT. Scollega il TFT e riprova."; break;
                 case "notfound": text = "Il telefono non vede la dashcam. Accendi il quadro, aspetta mezzo minuto e riprova."; break;
-                default: text = "Non riesco a entrare nel Wi-Fi della dashcam. Controlla che il quadro sia acceso, poi riprova o entraci tu.";
+                default: text = "Non riesco a entrare nel Wi-Fi della dashcam. Controlla che il quadro sia acceso, poi riprova.";
             }
             try { activity.reply(callback, new JSONObject().put("ok", false).put("why", why).put("error", text).toString()); }
             catch (org.json.JSONException ignored) { }
