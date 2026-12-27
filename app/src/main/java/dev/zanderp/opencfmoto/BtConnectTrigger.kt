@@ -48,13 +48,40 @@ class BtConnectTrigger : BroadcastReceiver() {
         arrived(context, mac, name)
     }
 
+    /**
+     * The scooter is on again and the session is being mended in place. If the TFT isn't back in 50 s, start afresh, as
+     * RidePasca 0.6.5 does (see NOTICE): what always works by hand is Stop and then Connect. Only with the scooter's
+     * Bluetooth still there, and never over another app that the rider is using.
+     */
+    private fun checkBack(app: Context, mac: String?, name: String?) {
+        if (mac == null || !ScooterStart.isOn(app) || ConnectionState.phase == Phase.STREAMING) return
+        val turn = ++checkTurn
+        android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+            val p = ConnectionState.phase
+            if (turn != checkTurn || !AndroidAutoService.isRunning || p == Phase.STREAMING || p == Phase.STOPPED || p == Phase.IDLE || DirectLink.moving) return@postDelayed
+            val here = connectedNow(app, mac)
+            if (!here || !DvrWifi.mayOpenWindow(app)) { LogBus.log("[BT-TRIG] the TFT isn't back after 50 s (${p.name.lowercase()}, scooter's Bluetooth ${if (here) "here" else "gone"}) — going on quietly"); return@postDelayed }
+            LogBus.log("→ BT trigger: ${name ?: "scooter"} is on but the TFT isn't back after 50 s (${p.name.lowercase()}) — starting afresh")
+            stuck = true
+            launchConnect(app, "TFT not back")
+        }, 50_000L)
+    }
+
+    /** Android has no public question for this; if it doesn't answer, no. */
+    private fun connectedNow(ctx: Context, mac: String): Boolean = try {
+        if (ScooterStart.testing) true else {
+            val d = ctx.getSystemService(android.bluetooth.BluetoothManager::class.java).adapter.getRemoteDevice(mac)
+            d.javaClass.getMethod("isConnected").invoke(d) as Boolean
+        }
+    } catch (_: Exception) { false }
+
     private fun arrived(context: Context, mac: String?, name: String?) {
         // Whether or not the start with the scooter is on: a session already waiting for the TFT can go on at once.
         val dash = (BikeMemory.lastQr(context) ?: SimulatorTarget.fakeQr(context))?.ssid
         val scooter = dash != null && ScooterStart.startsAtOnce(name, dash)
         // Off for more than three minutes: Android Auto has been put to sleep, and after a while nobody looks for the TFT any more.
         val asleep = scooter && AndroidAutoService.isRunning && (AndroidAutoService.isParked || ConnectionState.phase == Phase.ERROR)
-        if (scooter && AndroidAutoService.isRunning && !(asleep && ScooterStart.isOn(context))) BikeWifiP2p.searchAgain()
+        if (scooter && AndroidAutoService.isRunning && !(asleep && ScooterStart.isOn(context))) { BikeWifiP2p.searchAgain(); checkBack(context.applicationContext, mac, name) }
         var want = AppSettings.btTriggerMac(context)
         if (want == null && mac != null && !AppSettings.btTriggerChosen(context) && looksLikeSavedBike(context, mac, name)) {
             // v2.3: riders believe "connect on Bluetooth" is on but never picked the device (field log
@@ -231,6 +258,26 @@ class BtConnectTrigger : BroadcastReceiver() {
         }
 
         private const val CHANNEL = "bike_detected"
+        private const val NOTIF_NO_NET = 4377
+        @Volatile private var checkTurn = 0
+        @Volatile private var stuck = false
+        fun takeStuck(): Boolean = stuck.also { stuck = false }
+
+        fun clearNoInternet(ctx: Context) { try { (ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).cancel(NOTIF_NO_NET) } catch (_: Exception) {} }
+
+        /** The phone has joined the dashcam's Wi-Fi by itself: the Assistant and the maps are without Internet. Say it once per ride. */
+        fun notifyNoInternet(ctx: Context) {
+            try {
+                val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+                nm.createNotificationChannel(NotificationChannel(CHANNEL, ctx.getString(R.string.bt_trigger_channel), NotificationManager.IMPORTANCE_HIGH))
+                val pi = PendingIntent.getActivity(ctx, NOTIF_NO_NET, Intent(android.provider.Settings.ACTION_WIFI_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+                val text = "Il telefono è entrato da solo nel Wi-Fi della dashcam. Quando sei fermo tocca qui, apri quella rete e premi Dimentica: poi ci entra solo Plancia."
+                nm.notify(NOTIF_NO_NET, NotificationCompat.Builder(ctx, CHANNEL).setSmallIcon(R.drawable.ic_wifi)
+                    .setContentTitle("«Ehi Google» è senza Internet").setContentText(text).setStyle(NotificationCompat.BigTextStyle().bigText(text))
+                    .setContentIntent(pi).setAutoCancel(true).setOnlyAlertOnce(true).setPriority(NotificationCompat.PRIORITY_HIGH).build())
+            } catch (e: Exception) { LogBus.log("no-Internet notification failed: $e") }
+        }
         const val NOTIF_ID = 4310
 
         private const val NOTIF_WIFI_OFF = 4311

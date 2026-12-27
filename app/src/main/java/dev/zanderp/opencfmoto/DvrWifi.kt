@@ -82,7 +82,15 @@ object DvrWifi {
     @Volatile var why = ""; private set
     @Volatile private var waiter: CountDownLatch? = null
     /** The app's own page is in front: no window of Android over it. */
-    @Volatile var front = true
+    val front: Boolean get() = AppVisibility.onTop
+
+    /**
+     * A request for a Wi-Fi that Android doesn't see at once opens its window «Ricerca dispositivi…» over whatever app is
+     * open, and stays there (27 Dec 2026: over the chat he was writing in, with the scooter off). So a request is made only
+     * over our own page, or with the screen off, when there is nobody to disturb. The same rule holds for [BikeWifi].
+     */
+    fun mayOpenWindow(ctx: Context): Boolean = AppVisibility.inForeground || !screenOn(ctx)
+    fun screenOn(ctx: Context): Boolean = try { (ctx.getSystemService(Context.POWER_SERVICE) as android.os.PowerManager).isInteractive } catch (_: Exception) { true }
 
     /** What the phone sees of the dashcam's network right now (its own scan list). */
     @SuppressLint("MissingPermission")
@@ -143,7 +151,11 @@ object DvrWifi {
         AndroidAutoService.easeWifi(true)
         val n = try {
             if (!fresh(ctx)) try { LogBus.log("[CAM] asking the phone to look around: ${wifi(ctx).startScan()}") } catch (_: Exception) {}
-            ask(ctx, host, wanted, byHandToo = true)
+            // Another app is open: only a network that is in sight, because for that one no window opens.
+            val t0 = SystemClock.elapsedRealtime()
+            while (!fresh(ctx) && !mayOpenWindow(ctx) && wanted() && SystemClock.elapsedRealtime() - t0 < 8_000L) Thread.sleep(250)
+            if (!fresh(ctx) && !mayOpenWindow(ctx)) { why = "notfound"; LogBus.log("[CAM] not in sight and another app is open: no search window over it"); null }
+            else ask(ctx, host, wanted, byHandToo = true)
         } catch (e: Exception) { LogBus.log("[CAM] dashcam Wi-Fi: $e"); null } finally { AndroidAutoService.easeWifi(false) }
         if (n == null) { release(ctx); state = State.FAILED; return false }
         // The address arrives a moment after the association.
@@ -195,9 +207,15 @@ object DvrWifi {
             callback = cb
             cm.requestNetwork(req, cb, WINDOW_MS.toInt())
             var hand: Network? = null
+            var shownSince = 0L
             // Longer only while Android's window is open, waiting for the rider.
             while (wanted() && callback === cb && SystemClock.elapsedRealtime() - t0 < (if (front) JOIN_MS else WINDOW_MS + 1_000L)) {
                 if (done.await(200, TimeUnit.MILLISECONDS)) break
+                // Asked for with the screen off or over another app: as soon as it can be seen, a window that isn't gone at once is closed.
+                if (!mayOpenWindow(ctx)) {
+                    if (shownSince == 0L) shownSince = SystemClock.elapsedRealtime()
+                    else if (SystemClock.elapsedRealtime() - shownSince > 3_000L) { LogBus.log("[CAM] the phone is in use: closing Android's window"); break }
+                }
                 if (byHandToo) { hand = DvrLive.findNetwork(ctx, host, quiet = true); if (hand != null) break }
             }
             got?.let { return it }
@@ -253,6 +271,7 @@ object DvrWifi {
         if (what == lastNet) return
         lastNet = what
         LogBus.log("[NET] the phone's Internet: $what")
+        try { BikeLink.context?.let { if (what.contains("dashcam")) BtConnectTrigger.notifyNoInternet(it) else BtConnectTrigger.clearNoInternet(it) } } catch (_: Exception) {}
         try { DvrLive.onChange?.invoke() } catch (_: Exception) {}
     }
 

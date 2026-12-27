@@ -356,6 +356,7 @@ object DvrLive {
             }
         } catch (_: InterruptedException) {
         } finally {
+            column = false
             try { AaVideoBridge.rightMarginSink?.invoke(0) } catch (_: Exception) {}
             layerPipe?.closeCameraLayer()
             // Leave the DVR as we found it: its live view on the front camera.
@@ -367,9 +368,15 @@ object DvrLive {
     private val fonts = HashMap<String, android.graphics.Typeface?>()
     private fun font(ctx: Context, path: String) = synchronized(fonts) { fonts.getOrPut(path) { try { android.graphics.Typeface.createFromAsset(ctx.assets, path) } catch (_: Exception) { null } } }
 
+    @Volatile private var column = false
     /** Android Auto lays itself out in the part of the dash that the camera leaves free. */
     private fun fitMap(pipe: VideoPipeline) {
-        try { AaVideoBridge.rightMarginSink?.invoke(pipe.splitRightPx()) } catch (e: Exception) { log("[SPLIT] $e") }
+        try {
+            val px = pipe.splitRightPx()
+            AaVideoBridge.rightMarginSink?.invoke(px)
+            if (px > 0 && !column) BikeLink.context?.let { TftMap.onColumn(it) }
+            column = px > 0
+        } catch (e: Exception) { log("[SPLIT] $e") }
     }
 
     /**
@@ -398,9 +405,9 @@ object DvrLive {
                     AndroidAutoService.easeWifi(true)      // the attempt had put it back
                 } else if (looked == 0L || now - looked > (if (now - t0 < 180_000L) 31_000L else 60_000L)) {
                     looked = now; looks++; DvrWifi.look(ctx)
-                } else if (!DvrWifi.front && now - looked > 8_000L && now - tried > 45_000L && DvrWifi.listAgeMs(ctx) > 25_000L) {
-                    // Asking hasn't renewed the list: a request for that very network makes Android look by itself. Never with the
-                    // app in front, where it would open a window.
+                } else if (!DvrWifi.front && !DvrWifi.screenOn(ctx) && now - looked > 8_000L && now - tried > 45_000L && DvrWifi.listAgeMs(ctx) > 25_000L) {
+                    // Asking hasn't renewed the list: a request for that very network makes Android look by itself. Only with the
+                    // screen off: otherwise it opens a window, over our page or over whatever app is open.
                     DvrWifi.join(ctx) { wanted() }.also { tried = SystemClock.elapsedRealtime(); AndroidAutoService.easeWifi(true) }
                 }
                 if (!hidden && now - t0 > COLUMN_MS) {

@@ -125,6 +125,8 @@ function render(){
   $('askOn').checked=dv.ask!==false;$('mirrorOn').checked=dv.mirror!==false;
   $('sizeCard').hidden=!s.saved;$('sizeText').textContent=live?'Se la cambi adesso, il TFT riparte: ci vogliono circa 10 secondi.':'Con «Piccola» vedi più mappa.';
   $$('#sizeSeg button').forEach(b=>b.classList.toggle('on',b.dataset.size===(s.size||'small')));
+  const mp=s.map||{};$('mapCard').hidden=!s.saved;$('mapNow').disabled=!live;$('mapFull').checked=mp.full!==false;$$('#mapSeg button').forEach(b=>b.classList.toggle('on',b.dataset.theme===(mp.theme||'auto')));
+  $('mapText').textContent=mp.theme==='day'?'Sempre chiara.':mp.theme==='night'?'Sempre scura.':'Chiara di giorno, scura dopo il tramonto.';
   $$('#insetSeg button').forEach(b=>b.classList.toggle('on',b.dataset.top===String(!!dv.top)));
 
   /* dash clock */
@@ -182,6 +184,7 @@ function warned(go){const on=(S.cam||'aa')!=='aa'||(S.dvr||{}).problem==='moving
 $('nYes').onclick=()=>{const go=ask;call('camNotice',$('nNever').checked);notice(null);if(go)go()};
 $('nNo').onclick=$('nScrim').onclick=()=>notice(null);
 $('askOn').onchange=e=>call('camAsk',e.target.checked);
+$$('#mapSeg button').forEach(b=>b.onclick=()=>call('mapTheme',b.dataset.theme));$('mapFull').onchange=e=>call('mapFull',e.target.checked);$('mapNow').onclick=()=>call('mapNow');
 $('mirrorOn').onchange=e=>call('camMirror',e.target.checked);
 function view(v){if(v==='aa'||v==='off')call('camera',v);else warned(()=>{if(call('camera',v)===false){want=v;show('dashcam')}})}
 function openDvr(){

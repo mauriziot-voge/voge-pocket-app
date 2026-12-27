@@ -74,6 +74,7 @@ jobs:
           git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" unica-official
 
   rehearsal:
+    if: "!contains(github.event.head_commit.message, '[solo app]')"
     runs-on: ubuntu-latest
     timeout-minutes: 50
     # The software graphics of the emulator can crash on Plancia's home: Android 15 draws it; twice, one is enough.

@@ -50,6 +50,9 @@ class AaInput(
         /** KEYCODE_SEARCH — what a head unit sends for its "voice / Assistant" button. */
         const val KEY_ASSISTANT = 84
 
+        /** A car's MAP button: Android Auto opens the navigator by itself on the whole screen (KEYCODE_NAVIGATION of its protocol). */
+        const val KEY_NAVIGATION = 65538
+
         /** v2.3 media keys (passenger mode): KEYCODE_MEDIA_PLAY_PAUSE / NEXT / PREVIOUS. */
         const val KEY_PLAY_PAUSE = 85
         const val KEY_NEXT = 87
@@ -58,7 +61,7 @@ class AaInput(
         /** All keycodes we advertise — declared to AA so it enables rotary/focus navigation. */
         val SUPPORTED_KEYCODES = intArrayOf(
             KEY_SCROLL_WHEEL, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_ENTER, KEY_BACK, KEY_HOME,
-            KEY_ASSISTANT, KEY_PLAY_PAUSE, KEY_NEXT, KEY_PREVIOUS,
+            KEY_ASSISTANT, KEY_PLAY_PAUSE, KEY_NEXT, KEY_PREVIOUS, KEY_NAVIGATION,
         )
     }
 

@@ -129,8 +129,11 @@ object BikeWifiP2p {
     /** The same, also when the search has been given up after [REJOIN_FOR_MS]: a session left waiting goes on by itself. */
     fun searchAgain() {
         if (rejoining) { hurry.release(); return }
-        if (connected || lastJoin == null) return
-        LogBus.log("$TAG the scooter is on again after a long time: looking for the dash again")
+        val ctx = lastJoin?.first ?: return
+        if (connected || BikeWifi.currentNetwork != null) return
+        // The emergency way was being tried: Wi-Fi Direct comes first, and it opens no window of Android.
+        if (BikeWifi.isActive) BikeWifi.leave(ctx, LogBus::log)
+        LogBus.log("$TAG looking for the dash by Wi-Fi Direct")
         startRejoin(LogBus::log); hurry.release()
     }
 

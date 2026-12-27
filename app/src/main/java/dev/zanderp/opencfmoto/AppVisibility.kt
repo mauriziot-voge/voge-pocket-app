@@ -12,6 +12,7 @@ object AppVisibility {
     @Volatile private var started = 0
     @Volatile private var backgroundSince = SystemClock.elapsedRealtime()
     @Volatile private var registered = false
+    @Volatile private var active = 0
 
     fun init(app: Application) {
         if (registered) return
@@ -22,8 +23,8 @@ object AppVisibility {
             override fun onActivityStarted(activity: Activity) {
                 started++
             }
-            override fun onActivityResumed(activity: Activity) {}
-            override fun onActivityPaused(activity: Activity) {}
+            override fun onActivityResumed(activity: Activity) { active++ }
+            override fun onActivityPaused(activity: Activity) { active = (active - 1).coerceAtLeast(0) }
             override fun onActivityStopped(activity: Activity) {
                 started = (started - 1).coerceAtLeast(0)
                 if (started == 0) backgroundSince = SystemClock.elapsedRealtime()
@@ -34,6 +35,9 @@ object AppVisibility {
     }
 
     val inForeground: Boolean get() = started > 0
+
+    /** One of our pages with nothing over it (a small window of Android over it pauses it, but doesn't stop it). */
+    val onTop: Boolean get() = active > 0
 
     /** -1 while in the foreground, else ms since the last activity stopped (or since [init]). */
     fun backgroundForMs(now: Long = SystemClock.elapsedRealtime()): Long =

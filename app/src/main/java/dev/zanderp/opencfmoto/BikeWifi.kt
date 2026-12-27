@@ -185,6 +185,16 @@ object BikeWifi {
         val cm = cm ?: return
         val req = request ?: return
         callback?.let { try { cm.unregisterNetworkCallback(it) } catch (_: Exception) {} }
+        callback = null
+        // Android's «Ricerca dispositivi…» must not land on another app that the rider is using: this emergency way waits
+        // until our page is in front again or the screen is off. Wi-Fi Direct, which opens no window, isn't held back.
+        val ctx = appContext
+        if (ctx != null && !DvrWifi.mayOpenWindow(ctx)) {
+            if (!heldBack) { heldBack = true; logCb?.invoke("another app is open: the request for the dash's Wi-Fi waits, no window over it") }
+            handler.postDelayed({ if (active) registerCallback() }, 2_000L)
+            return
+        }
+        heldBack = false
 
         val cb = object : ConnectivityManager.NetworkCallback() {
             override fun onAvailable(network: Network) {
@@ -277,9 +287,11 @@ object BikeWifi {
             )
         }
         cm.requestNetwork(req, cb, timeoutMs)
+        handler.postDelayed({ closeWindowIfInUse(cb) }, 2_000L)
     }
 
     @Volatile private var linkLogged = false
+    private var heldBack = false
 
     private fun logLinkOnce(network: Network) {
         if (linkLogged) return
@@ -296,6 +308,16 @@ object BikeWifi {
             )
         } catch (_: Exception) {
         }
+    }
+
+    /** The rider has gone to another app, or switched the screen on, with the request still open: take its window away. */
+    private fun closeWindowIfInUse(cb: ConnectivityManager.NetworkCallback) {
+        val ctx = appContext ?: return
+        if (!active || callback !== cb || currentNetwork != null) return
+        if (!DvrWifi.mayOpenWindow(ctx)) {
+            logCb?.invoke("the phone is in use elsewhere: closing Android's window")
+            registerCallback()      // unregisters it, and waits
+        } else handler.postDelayed({ closeWindowIfInUse(cb) }, 1_500L)
     }
 
     /**
@@ -403,6 +425,14 @@ if (refresh) try { wm.startScan() } catch (_: Exception) {}
         // Not found: only a confident "no" if we actually have fresh evidence; else unknown.
         return if (fresh.isNotEmpty()) false else null
     }
+
+    /** The dash's network was seen in the last [ms]: it is on, right now. */
+    @android.annotation.SuppressLint("MissingPermission")
+    @Suppress("DEPRECATION")
+    fun seenNow(context: Context, ssid: String, ms: Long = 40_000L): Boolean = try {
+        val wm = context.applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager
+        wm.scanResults.any { it.SSID.equals(ssid, ignoreCase = true) && SystemClock.elapsedRealtime() - it.timestamp / 1000 < ms }
+    } catch (_: Exception) { false }
 
     private const val FRESH_SCAN_US = 30_000_000L  // 30s
 

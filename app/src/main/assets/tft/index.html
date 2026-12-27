@@ -61,6 +61,13 @@
       <button class="btn ghost block" type="button" data-go="dashcam" style="margin-top:12px">Wi‑Fi della dashcam</button>
     </div>
 
+    <div class="card" id="mapCard" hidden>
+      <div class="chead"><div class="cico"><svg><use href="#i-map"/></svg></div><div class="grow"><h2>Mappa sul TFT</h2><p id="mapText"></p></div></div>
+      <div class="seg" id="mapSeg" style="margin-top:14px"><button type="button" data-theme="auto">Automatica</button><button type="button" data-theme="day">Giorno</button><button type="button" data-theme="night">Notte</button></div>
+      <label class="toggle" style="margin-top:16px"><input type="checkbox" id="mapFull"><span><b>Apri la mappa intera</b><br><small>Quando il TFT si collega e quando accendi la telecamera, al posto del riepilogo con casa, lavoro e musica.</small></span></label>
+      <button class="btn soft block" type="button" id="mapNow" style="margin-top:14px">Apri la mappa adesso</button>
+    </div>
+
     <div class="card" id="sizeCard" hidden>
       <div class="chead"><div class="cico"><svg><use href="#i-tft"/></svg></div><div class="grow"><h2>Grandezza di Android Auto</h2><p id="sizeText"></p></div></div>
       <div class="seg" id="sizeSeg" style="margin-top:14px"><button type="button" data-size="small">Piccola</button><button type="button" data-size="medium">Media</button><button type="button" data-size="large">Grande</button></div>

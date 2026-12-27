@@ -228,6 +228,7 @@ class TftHome(private val a: AppCompatActivity, private val actions: Actions) {
             .put("dvr", JSONObject().put("wifi", DvrWifi.state.name).put("ssid", DvrWifi.ssid(a)).put("saved", DvrWifi.configured(a))
                 .put("why", DvrWifi.why).put("problem", DvrLive.problem).put("both", DvrBoth.known(a)).put("trying", DvrBoth.trying).put("on", DvrLive.enabled).put("top", DvrLive.insetTop(a)).put("mirror", DvrLive.rearMirror(a)).put("ask", !DvrLive.noticeOff(a)))
             .put("size", TftSize.get(a).id)
+            .put("map", JSONObject().put("full", TftMap.fullFirst(a)).put("theme", NightPrefs.theme(a).name.lowercase()).put("dark", NightPrefs.isNightNow(a)))
             .put("wedged", AaVideoBridge.husWedged && !AaVideoBridge.aaDecoding)
             .put("noNet", DvrWifi.stealsInternet(a))
             .put("dashSilent", BikeLink.prober?.dashSilent == true)
@@ -424,6 +425,17 @@ class TftHome(private val a: AppCompatActivity, private val actions: Actions) {
             if (ConnectionState.phase == Phase.STREAMING) a.startActivity(Intent(a, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP).putExtra(MainActivity.EXTRA_RECONNECT, true))
             push()
         }
+
+        /** auto, day, night: at once, also with the TFT connected. */
+        @JavascriptInterface fun mapTheme(id: String) = ui {
+            val t = MapTheme.entries.firstOrNull { it.name.equals(id, ignoreCase = true) } ?: return@ui
+            NightPrefs.setTheme(a, t); LogBus.log("[MAP] colours: ${t.name.lowercase()}")
+            AaVideoBridge.nightSink?.invoke(NightPrefs.isNightNow(a)); push()
+        }
+
+        @JavascriptInterface fun mapFull(on: String) = ui { TftMap.setFullFirst(a, on == "true"); push() }
+
+        @JavascriptInterface fun mapNow() = ui { if (!TftMap.open("the rider asked")) toast("Prima collega il TFT.") }
 
         @JavascriptInterface fun insetTop(v: String) = ui { DvrLive.setInsetTop(a, v == "true"); push() }
 

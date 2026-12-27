@@ -65,6 +65,7 @@ object ConnectionState {
         LogBus.log("[state] $text")
         try { ConnectSound.onPhase(newPhase) } catch (_: Exception) {}
         if (newPhase == Phase.STREAMING) try { BikeLink.context?.let { DvrLive.onStreaming(it) } } catch (_: Exception) {}
+        if (newPhase == Phase.STREAMING) try { BikeLink.context?.let { TftMap.onPhase(it, newPhase) } } catch (_: Exception) {}
         try { ConnectWidget.onPhase(newPhase) } catch (_: Exception) {}
         try { AutoPark.onPhase(before, newPhase) } catch (_: Exception) {}
         if (newPhase == Phase.STOPPED) try { AppHttp.releaseCellularUplink("stopped") } catch (_: Exception) {}

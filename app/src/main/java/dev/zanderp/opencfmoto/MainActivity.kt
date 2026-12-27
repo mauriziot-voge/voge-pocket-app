@@ -1086,7 +1086,6 @@ class MainActivity : AppCompatActivity() {
         statsHandler.removeCallbacks(pkeTicker)
         resumedNow = false
         tftHome?.onPause()
-        DvrWifi.front = false
         LogBus.log("[UI] paused")
         CrashGuard.persistSession(this)
         super.onPause()
@@ -1152,7 +1151,6 @@ class MainActivity : AppCompatActivity() {
         statsHandler.removeCallbacks(pkeTicker)
         statsHandler.post(pkeTicker)
         resumedNow = true
-        DvrWifi.front = true
         LogBus.log("[UI] resumed")
         tftHome?.onResume()
         maybeStartLive()
@@ -1234,7 +1232,7 @@ class MainActivity : AppCompatActivity() {
         intent.removeExtra(EXTRA_BT_TRIGGER)
         BtConnectTrigger.clearNotification(this)
         // Asleep since a long stop: its session goes on from here, like a new one.
-        val asleep = AndroidAutoService.isRunning && (AndroidAutoService.isParked || ConnectionState.phase == Phase.ERROR)
+        val asleep = AndroidAutoService.isRunning && (AndroidAutoService.isParked || ConnectionState.phase == Phase.ERROR || BtConnectTrigger.takeStuck())
         if (AndroidAutoService.isRunning && !AndroidAutoService.isOrphan && !asleep) return
         if (asleep) AndroidAutoService.notifyForegroundResuming()
         else if (ConnectionState.phase.busy ||
@@ -2407,6 +2405,14 @@ class MainActivity : AppCompatActivity() {
                     if (seen.isEmpty()) LogBus.log("[P2P] no network from the dash in the scan cache (name '${qr.name ?: qr.ssid}', address ${qr.mac})")
                     LogBus.log("P2P join failed: $reason — no SoftAP credentials to fall back to")
                     ConnectionState.set(Phase.ERROR, "Wi‑Fi Direct failed")
+                    return@connect
+                }
+                // The scooter is off or far: the emergency way would only open Android's «Ricerca dispositivi…», again and
+                // again, over whatever the rider is doing (27 Dec 2026). Wi-Fi Direct goes on looking for it in silence.
+                if (gateOnAaSteady && BikeMemory.isDirect(qr.ssid) && !BikeWifi.seenNow(applicationContext, qr.ssid)) {
+                    LogBus.log("P2P join failed: $reason — the scooter isn't in sight: still looking, without Android's window")
+                    ConnectionState.set(Phase.RECONNECTING)
+                    BikeWifiP2p.searchAgain()
                     return@connect
                 }
                 LogBus.log("P2P join failed: $reason — falling back to AP join")

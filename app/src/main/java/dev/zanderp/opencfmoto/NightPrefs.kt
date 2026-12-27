@@ -4,9 +4,7 @@
 package dev.zanderp.opencfmoto
 
 import android.content.Context
-import android.content.res.Configuration
 import androidx.annotation.StringRes
-import java.util.Calendar
 
 /**
  * Map (Android Auto) day/night theme. Android Auto apps like Google Maps switch between their light
@@ -47,25 +45,13 @@ object NightPrefs {
     }
 
     /**
-     * The night value to report to Android Auto right now. In [MapTheme.AUTO] it's night when either
-     * the phone is in its own dark (night) UI mode — so a phone set to switch at sunset carries the
-     * dash with it — or it's simply evening/early-morning by the clock (a self-contained fallback for
-     * phones left on a fixed light theme). When the dash itself reports day/night from its light sensor
+     * The night value to report to Android Auto right now. In [MapTheme.AUTO] it follows the sun
+     * ([TftMap.darkOutside]). When the dash itself reports day/night from its light sensor
      * ([DashNight], recent answer only), that wins in Auto: it is the light the rider actually sees.
      */
     fun isNightNow(ctx: Context): Boolean = when (theme(ctx)) {
         MapTheme.DAY -> false
         MapTheme.NIGHT -> true
-        MapTheme.AUTO -> DashNight.current() ?: (phoneInNightMode(ctx) || clockSaysNight())
-    }
-
-    private fun phoneInNightMode(ctx: Context): Boolean =
-        (ctx.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
-            Configuration.UI_MODE_NIGHT_YES
-
-    /** Night between 19:00 and 06:59 local time. */
-    private fun clockSaysNight(): Boolean {
-        val h = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
-        return h < 7 || h >= 19
+        MapTheme.AUTO -> DashNight.current() ?: TftMap.darkOutside(ctx)
     }
 }
