@@ -222,6 +222,7 @@ object DvrLive {
 
     /** Android Auto has just reached the dash: show what the rider chose, without the phone. */
     fun onStreaming(ctx: Context) {
+        DvrWifi.watch(ctx)      // says so if the phone's Internet is the dashcam's Wi-Fi, which has none
         val asked = waiting; waiting = null
         if (problem == "moving") problem = ""
         if (asked != null && SystemClock.elapsedRealtime() - waitingSince < 150_000L) {

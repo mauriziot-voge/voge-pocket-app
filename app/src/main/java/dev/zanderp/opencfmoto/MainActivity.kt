@@ -1265,8 +1265,8 @@ class MainActivity : AppCompatActivity() {
         if (phoneLocked()) {
             overLock = true
             tftHome?.cover()
-            if (!ScooterStart.testFolded) { setShowWhenLocked(true); setTurnScreenOn(true) }
-            LogBus.log("[AUTO] phone locked: showing the connection over the lock screen")
+            if (!ScooterStart.testFolded) { setShowWhenLocked(true); setTurnScreenOn(true); wakeScreen() }
+            LogBus.log("[AUTO] phone locked: showing the connection over the lock screen (${displays()})")
         }
         val t0 = android.os.SystemClock.elapsedRealtime()
         var again = 0
@@ -1277,6 +1277,7 @@ class MainActivity : AppCompatActivity() {
                 val now = android.os.SystemClock.elapsedRealtime()
                 val phase = ConnectionState.phase
                 if (overLock && !phoneLocked()) endOverLock()
+                AndroidAutoService.claimMicrophone()
                 if (phase == Phase.STREAMING && liveAt == 0L) liveAt = now
                 val saved = BikeMemory.lastQr(this@MainActivity) ?: SimulatorTarget.fakeQr(this@MainActivity)
                 if (phase == Phase.ERROR && again < 3 && now - t0 < 120_000L && saved != null && !AaVideoBridge.husWedged) {
@@ -1284,7 +1285,8 @@ class MainActivity : AppCompatActivity() {
                     LogBus.log("[AUTO] not connected yet (${ConnectionState.detail}) — attempt ${again + 1}")
                     startConnect(saved)
                 } else if ((liveAt != 0L && now - liveAt > 3_000L) || now - t0 > 150_000L || (!phase.busy && phase != Phase.STREAMING && now - t0 > 15_000L)) {
-                    LogBus.log("[AUTO] start with the scooter over: ${phase.name.lowercase()} after ${(now - t0) / 1000} s" + if (overLock) ", back to the lock screen" else "")
+                    LogBus.log("[AUTO] start with the scooter over: ${phase.name.lowercase()} after ${(now - t0) / 1000} s" + (if (overLock) ", back to the lock screen" else "") +
+                        " · microphone ${if (AndroidAutoService.hasMicrophone) "given" else "NOT given"} (${displays()})")
                     if (overLock) endOverLock()
                     scooterStartRunning = false
                     return
@@ -1293,6 +1295,21 @@ class MainActivity : AppCompatActivity() {
             }
         }, 4_000L)
     }
+
+    /** 27 Dec 2026: the page came up and was hidden again in 2 ms, so Android refused the microphone. The flag alone may not light the screen. */
+    @Suppress("DEPRECATION")
+    private fun wakeScreen() {
+        try {
+            (getSystemService(POWER_SERVICE) as android.os.PowerManager)
+                .newWakeLock(android.os.PowerManager.SCREEN_BRIGHT_WAKE_LOCK or android.os.PowerManager.ACQUIRE_CAUSES_WAKEUP, "plancia:scooter-on").acquire(8_000L)
+        } catch (e: Exception) { LogBus.log("[AUTO] screen not lit: $e") }
+        for (ms in longArrayOf(700L, 1_500L, 3_000L)) lockHandler.postDelayed({ if (overLock) AndroidAutoService.claimMicrophone() }, ms)
+    }
+
+    /** For the report: which screens are on (a folded phone has two). */
+    private fun displays(): String = try {
+        (getSystemService(DISPLAY_SERVICE) as android.hardware.display.DisplayManager).displays.joinToString { "screen ${it.displayId} ${if (it.state == android.view.Display.STATE_ON) "on" else "off"}" }
+    } catch (_: Exception) { "?" }
 
     private fun phoneLocked(): Boolean = getSystemService(android.app.KeyguardManager::class.java)?.isKeyguardLocked == true
 

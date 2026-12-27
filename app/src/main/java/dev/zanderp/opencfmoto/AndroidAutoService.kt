@@ -1038,6 +1038,17 @@ class AndroidAutoService : Service() {
          */
         @Volatile private var lastRegainAt: Long? = null
 
+        /** Android gives the microphone to this service only while one of the app's pages can be seen. */
+        val hasMicrophone: Boolean get() = active?.hasMicType == true
+
+        /** Ask for it again, while the page is over the lock screen. */
+        fun claimMicrophone() {
+            val svc = active ?: return
+            if (svc.hasMicType || !AppVisibility.inForeground) return
+            LogBus.log("[AUTO] the page can be seen now: asking for the microphone again")
+            svc.updateForegroundType(allowMicrophone = true)
+        }
+
         fun regainForegroundTypes(ctx: Context) {
             val svc = active ?: return
             // Opening the app calls this several times within ~0.1 s; each re-ran startForeground.
