@@ -25,7 +25,7 @@ step "the card of the ride, switched on at once"
 seek "Prepara la cartolina"; sleep 3; tap "Non ora"; sleep 1; shot 01b-cartolina-accesa
 step "the name, and the greeting again"
 find "La partenza"; shot 02-partenza; seek "Il tuo nome sul TFT"; sleep 2; adb shell input text "Maurizio"; adb shell input keyevent 66; sleep 3; shot 02b-nome
-find "Guardala adesso"; S0=$(stat -c %s "$OUT/tft.h264"); tap "Guardala adesso"; sleep 9; film 1-saluto-nome $((S0>500000?S0-500000:1)) 7
+find "Guardala adesso"; S0=$(stat -c %s "$OUT/tft.h264"); tap "Guardala adesso"; sleep 9; film 1-saluto-nome $((S0>40000?S0-40000:1)) 6
 step "the three screens"
 find "Il tuo quadro"; shot 03-scelta; tap "Essenziale"; sleep 9; tft 04-essenziale; shot 04b-scelta
 tap "Viaggio"; sleep 10; tft 05-viaggio; sleep 25; tft 05b-viaggio-dopo; tap "Piega"; sleep 8; tft 06-piega
@@ -38,7 +38,7 @@ step "the big turn: Android Auto starts again and gives directions"
 seek "Svolta grande"; sleep 50; app; for i in $(seq 1 14); do tft 06i-svolta-$i; sleep 8; done; log_since "\[NAV\]\|big turn" 12
 step "the dashcam takes its place, and gives it back"
 seek "Essenziale"; sleep 3; seek "Attiva la dashcam"; sleep 3; tap "Non chiedermelo"; sleep 1; tap "Ho capito"; sleep 14; tft 07-dashcam; seek "Posteriore"; sleep 10; tft 08-dashcam-intera
-seek "Mappa"; sleep 7; tft 09-quadro-di-nuovo; seek "Attiva la dashcam"; sleep 14; tft 10-dashcam-di-nuovo
+seek "Mappa"; sleep 7; tft 09-quadro-di-nuovo; seek "Mappa e retro"; sleep 14; tft 10-dashcam-di-nuovo
 step "pictures with pieces missing, 20 s"
 kill -USR1 $DVR; sleep 20; tft 11-pezzi-mancanti; kill -USR1 $DVR; sleep 12; log_since "\[CAM\]" 5
 step "data with nothing to see in them, 12 s: it must start again by itself"
@@ -46,10 +46,6 @@ kill -USR2 $DVR; sleep 12; tft 12-vuote; kill -USR2 $DVR; sleep 12; tft 12b-ripa
 seek "Spegni la dashcam"; sleep 6; tft 13-quadro
 step "the card of the ride"
 find "Manda la cartolina"; sleep 3; shot 13b-cartolina; tap "Manda la cartolina"; sleep 5; shot 13c-condividi; adb shell su 0 ls -la /data/data/$PKG/cache/share | tee -a "$OUT/steps.txt"; adb exec-out su 0 cat /data/data/$PKG/cache/share/Plancia_giro.png > "$OUT/cartolina.png"; adb shell input keyevent BACK; sleep 2; app; log_since "\[GIRO\]" 6
-step "the scooter goes off: the card is ready"
-kill $TFT; sleep 300; adb shell dumpsys notification --noredact | grep "cartolina" | head -4 | tee -a "$OUT/steps.txt"; log_since "\[GIRO\]\|\[METER\]" 6
-python3 scripts/fake_voge_dash.py --headless --phone 127.0.0.1 --dump "$OUT/tft.h264" > "$OUT/fake-tft2.txt" 2>&1 & TFT=$!
-sleep 40; app; tft 13d-riacceso
 step "the kilometres, and back to zero"
 find "Km parziali"; shot 14-km; tap "Azzera"; sleep 4; shot 14b-azzerati; tft 14-azzerati
 step "the link drops and comes back: no second greeting, the screen is there again"
@@ -57,7 +53,8 @@ kill $TFT; sleep 15; python3 scripts/fake_voge_dash.py --headless --phone 127.0.
 sleep 45; cp "$OUT/tft3.h264" /tmp/t3.h264 2>/dev/null; ffmpeg -loglevel quiet -y -i /tmp/t3.h264 -update 1 -q:v 2 "$OUT/tft-15-ricollegato.jpg"
 step "only the map again"
 app; seek "Solo mappa"; sleep 6; cp "$OUT/tft3.h264" /tmp/t3.h264; ffmpeg -loglevel quiet -y -i /tmp/t3.h264 -update 1 -q:v 2 "$OUT/tft-16-solo-mappa.jpg"
-adb shell dumpsys notification --noredact | grep -A25 "pkg=$PKG" | grep "cartolina" | head -3 | tee -a "$OUT/steps.txt"
+step "the scooter goes off: the card is ready"
+kill $TFT; sleep 300; adb shell dumpsys notification --noredact | grep "cartolina" | head -4 | tee -a "$OUT/steps.txt"; log_since "\[GIRO\]\|\[METER\]" 6
 kill $RIDE $AA $TFT $DVR 2>/dev/null; sleep 2; kill $LC; pkill -f "nc -s 127.0.0.1" 2>/dev/null
 grep -h "PANEL\]\|SKY\]\|GIRO\]\|NAV\]\|METER\]\|CARD\]\|SPLIT\]\|MAP\]\|CAM\]\|watchdog" "$OUT/logcat.txt" | grep "OpenCfMoto" | cut -c7-19,33-270 | tee -a "$OUT/steps.txt" | tail -5
 grep -n "FATAL EXCEPTION\|E AndroidRuntime\|ANR in $PKG" "$OUT/logcat.txt" | head -20 | tee -a "$OUT/steps.txt"
