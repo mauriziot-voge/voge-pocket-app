@@ -17,6 +17,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.HandlerThread
 import android.os.SystemClock
+import it.vogepocket.app.Odometer
 import kotlin.math.abs
 import kotlin.math.atan
 import kotlin.math.exp
@@ -75,6 +76,8 @@ object RideMeter : LocationListener, SensorEventListener {
     /** Wall clock of the last movement counted. */
     private var movedAt = 0L
     private var savedAt = 0L
+    /** Metres not yet given to the scooter's own count. */
+    private var fresh = 0.0
     @Volatile private var speedMs = 0f
     @Volatile private var fixAt = 0L
     @Volatile private var on = false
@@ -136,6 +139,8 @@ object RideMeter : LocationListener, SensorEventListener {
         savedAt = SystemClock.elapsedRealtime()
         prefs(c).edit().putLong("m", synchronized(sums) { sums.metres }.toRawBits()).putLong("ms", movingMs).putLong("at", movedAt).apply()
         if (RideCard.on(c)) RideCard.save(c)
+        val more = synchronized(sums) { fresh.also { fresh = 0.0 } }
+        if (Odometer.on(c)) Odometer.add(c, more)
     }
 
     /** What the page says without the TFT: the sums as they were left. */
@@ -157,7 +162,7 @@ object RideMeter : LocationListener, SensorEventListener {
             val m = sums.metres
             sums.fix(before.distanceTo(l), now - lastAt, if (l.hasSpeed()) l.speed else null)
             if (sums.metres > m) movedAt = System.currentTimeMillis()
-            counted = sums.metres > m
+            counted = sums.metres > m; fresh += sums.metres - m
         }
         if (counted) {
             if (l.hasBearing()) bearing = l.bearing

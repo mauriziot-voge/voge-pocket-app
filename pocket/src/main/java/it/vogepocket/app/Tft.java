@@ -34,6 +34,11 @@ public final class Tft {
         void setAutoPark(boolean on);
         /** The nickname of the profile, for the greeting on the TFT. */
         void riderName(String name);
+        /** The kilometres start or stop being counted ([Odometer]). */
+        void countChanged();
+        /** The position also with the phone locked, needed when the scooter starts the app by itself. */
+        boolean alwaysPosition();
+        void askAlways(Activity from);
     }
 
     public static volatile Link link;

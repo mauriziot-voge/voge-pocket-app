@@ -282,6 +282,30 @@ final class Bridge {
         DeadlineAlarm.update(activity, json);
     }
 
+    // ---------- the scooter's kilometres ----------
+    @JavascriptInterface public String odo() {
+        try {
+            Tft.Link link = Tft.link;
+            return new JSONObject(Odometer.json(activity)).put("always", activity.hasLocation() && (link == null || link.alwaysPosition())).toString();
+        } catch (Exception e) { return "{}"; }
+    }
+
+    /** What the scooter shows, written by the rider (-1: nothing), and whether Plancia goes on counting. */
+    @JavascriptInterface public void odoSet(String km, String on) {
+        try { Odometer.set(activity, Double.parseDouble(km), "true".equals(on)); } catch (NumberFormatException ignored) { return; }
+        Tft.Link link = Tft.link;
+        if (link != null) link.countChanged();
+    }
+
+    /** First the position, then «always», which Android gives separately. */
+    @JavascriptInterface public void odoPosition() {
+        activity.runOnUiThread(() -> {
+            Tft.Link link = Tft.link;
+            if (!activity.hasLocation()) activity.requestPermissions(new String[] {Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION}, MainActivity.REQ_GEO);
+            else if (link != null) link.askAlways(activity);
+        });
+    }
+
     @JavascriptInterface public void timerCancel() {
         TimerAlarm.cancel(activity);
     }

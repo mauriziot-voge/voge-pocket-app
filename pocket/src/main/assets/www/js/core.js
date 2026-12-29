@@ -84,13 +84,13 @@ $('shareReport').addEventListener('click',()=>P.share($('reportText').value,'Seg
 /* ---------- garage ---------- */
 const fields=['gName','gKm','gNext','gPhone','gFront','gRear','gGuide','gCatalog'];
 function readGarage(){fields.forEach(id=>$(id).value=get(id))}
-function saveGarage(){fields.forEach(id=>set(id,$(id).value));window.Deadline?.fromGarage($('gNext').value);$('savedMsg').textContent=storageOK?'✓ Salvato sul telefono. Esporta un backup per sicurezza.':'⚠ Salvataggio permanente non disponibile. Esporta subito un backup.';updateGarage();P.toast('Dati del Garage salvati')}
+function saveGarage(){fields.forEach(id=>set(id,$(id).value));window.Deadline?.fromGarage($('gNext').value);window.dispatchEvent(new Event('pocket-saved'));$('savedMsg').textContent=storageOK?'✓ Salvato sul telefono. Esporta un backup per sicurezza.':'⚠ Salvataggio permanente non disponibile. Esporta subito un backup.';updateGarage();P.toast('Dati del Garage salvati')}
 function safeUrl(x){try{const u=new URL(x);return['https:','http:'].includes(u.protocol)?u.href:null}catch(e){return null}}
 function updateGarage(){const km=Number(get('gKm')),next=Number(get('gNext')),srv=$('nextService');srv.textContent=(get('gKm')!==''&&get('gNext')!==''&&Number.isFinite(km)&&Number.isFinite(next)&&km>=0&&next>=0)?(next-km<=0?'Da verificare':`${(next-km).toLocaleString('it-IT')} km`):'—';$('homeName').textContent=get('gName').trim()||'Il mio SR450X';$('homeKm').textContent=get('gKm')!==''&&Number.isFinite(km)&&km>=0?km.toLocaleString('it-IT')+' km':'—';$('homeService').textContent=srv.textContent;$('pressureKpi').textContent=(get('gFront')&&get('gRear'))?get('gFront')+' / '+get('gRear')+' bar':'—';
   const target=$('garageLinks');target.textContent='';[['gGuide','Guida generale','i-doc'],['gCatalog','Catalogo accessori','i-folder']].forEach(([key,title,ic])=>{const url=safeUrl(get(key));if(url){const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.className='btn soft sm';a.innerHTML=ICON(ic);a.append(title);target.append(a)}});
   const phone=get('gPhone').replace(/[^+\d]/g,''),link=$('callGarage');if(phone.length>=6){link.href='tel:'+phone;link.classList.remove('hide')}else link.classList.add('hide')}
 readGarage();if(!$('gGuide').value)$('gGuide').value='https://drive.google.com/file/d/1ztWVhnzbiZz0FWhnZUD4YflC9iCv6-ws/view';if(!$('gCatalog').value)$('gCatalog').value='https://drive.google.com/file/d/1z-zoj3HJqepYXbRwlY018oNHoG8DS0TR/view';$('saveGarage').addEventListener('click',saveGarage);updateGarage();
-P.onShow('garage',updateGarage);window.addEventListener('pocket-garage',()=>{readGarage();updateGarage()});P.onShow('home',updateGarage);
+P.onShow('garage',updateGarage);window.addEventListener('pocket-km',()=>{if(document.activeElement!==$('gKm'))$('gKm').value=get('gKm');updateGarage()});window.addEventListener('pocket-garage',()=>{readGarage();updateGarage()});P.onShow('home',updateGarage);
 
 /* ---------- profile ---------- */
 const profileKey='riderProfile';

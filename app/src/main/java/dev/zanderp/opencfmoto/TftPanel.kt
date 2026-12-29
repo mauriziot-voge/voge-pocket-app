@@ -12,6 +12,7 @@ import android.graphics.RectF
 import android.graphics.Typeface
 import android.os.Handler
 import android.os.Looper
+import it.vogepocket.app.Odometer
 import org.json.JSONArray
 import org.json.JSONObject
 import java.text.SimpleDateFormat
@@ -107,7 +108,10 @@ object TftPanel {
     private var overIn: Context? = null
     private val over = Runnable {
         val app = overIn ?: return@Runnable
-        if (ConnectionState.phase in OFF_PHASES) worker.execute { try { RideCard.onRideOver(app) } catch (e: Exception) { LogBus.log("[GIRO] $e") } }
+        if (ConnectionState.phase in OFF_PHASES) worker.execute {
+            try { RideCard.onRideOver(app) } catch (e: Exception) { LogBus.log("[GIRO] $e") }
+            try { Odometer.rideOver(app) } catch (e: Exception) { LogBus.log("[METER] $e") }
+        }
     }
 
     private fun apply(ctx: Context, openMap: Boolean) {
@@ -117,7 +121,7 @@ object TftPanel {
                 val pipe = AaVideoBridge.pipeline
                 val f = face(app)
                 if (pipe == null || ConnectionState.phase != Phase.STREAMING) return@execute
-                if (f != Face.OFF || RideCard.on(app)) RideMeter.start(app, lean = f == Face.LEAN) else RideMeter.stop()
+                if (f != Face.OFF || RideCard.on(app) || Odometer.on(app)) RideMeter.start(app, lean = f == Face.LEAN) else RideMeter.stop()
                 if (f == Face.OFF) pipe.setPanel(null, null, 0)
                 else {
                     if (f == Face.TRIP) DashCards.refreshWeather(app)

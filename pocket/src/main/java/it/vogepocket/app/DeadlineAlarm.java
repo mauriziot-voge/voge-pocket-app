@@ -23,6 +23,7 @@ import java.util.Locale;
 /**
  * Deadline reminders: 7 days before, the day before and the day of each deadline, at 9:00.
  * Only the next reminder is kept in AlarmManager; when it fires, the due ones are shown and the next is set.
+ * A service also has its kilometres ([Odometer]): 500 and 100 before and when they are reached, at the end of the ride.
  */
 public final class DeadlineAlarm extends BroadcastReceiver {
     private static final String PREFS = "deadlines";
@@ -88,6 +89,8 @@ public final class DeadlineAlarm extends BroadcastReceiver {
                 long at = reminderTime(item.optString("date"), before);
                 if (at > now && at < next) next = at;
             }
+            long ask = guess(context, item);
+            if (ask > now && ask < next) next = ask;
         }
         AlarmManager alarms = context.getSystemService(AlarmManager.class);
         if (alarms == null) return;
@@ -115,9 +118,69 @@ public final class DeadlineAlarm extends BroadcastReceiver {
                 long at = reminderTime(item.optString("date"), before);
                 if (at > last && at <= now + 60_000L) notify(context, item, before);
             }
+            long ask = guess(context, item);
+            if (ask > last && ask <= now + 60_000L) near(context, item);
         }
         prefs.edit().putLong("last", now + 60_000L).apply();
         schedule(context);
+    }
+
+    /** The kilometres have changed by hand: the guess of the date changes with them. */
+    static void replan(Context context) { schedule(context); }
+
+    /**
+     * A service can come near without the TFT ever being connected. The morning when, going on as usual, 500 km should be left, the
+     * rider is asked what the scooter says; 0 when it can't be guessed or was already told.
+     */
+    private static long guess(Context context, JSONObject item) {
+        double target = item.optDouble("km", -1);
+        if (target <= 0 || !Odometer.on(context) || told(context, item) <= Odometer.LEFT[0]) return 0;
+        long at = Odometer.when(context, target, Odometer.LEFT[0]);
+        if (at == 0) return 0;
+        Calendar c = Calendar.getInstance();
+        c.setTimeInMillis(at);
+        if (c.get(Calendar.HOUR_OF_DAY) >= HOUR) c.add(Calendar.DAY_OF_YEAR, 1);
+        c.set(Calendar.HOUR_OF_DAY, HOUR); c.set(Calendar.MINUTE, 0); c.set(Calendar.SECOND, 0); c.set(Calendar.MILLISECOND, 0);
+        return c.getTimeInMillis();
+    }
+
+    /** The smallest distance already told for this item and these kilometres; a new target starts again. */
+    private static int told(Context context, JSONObject item) {
+        String t = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("km:" + item.optString("id"), "");
+        String[] p = t.split("/");
+        try { return p.length == 2 && Double.parseDouble(p[0]) == item.optDouble("km", -1) ? Integer.parseInt(p[1]) : Integer.MAX_VALUE; } catch (NumberFormatException e) { return Integer.MAX_VALUE; }
+    }
+
+    private static void tell(Context context, JSONObject item, int step) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString("km:" + item.optString("id"), item.optDouble("km", -1) + "/" + step).apply();
+    }
+
+    /** At the end of a ride: the services that are near by kilometres, each step once. */
+    static void byDistance(Context context) {
+        JSONArray items = list(context.getSharedPreferences(PREFS, Context.MODE_PRIVATE));
+        double km = Odometer.km(context);
+        if (km < 0) return;
+        for (int i = 0; i < items.length(); i++) {
+            JSONObject item = items.optJSONObject(i);
+            double target = item == null ? -1 : item.optDouble("km", -1);
+            if (target <= 0) continue;
+            double left = target - km;
+            int step = -1;
+            for (int s : Odometer.LEFT) if (left <= s) step = s;       // the nearest one, if a long ride has passed two
+            if (step < 0 || step >= told(context, item)) continue;
+            tell(context, item, step);
+            String far = String.format(Locale.ITALY, "%,d", Math.round(Math.max(left, 0)));
+            show(context, item.optString("title", "Tagliando") + (left > 0 ? ": mancano circa " + far + " km" : ": chilometri raggiunti"),
+                    "Previsto a " + String.format(Locale.ITALY, "%,d", Math.round(target)) + " km. Controlla quanti ne segna lo scooter e apri Deadline.",
+                    left > 0 ? 0xFFC4F03B : 0xFFE2382D, item.optString("id") + "/km");
+        }
+        schedule(context);
+    }
+
+    private static void near(Context context, JSONObject item) {
+        tell(context, item, Odometer.LEFT[0]);
+        show(context, item.optString("title", "Tagliando") + ": potrebbe essere vicino",
+                "Secondo i km che fai di solito mancano circa 500 km. Quanti ne segna lo scooter? Scrivilo nel Garage.", 0xFFC4F03B, item.optString("id") + "/km");
     }
 
     private static PendingIntent pending(Context context) {
@@ -126,9 +189,6 @@ public final class DeadlineAlarm extends BroadcastReceiver {
     }
 
     private static void notify(Context context, JSONObject item, int before) {
-        NotificationManager manager = context.getSystemService(NotificationManager.class);
-        if (manager == null) return;
-        createChannel(context);
         String title = item.optString("title", "Scadenza");
         String when = before == 0 ? "scade oggi" : before == 1 ? "scade domani" : "scade tra " + before + " giorni";
         String day;
@@ -137,20 +197,27 @@ public final class DeadlineAlarm extends BroadcastReceiver {
             day = d == null ? "" : new SimpleDateFormat("EEEE d MMMM yyyy", Locale.ITALY).format(d);
         } catch (Exception e) { day = ""; }
         String text = (day.isEmpty() ? "" : "Scadenza: " + day + ". ") + "Apri Deadline per registrare il rinnovo.";
+        show(context, title + " " + when, text, before == 0 ? 0xFFE2382D : 0xFFC4F03B, item.optString("id") + "/" + before);
+    }
+
+    private static void show(Context context, String title, String text, int color, String id) {
+        NotificationManager manager = context.getSystemService(NotificationManager.class);
+        if (manager == null) return;
+        createChannel(context);
         Intent open = new Intent(context, MainActivity.class).putExtra("page", "deadline")
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
         PendingIntent tap = PendingIntent.getActivity(context, 8, open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         Notification note = new Notification.Builder(context, CHANNEL)
                 .setSmallIcon(R.drawable.ic_stat_deadline)
-                .setContentTitle(title + " " + when)
+                .setContentTitle(title)
                 .setContentText(text)
                 .setStyle(new Notification.BigTextStyle().bigText(text))
                 .setCategory(Notification.CATEGORY_REMINDER)
                 .setAutoCancel(true)
-                .setColor(before == 0 ? 0xFFE2382D : 0xFFC4F03B)
+                .setColor(color)
                 .setContentIntent(tap)
                 .build();
-        try { manager.notify((item.optString("id") + "/" + before).hashCode(), note); } catch (SecurityException ignored) { }
+        try { manager.notify(id.hashCode(), note); } catch (SecurityException ignored) { }
     }
 
     @Override public void onReceive(Context context, Intent intent) {

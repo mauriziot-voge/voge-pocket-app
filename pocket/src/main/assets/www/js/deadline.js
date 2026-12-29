@@ -35,11 +35,19 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(data));syncNative();
 function name(i){const t=TYPES[i.type];return i.type==='manutenzione'||i.type==='custom'?(i.title||t.label):t.label}
 function detail(i){const t=TYPES[i.type],bits=[];if(i.company)bits.push(i.company);if(i.type==='manutenzione')bits.push(t.label);if(i.cost!==null&&i.cost!==undefined)bits.push(money(i.cost));const kmLeft=kmInfo(i);if(kmLeft)bits.push(kmLeft);return bits.join(' · ')}
 function garageKm(){const v=num(P.store.get('gKm'));return v!==null&&v>=0?v:null}
-function kmInfo(i){if(i.km===null||i.km===undefined)return'';const cur=garageKm();if(cur===null)return'a '+i.km.toLocaleString('it-IT')+' km';const left=i.km-cur;return left>0?'mancano '+left.toLocaleString('it-IT')+' km':'chilometri superati'}
-const sorted=()=>[...data.items].sort((a,b)=>a.date.localeCompare(b.date));
+function kmInfo(i){if(i.km===null||i.km===undefined)return'';const cur=garageKm();if(cur===null)return'a '+i.km.toLocaleString('it-IT')+' km';const left=i.km-cur,f=window.Odo?.forecast(i.km);return left>0?'mancano '+left.toLocaleString('it-IT')+' km'+(f?', '+f:''):'chilometri superati'}
+function kmLeft(i){const cur=garageKm();return i.km===null||i.km===undefined||cur===null?Infinity:i.km-cur}
+/* The nearer of the two, the day or the kilometres. */
+function worst(i){const a=level(days(i.date)),k=kmLeft(i),b=k<=0?'over':k<=100?'soon':k<=500?'near':'';const R=['ok','near','soon','over'];return R.indexOf(b)>R.indexOf(a)?b:a}
+/* by date, but a service whose kilometres are nearly there comes first */
+const first=i=>kmLeft(i)<=100?0:1;
+const sorted=()=>[...data.items].sort((a,b)=>first(a)-first(b)||a.date.localeCompare(b.date));
 
 /* ---------- notifications (Android) ---------- */
-function syncNative(){if(!P.native)return;P.call('deadlinesSet',JSON.stringify(data.items.filter(i=>i.notify).map(i=>({id:i.id,title:name(i),date:i.date}))))}
+function syncNative(){if(!P.native)return;const list=data.items.filter(i=>i.notify).map(i=>({id:i.id,title:name(i),date:i.date,km:i.km??-1}));
+  /* only the kilometres written in the Garage, without a deadline: they count too */
+  const next=num(P.store.get('gNext'));if(next>0&&!data.items.some(i=>i.type==='tagliando'))list.push({id:'garage',title:'Tagliando',date:'',km:next});
+  P.call('deadlinesSet',JSON.stringify(list))}
 async function askNotify(){if(!P.native)return;const s=P.call('notifyStatus');if(s&&!s.notifications&&await P.ask({title:'Attiva le notifiche',text:'Deadline ti avvisa una settimana prima, il giorno prima e il giorno della scadenza, anche con l\'app chiusa. Per farlo serve il permesso di mostrare notifiche.',ok:'Attiva',cancel:'Più tardi'}))P.call('requestNotify')}
 
 /* ---------- garage integration ---------- */
@@ -47,22 +55,24 @@ function toGarage(i){if(i.type!=='tagliando'||i.km===null)return;P.store.set('gN
 window.Deadline={
   export:()=>JSON.parse(JSON.stringify(data)),
   import(x){data=clean(x);save()},
-  fromGarage(next){const n=num(next);const t=data.items.find(i=>i.type==='tagliando');if(t&&n!==null&&t.km!==n){t.km=n;save()}},
+  fromGarage(next){const n=num(next);const t=data.items.find(i=>i.type==='tagliando');if(t&&n!==null&&t.km!==n){t.km=n;save()}else syncNative()},
   render:()=>renderAll()
 };
 
 /* ---------- rendering ---------- */
-function row(i,compact){const n=days(i.date),lv=level(n);const el=document.createElement('button');el.type='button';el.className='dl-item '+lv+(compact?' compact':'');
-  el.innerHTML=`<span class="dl-cd ${lv}"><b>${n===null?'—':Math.abs(n)}</b><small>${unit(n)}</small></span><span class="dl-tx"><strong><span class="dl-em">${TYPES[i.type].emoji}</span>${esc(name(i))}</strong><small>${esc(when(n))} · ${esc(shortDate(i.date))}${i.notify?'':' · senza avviso'}</small>${!compact&&detail(i)?`<small>${esc(detail(i))}</small>`:''}</span><svg class="chev"><use href="#i-chev"/></svg>`;
+/* What the badge counts: the days, or the kilometres when they are the ones that are running out. */
+function badge(i){const k=kmLeft(i),n=days(i.date);return k<=500?[Math.abs(k).toLocaleString('it-IT'),k<0?'km oltre':'km']:[n===null?'—':Math.abs(n),unit(n)]}
+function row(i,compact){const n=days(i.date),lv=worst(i),[bn,bu]=badge(i),kms=compact&&kmLeft(i)<=500?' · '+kmInfo(i):'';const el=document.createElement('button');el.type='button';el.className='dl-item '+lv+(compact?' compact':'');
+  el.innerHTML=`<span class="dl-cd ${lv}"><b>${bn}</b><small>${bu}</small></span><span class="dl-tx"><strong><span class="dl-em">${TYPES[i.type].emoji}</span>${esc(name(i))}</strong><small>${esc(when(n))} · ${esc(shortDate(i.date))}${esc(kms)}${i.notify?'':' · senza avviso'}</small>${!compact&&detail(i)?`<small>${esc(detail(i))}</small>`:''}</span><svg class="chev"><use href="#i-chev"/></svg>`;
   el.onclick=()=>actions(i);return el}
 function renderHome(){const box=$('dlHome');if(!box)return;const list=sorted(),first=list[0];
   if(!first){$('dlHomeTitle').textContent='Le tue scadenze';$('dlHomeSub').textContent='Assicurazione, bollo, revisione, tagliando…';$('dlHomeCount').className='dl-count add';$('dlHomeCount').innerHTML='<svg><use href="#i-plus"/></svg>';box.classList.remove('open');$('dlHomeMore').hidden=true;$('dlHomeChev').style.display='none';return}
-  const n=days(first.date);$('dlHomeChev').style.display='';$('dlHomeTitle').textContent=TYPES[first.type].emoji+' '+name(first);$('dlHomeSub').textContent=when(n)+' · '+shortDate(first.date);
-  $('dlHomeCount').className='dl-count '+level(n);$('dlHomeCount').innerHTML=`<b>${Math.abs(n)}</b><small>${unit(n)}</small>`;
+  const n=days(first.date),close=kmLeft(first)<=500;$('dlHomeChev').style.display='';$('dlHomeTitle').textContent=TYPES[first.type].emoji+' '+name(first);$('dlHomeSub').textContent=close?kmInfo(first):when(n)+' · '+shortDate(first.date);
+  $('dlHomeCount').className='dl-count '+worst(first);$('dlHomeCount').innerHTML=(([v,u])=>`<b>${v}</b><small>${u}</small>`)(badge(first));
   const more=$('dlHomeList');more.replaceChildren();list.slice(1,6).forEach(i=>more.append(row(i,true)));if(list.length===1)more.innerHTML='<p class="small" style="padding:4px 4px 0">Nessun\'altra scadenza in programma.</p>';
   const over=list.filter(i=>days(i.date)<0).length;$('dlHomeBadge').hidden=!over;$('dlHomeBadge').textContent=over===1?'1 scaduta':over+' scadute'}
 function renderScreen(){if(!$('dlList'))return;const list=sorted(),host=$('dlList');host.replaceChildren();
-  const n0=list.length?days(list[0].date):null;$('dlNext').textContent=list.length?(n0<0?'Scaduta':n0===0?'Oggi':n0+' gg'):'—';
+  const n0=list.length?days(list[0].date):null;$('dlNext').textContent=list.length&&kmLeft(list[0])<=500?badge(list[0]).join(' '):list.length?(n0<0?'Scaduta':n0===0?'Oggi':n0+' gg'):'—';
   $('dlMonth').textContent=String(list.filter(i=>{const n=days(i.date);return n>=0&&n<=30}).length);$('dlOver').textContent=String(list.filter(i=>days(i.date)<0).length);
   $('dlOverStat').classList.toggle('alert',list.some(i=>days(i.date)<0));
   const f=list[0],fd=f?parse(f.date):today();$('dlHeroMon').textContent=fd.toLocaleDateString('it-IT',{month:'short'}).replace('.','').toUpperCase();$('dlHeroDay').textContent=String(fd.getDate());$('dlHeroLbl').textContent=f?name(f):'Nessuna';
@@ -77,7 +87,7 @@ function renderHistory(){const host=$('dlHistory');host.replaceChildren();const 
     items.forEach(h=>{const b=document.createElement('button');b.type='button';b.className='dl-hist';const bits=[h.done?'Rinnovo del '+shortDate(h.done):'',h.cost!==null?money(h.cost):'',h.km!==null?h.km.toLocaleString('it-IT')+' km':'',h.company].filter(Boolean);
       b.innerHTML=`<span class="dl-em">${TYPES[h.type].emoji}</span><span class="dl-tx"><strong>${esc(h.type==='manutenzione'||h.type==='custom'?(h.title||TYPES[h.type].label):TYPES[h.type].label)}</strong><small>${esc(bits.join(' · '))}</small>${h.notes?`<small>${esc(h.notes)}</small>`:''}</span>`;
       b.onclick=async()=>{if(await P.ask({title:'Eliminare dallo storico?',text:TYPES[h.type].label+(h.done?' · '+shortDate(h.done):''),ok:'Elimina',danger:true})){data.history=data.history.filter(x=>x.id!==h.id);save()}};host.append(b)})}}
-function renderNotify(){const el=$('dlNotify');if(!el)return;if(!P.native){el.textContent='Nell\'app Android ricevi un avviso una settimana prima, il giorno prima e il giorno della scadenza, alle 9:00.';return}const s=P.call('notifyStatus');el.innerHTML=s&&s.notifications?'Avvisi attivi: una settimana prima, il giorno prima e il giorno della scadenza, alle 9:00.':'Le notifiche sono disattivate. <button class="linkbtn" type="button" id="dlNotifyOn">Attivale</button>';const b=$('dlNotifyOn');if(b)b.onclick=()=>P.call('requestNotify')}
+function renderNotify(){const el=$('dlNotify');if(!el)return;if(!P.native){el.textContent='Nell\'app Android ricevi un avviso una settimana prima, il giorno prima e il giorno della scadenza, alle 9:00.';return}const s=P.call('notifyStatus');el.innerHTML=s&&s.notifications?'Avvisi attivi: una settimana prima, il giorno prima e il giorno della scadenza, alle 9:00. '+(window.Odo?.on?'Per i tagliandi anche a 500 km, a 100 km e all\'arrivo, alla fine del giro.':'Per essere avvisato in base ai km accendi «Aggiorna i km da sola» nel Garage.'):'Le notifiche sono disattivate. <button class="linkbtn" type="button" id="dlNotifyOn">Attivale</button>';const b=$('dlNotifyOn');if(b)b.onclick=()=>P.call('requestNotify')}
 function renderAll(){renderHome();renderScreen();renderGarage()}
 
 /* ---------- forms ---------- */
@@ -93,7 +103,7 @@ function edit(item){const isNew=!item.id,t=TYPES[item.type],f=t.fields;const w=d
    ${f.includes('km')?field('dfKm',t.kmLabel,kmDef,'type="number" inputmode="numeric" min="0" step="1"'):''}
    ${f.includes('cost')?field('dfCost',t.costLabel,item.cost,'type="number" inputmode="decimal" min="0" step="0.01"'):''}
    <label class="field"><span>Note (facoltative)</span><input id="dfNotes" maxlength="300" value="${esc(item.notes||'')}" placeholder="Es. numero di polizza, officina…"></label>
-   <label class="toggle" style="margin-top:12px"><input type="checkbox" id="dfNotify" ${item.notify===false?'':'checked'}><span>Avvisami 7 giorni prima, il giorno prima e il giorno stesso</span></label>
+   <label class="toggle" style="margin-top:12px"><input type="checkbox" id="dfNotify" ${item.notify===false?'':'checked'}><span>Avvisami 7 giorni prima, il giorno prima e il giorno stesso${f.includes('km')?'. Con i km automatici del Garage, anche a 500 km, a 100 km e all\'arrivo':''}</span></label>
    ${item.type==='tagliando'?'<p class="hint">Il chilometraggio previsto aggiorna anche il «Prossimo tagliando» del Garage.</p>':''}
    <div class="btn-grid" style="margin-top:16px"><button class="btn ghost" type="button" id="dfCancel">Annulla</button><button class="btn pri">Salva</button></div>`;
   P.sheet.open(w);$('dfCancel').onclick=()=>P.sheet.close();
@@ -101,7 +111,7 @@ function edit(item){const isNew=!item.id,t=TYPES[item.type],f=t.fields;const w=d
     const it={id:item.id||uid(),type:item.type,title:$('dfTitle')?.value.trim()||'',company:$('dfCompany')?.value.trim()||'',date,km:$('dfKm')?num($('dfKm').value):null,cost:$('dfCost')?num($('dfCost').value):null,notes:$('dfNotes').value.trim(),notify:$('dfNotify').checked};
     if(f.includes('title')&&!it.title){P.toast('Scrivi '+t.titleLabel.toLowerCase());return}
     const old=data.items;data.items=isNew?[...old,it]:old.map(x=>x.id===it.id?it:x);if(!save()){data.items=old;return}
-    toGarage(it);P.sheet.close();P.toast(isNew?'✓ Scadenza aggiunta':'✓ Scadenza aggiornata');if(isNew&&it.notify)setTimeout(askNotify,500)}}
+    toGarage(it);P.sheet.close();P.toast(isNew?'✓ Scadenza aggiunta':'✓ Scadenza aggiornata');if(it.km>0&&it.notify&&P.native&&window.Odo&&!Odo.on)Odo.offer();else if(isNew&&it.notify)setTimeout(askNotify,500)}}
 function renew(item){const t=TYPES[item.type],recurring=t.months>0,f=t.fields;const w=document.createElement('form');
   const nextKm=(()=>{if(!f.includes('km'))return null;const prev=data.history.filter(h=>h.itemId===item.id&&h.km!==null).sort((a,b)=>(b.done||'').localeCompare(a.done||''))[0];return item.km!==null&&prev&&prev.km!==null&&item.km>prev.km?item.km+(item.km-prev.km):null})();
   w.innerHTML=`<h3>${t.emoji} ${recurring?'Registra rinnovo':'Segna come fatta'}</h3><p class="sb">${esc(name(item))} · scadenza del ${esc(shortDate(item.date))}</p>
@@ -133,7 +143,7 @@ $('dlToggle').onclick=()=>{if(!data.items.length){P.navigate('deadline');return}
 $('dlHomeOpen').onclick=()=>P.navigate('deadline');
 $('dlHomeAdd').onclick=()=>{P.navigate('deadline');setTimeout(typePicker,350)};
 function renderGarage(){const gq=$('dlGarageList');if(!gq)return;gq.replaceChildren();const list=sorted().slice(0,3);if(!list.length)gq.innerHTML='<p class="small">Nessuna scadenza inserita.</p>';else list.forEach(i=>gq.append(row(i,true)))}
-window.addEventListener('pocket-garage',()=>renderAll());
+window.addEventListener('pocket-garage',()=>renderAll());window.addEventListener('pocket-km',()=>renderAll());
 P.onShow('deadline',renderAll);P.onShow('home',renderAll);P.onShow('garage',renderGarage);P.on('notify',renderNotify);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)renderAll()});
 let lastDay=iso(today());setInterval(()=>{const d=iso(today());if(d!==lastDay){lastDay=d;renderAll()}},60000);

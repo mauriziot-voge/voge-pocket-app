@@ -105,6 +105,8 @@
       <p class="status" id="icStatus"></p>
     </div>
 
+    <button class="notice info odoask" type="button" id="odoAsk" hidden><svg><use href="#i-scooter"/></svg><span><b>Quanti km segna lo scooter?</b><br>Controllo che il conto sia giusto.</span><svg class="chev"><use href="#i-chev"/></svg></button>
+
     <div class="card dl-home" id="dlHome">
       <button class="dl-head" id="dlToggle" type="button">
         <span class="dl-ico"><svg><use href="#i-cal"/></svg></span>
@@ -389,6 +391,7 @@
       <div class="chead"><div class="cico"><svg><use href="#i-list"/></svg></div><div class="grow"><h2>Dati del mezzo</h2><p>I campi non sono preimpostati.</p></div></div>
       <label class="field"><span>Soprannome scooter</span><input type="text" id="gName" placeholder="Il mio SR450X"></label>
       <div class="fgrid"><label class="field"><span>Km attuali</span><input type="number" id="gKm" inputmode="numeric" min="0" placeholder="1500"></label><label class="field"><span>Prossimo tagliando (km)</span><input type="number" id="gNext" inputmode="numeric" min="0" placeholder="Da libretto"></label></div>
+      <div class="odorow" id="odoRow" hidden><label class="toggle"><input type="checkbox" id="odoOn"><span><b>Aggiorna i km da sola</b><br><small id="odoText"></small></span></label><button class="btn soft sm block" type="button" id="odoAlways" hidden>Consenti la posizione sempre</button></div>
       <label class="field"><span>Contatto assistenza</span><input type="tel" id="gPhone" placeholder="Numero di telefono"></label>
       <div class="fgrid"><label class="field"><span>Pressione ant. (bar)</span><input type="number" id="gFront" inputmode="decimal" min="0" max="5" step=".1" placeholder="Da manuale"></label><label class="field"><span>Pressione post. (bar)</span><input type="number" id="gRear" inputmode="decimal" min="0" max="5" step=".1" placeholder="Da manuale"></label></div>
       <label class="field"><span>Link alla guida generale</span><input type="url" id="gGuide" placeholder="https://…"></label>
@@ -792,6 +795,7 @@
 <script src="js/rescue.js"></script>
 <script src="js/adventure.js"></script>
 <script src="js/deadline.js"></script>
+<script src="js/odometer.js"></script>
 <script src="js/tft.js"></script>
 <script src="js/dashcam.js"></script>
 <script src="js/proof.js"></script>

@@ -28,7 +28,7 @@ android {
         minSdk = 29
         targetSdk = 36
         versionCode = 26
-        versionName = if (official) "4.1" else "4.1 prova 1"
+        versionName = if (official) "4.1" else "4.1 prova 2"
 
         // Default OpenRouteService key used when the rider hasn't entered their own. Supply it via
         // `-PorsApiKey=...`, an `orsApiKey` in gradle.properties, or the ORS_API_KEY env var so the

@@ -15,6 +15,8 @@ Plancia è una versione modificata di RidePasca, RideScreen AA e OpenCfMoto. Il 
   arrotondata a circa 1 km, senza nome né altri dati. Alba e tramonto li calcola il telefono.
 - **Posizione «Sempre»** (facoltativa): serve solo a contare i chilometri quando lo scooter avvia l'app con il telefono bloccato.
   L'app la chiede quando scegli una di queste schermate; se rispondi di no, tutto il resto funziona lo stesso.
+- **Km dello scooter** (spento finché non lo accendi nel Garage): l'app aggiunge ai km che hai scritto quelli contati con il GPS mentre
+  è collegata al TFT, per ricordarti il tagliando. Conserva sul telefono solo il totale e la data degli ultimi giri, non i luoghi.
 - **Il tuo nome sul TFT** resta sul telefono.
 
 ---
