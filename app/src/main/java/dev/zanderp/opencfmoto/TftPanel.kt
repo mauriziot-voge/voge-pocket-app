@@ -59,10 +59,10 @@ object TftPanel {
     /** The rider's choice: at once, also with the TFT connected. */
     fun choose(ctx: Context, id: String) {
         val f = Face.entries.firstOrNull { it.id == id } ?: return
-        if (f == face(ctx)) return
+        val before = face(ctx); if (f == before) return
         prefs(ctx).edit().putString("face", f.id).apply()
         LogBus.log("[PANEL] screen: ${f.id}")
-        apply(ctx, openMap = true)
+        apply(ctx, openMap = before == Face.OFF)                    // the column was there already: Android Auto stays as it is
     }
 
     fun cells(ctx: Context): List<Cell> {
@@ -92,12 +92,22 @@ object TftPanel {
     fun onPhase(ctx: Context, p: Phase) {
         when (p) {
             Phase.STREAMING -> apply(ctx, openMap = false)          // [TftMap.onPhase] opens the map in a moment
-            Phase.STOPPED, Phase.ERROR, Phase.IDLE, Phase.WAITING_FOR_BIKE -> {
+            in OFF_PHASES -> {
                 val app = ctx.applicationContext
-                worker.execute { RideMeter.stop(); try { RideCard.onRideOver(app) } catch (e: Exception) { LogBus.log("[GIRO] $e") } }
+                worker.execute { RideMeter.stop() }
+                main.removeCallbacks(over); overIn = app; main.postDelayed(over, OVER_MS)
             }
             else -> {}                                              // a link that drops for a moment: go on counting
         }
+    }
+
+    // The ride is over when the TFT stays off, not while Android Auto starts again.
+    private const val OVER_MS = 60_000L
+    private val OFF_PHASES = setOf(Phase.STOPPED, Phase.ERROR, Phase.IDLE, Phase.WAITING_FOR_BIKE)
+    private var overIn: Context? = null
+    private val over = Runnable {
+        val app = overIn ?: return@Runnable
+        if (ConnectionState.phase in OFF_PHASES) worker.execute { try { RideCard.onRideOver(app) } catch (e: Exception) { LogBus.log("[GIRO] $e") } }
     }
 
     private fun apply(ctx: Context, openMap: Boolean) {

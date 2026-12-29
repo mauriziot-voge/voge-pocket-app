@@ -34,20 +34,21 @@ app(){ # the TFT section, from wherever the app is
   icon; adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1
   adb shell cat /sdcard/u.xml | grep -q "Torna a Plancia" || { tap "Home"; sleep 2; tap "Android Auto sul TFT"; sleep 4; }; }
 
-seek(){ # scroll the page from its top until $1 is well on screen, then tap it
-  local i; adb shell input swipe 540 500 540 1900 150; adb shell input swipe 540 500 540 1900 150; adb shell input swipe 540 500 540 1900 150; sleep 1
-  for i in 1 2 3 4 5 6 7 8; do
+find(){ # scroll the page from its top until $1 is well on screen
+  local i; for i in 1 2 3 4 5; do adb shell input swipe 540 500 540 2000 120; done; sleep 1
+  for i in $(seq 1 24); do
     adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml > "$OUT/ui.xml"
-    python3 - "$1" "$OUT/ui.xml" <<'P' && break
+    python3 - "$1" "$OUT/ui.xml" <<'P' && return
 import re,sys
 w=sys.argv[1].lower(); s=open(sys.argv[2],encoding='utf-8',errors='replace').read()
 for m in re.finditer(r'<node [^>]*>',s):
     t=re.search(r' text="([^"]*)"',m[0]); b=re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',m[0])
-    if t and b and t[1].lower().strip().startswith(w) and int(b[4])>int(b[2]) and 300<(int(b[2])+int(b[4]))//2<2050: sys.exit(0)
+    if t and b and t[1].lower().strip().startswith(w) and int(b[4])>int(b[2]) and 330<(int(b[2])+int(b[4]))//2<1900: sys.exit(0)
 sys.exit(1)
 P
-    adb shell input swipe 540 1500 540 1000 400; sleep 1
-  done; tap "$1"; }
+    adb shell input swipe 540 1700 540 900 500; sleep 1
+  done; echo "NOT ON THE PAGE '$1'" | tee -a "$OUT/steps.txt"; }
+seek(){ find "$1"; tap "$1"; }
 
 adb wait-for-device
 adb shell settings put global hide_error_dialogs 1; adb shell settings put secure anr_show_background 0
