@@ -194,6 +194,63 @@ class AaCompositor(private val log: (String) -> Unit) {
     private fun splitOn() = camOn && camState != CAM_HIDDEN && (camLayout == 1 || camState == CAM_SEARCH)
     private fun camFresh() = camHas && android.os.SystemClock.uptimeMillis() - camFrameAt < CAM_STALE_MS
 
+    // «Il tuo quadro» ([TftPanel]): the same column, with the rider's readings, when no camera is on the dash.
+    @Volatile private var panelBuild: ((Int, Int) -> Bitmap?)? = null
+    private var panelSig: (() -> Any?)? = null
+    private var panelEvery = 500L
+    private var panelShown: Any? = null
+    private var panelTex = 0
+    private var panelTexW = 0
+    private var panelTexH = 0
+    private fun panelOn() = panelBuild != null && !camOn && liveBuild == null
+    /** Android Auto shares the dash with a column on its right, the camera's or the readings'. */
+    private fun columnOn() = splitOn() || panelOn()
+
+    /** [build] draws the column ([every] ms it is asked whether [sig] has changed), on the GL thread. Null: no column. */
+    fun setPanel(build: ((Int, Int) -> Bitmap?)?, sig: (() -> Any?)?, every: Long) {
+        handler.post {
+            val was = panelBuild != null
+            handler.removeCallbacks(panelTick)
+            panelBuild = build; panelSig = sig; panelEvery = every.coerceAtLeast(100L); panelShown = null
+            if (build != null) { log("[PANEL] column on (${1000 / panelEvery} looks a second)"); panelTick.run() }
+            else if (was) { log("[PANEL] column off"); if (windowSurface != EGL14.EGL_NO_SURFACE) drawFrame() }
+        }
+    }
+
+    private val panelTick = object : Runnable {
+        override fun run() {
+            if (panelBuild == null) return
+            if (panelOn() && !linkIdle && canvasW > 0 && windowSurface != EGL14.EGL_NO_SURFACE) {
+                val sig = try { panelSig?.invoke() } catch (_: Exception) { null }
+                if (sig == null || sig != panelShown) {
+                    if (paintPanel()) panelShown = sig
+                    // The map moves by itself and takes the column along; when it stands still the column needs its own frame.
+                    if (cardUntil <= android.os.SystemClock.uptimeMillis() && android.os.SystemClock.uptimeMillis() - lastDrawMs > 2 * frameInterval()) drawFrame()
+                }
+            }
+            handler.postDelayed(this, panelEvery)
+        }
+    }
+
+    private fun paintPanel(): Boolean {
+        val v = visible(); val w = v[0] + v[2] - splitX(); val h = v[3]
+        if (w < 40 || h < 40) return false
+        val b = try { panelBuild?.invoke(w, h) } catch (e: Exception) { log("[PANEL] draw failed: $e"); null } ?: return false
+        if (panelTex == 0) { panelTex = upload(b); panelTexW = w; panelTexH = h; return true }
+        GLES20.glActiveTexture(GLES20.GL_TEXTURE0)
+        GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, panelTex)
+        if (w == panelTexW && h == panelTexH) GLUtils.texSubImage2D(GLES20.GL_TEXTURE_2D, 0, 0, 0, b)
+        else { GLUtils.texImage2D(GLES20.GL_TEXTURE_2D, 0, b, 0); panelTexW = w; panelTexH = h }
+        return true
+    }
+
+    private fun drawPanelColumn() {
+        val v = visible(); val x0 = splitX(); val w = v[0] + v[2] - x0
+        if (panelShown == null || w != panelTexW || v[3] != panelTexH) { if (paintPanel()) panelShown = try { panelSig?.invoke() } catch (_: Exception) { null } }
+        if (panelTex == 0) { box(x0, v[1], w, v[3], 0.047f, 0.071f, 0.055f); return }
+        drawTex(panelTex, x0, v[1], w, v[3], blend = false, fromGl = false)
+    }
+
     /** [CAM_LIVE], [CAM_SEARCH] (the dashcam has gone: its column says so) or [CAM_HIDDEN] (Android Auto alone meanwhile). */
     fun setCameraState(state: Int) {
         handler.post {
@@ -560,7 +617,7 @@ class AaCompositor(private val log: (String) -> Unit) {
     fun splitRightPx(): Int {
         var out = 0
         onGl {
-            if (splitOn() && vpW > 0 && srcW > 0 && canvasW > 0) {
+            if (columnOn() && vpW > 0 && srcW > 0 && canvasW > 0) {
                 val left = ((splitX() - vpX).toLong() * srcW / vpW).toInt().coerceIn(1, srcW)
                 out = (srcW - left) and 1.inv()
             }
@@ -820,6 +877,37 @@ class AaCompositor(private val log: (String) -> Unit) {
             handler.postDelayed({
                 if (cardUntil == until) { cardUntil = 0L; liveForce = true; log("[CARD] done — back to Android Auto"); drawFrame() }
             }, ms + 30)
+        }
+    }
+
+    /**
+     * A card that moves: [frame] gets the usable area and the milliseconds since the start, on the GL thread, and gives back a
+     * bitmap of its own that is used again (null: this moment as the one before). About 20 pictures a second, what the dash takes.
+     */
+    fun showMovingCard(ms: Long, frame: (Int, Int, Long) -> Bitmap?, done: () -> Unit = {}) {
+        handler.post {
+            if (canvasW == 0 || canvasH == 0 || windowSurface == EGL14.EGL_NO_SURFACE) { log("[CARD] dash output not ready — animation skipped"); done(); return@post }
+            val w = if (areaWpx > 0) areaWpx else canvasW
+            val h = if (areaHpx > 0) areaHpx else canvasH
+            val t0 = android.os.SystemClock.uptimeMillis(); val until = t0 + ms
+            var n = 0
+            cardUntil = until
+            log("[CARD] moving ${w}x$h card for $ms ms")
+            object : Runnable {
+                override fun run() {
+                    if (cardUntil != until) { done(); return }          // another card has taken its place
+                    val now = android.os.SystemClock.uptimeMillis()
+                    if (now >= until || windowSurface == EGL14.EGL_NO_SURFACE) {
+                        cardUntil = 0L; cardKeep = false; cardPending = null; liveForce = true
+                        log("[CARD] done, $n pictures — back to Android Auto"); done()
+                        if (windowSurface != EGL14.EGL_NO_SURFACE) drawFrame()
+                        return
+                    }
+                    val bmp = try { frame(w, h, now - t0) } catch (e: Exception) { log("[CARD] animation failed: $e"); cardUntil = 0L; done(); return }
+                    if (bmp != null) { cardPending = bmp; cardKeep = true; cardFullCanvas = false; n++; drawFrame() }
+                    handler.postDelayed(this, maxOf(5L, 50L - (android.os.SystemClock.uptimeMillis() - now)))
+                }
+            }.run()
         }
     }
 
@@ -1337,7 +1425,7 @@ class AaCompositor(private val log: (String) -> Unit) {
 
         // FILL may compute a viewport taller/wider than the canvas (center-crop). Scissor so we
         // never paint outside the bike encoder surface.
-        val split = target === windowSurface && splitOn()
+        val split = target === windowSurface && columnOn()
         val clipW = if (split) splitX() else if (target === windowSurface) canvasW else previewW
         val clipH = if (target === windowSurface) canvasH else previewH
         if (clipW > 0 && clipH > 0) {
@@ -1366,7 +1454,7 @@ class AaCompositor(private val log: (String) -> Unit) {
         GLES20.glDisableVertexAttribArray(aPosition)
         GLES20.glDisableVertexAttribArray(aTexCoord)
         GLES20.glDisable(GLES20.GL_SCISSOR_TEST)
-        if (split) drawSplit()
+        if (split) if (splitOn()) drawSplit() else drawPanelColumn()
         if (calibrating && target === windowSurface) drawCalibrationFrame()
 
         // Monotonic presentation time so repeated (keep-alive) frames aren't dropped as duplicate PTS.

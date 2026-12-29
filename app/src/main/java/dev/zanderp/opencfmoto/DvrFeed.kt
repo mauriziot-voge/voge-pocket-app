@@ -38,7 +38,7 @@ internal class DvrFeed(
             try {
                 client.onSdp = { sdp ->
                     if (sdp.kind == "jpeg") jpg = JpegPainter(surface, onSize, shown)
-                    else avc = AvcDecoder(surface, sdp.sps, sdp.pps, shown, onSize)
+                    else avc = AvcDecoder(surface, sdp.sps, sdp.pps, onFrame = shown, onSize = onSize)
                 }
                 client.onAccessUnit = { au, us ->
                     got++

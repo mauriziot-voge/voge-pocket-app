@@ -383,7 +383,7 @@ class VideoPipeline(
             log("[VIDEO] bike canvas ${w}x$h configured; AA source ${src.width}x${src.height} " +
                 "usable ${usableW}x$usableH (margins ${margins.marginW}x${margins.marginH}) → " +
                 "fit=$fit power=${power.fps}fps")
-            try { DashCards.onDashReady(context, this) } catch (e: Exception) { log("[CARD] welcome failed: $e") }
+            try { TftWelcome.onDashReady(context, this) } catch (e: Exception) { log("[CARD] welcome failed: $e") }
             try { DashboardMode.onDashReady(context, this) } catch (e: Exception) { log("[DASHBOARD] start failed: $e") }
         }
     }
@@ -409,6 +409,9 @@ class VideoPipeline(
     fun setCameraState(state: Int) { aaCompositor?.setCameraState(state) }
     /** What Android Auto has to leave empty on its right for the camera's column (0: nothing). */
     fun splitRightPx(): Int = aaCompositor?.splitRightPx() ?: 0
+    /** «Il tuo quadro»: see [AaCompositor.setPanel]. */
+    fun setPanel(build: ((Int, Int) -> android.graphics.Bitmap?)?, sig: (() -> Any?)?, every: Long) { aaCompositor?.setPanel(build, sig, every) }
+    fun showMovingCard(ms: Long, frame: (Int, Int, Long) -> android.graphics.Bitmap?, done: () -> Unit = {}) { aaCompositor?.showMovingCard(ms, frame, done) ?: done() }
     fun setCameraFonts(big: android.graphics.Typeface?, text: android.graphics.Typeface?) { aaCompositor?.setFonts(big, text) }
 
     /** The second stream of a dashcam that sends both cameras at once ([DvrBoth]). */

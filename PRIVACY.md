@@ -1,3 +1,17 @@
+# Plancia: cosa cambia rispetto al testo qui sotto
+
+Plancia è una versione modificata di RidePasca, RideScreen AA e OpenCfMoto. Il testo originale in inglese segue più sotto.
+
+- **Nessuna statistica e nessun rapporto automatico**: l'invio previsto dai progetti originali è spento.
+- **Il tuo quadro** (dalla 4.1): se scegli Essenziale, Viaggio o Piega, l'app legge il GPS e i sensori del telefono mentre è
+  collegata al TFT. Conserva sul telefono solo i chilometri, il tempo di marcia e l'ora dell'ultimo movimento. Non registra il
+  percorso e non invia questi dati a nessuno.
+- **Posizione «Sempre»** (facoltativa): serve solo a contare i chilometri quando lo scooter avvia l'app con il telefono bloccato.
+  L'app la chiede quando scegli una di queste schermate; se rispondi di no, tutto il resto funziona lo stesso.
+- **Il tuo nome sul TFT** resta sul telefono.
+
+---
+
 # OpenCfMoto — Privacy & Permissions
 
 _Last updated: 2026-11-25 (RideScreen AA v2.5 test builds / release candidates)_

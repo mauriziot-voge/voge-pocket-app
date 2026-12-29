@@ -334,7 +334,7 @@ object DvrLive {
                     if (cam != chosen || (view == View.BOTH) != both) continue   // switched while we were setting up
                     c.onSdp = { sdp ->
                         dec?.release()
-                        dec = AvcDecoder(surface!!, sdp.sps, sdp.pps, onFrame = {
+                        dec = AvcDecoder(surface!!, sdp.sps, sdp.pps, note = { " · torn ${c.torn} · Wi-Fi ${DvrWifi.radio(ctx)}" }, onFrame = {
                             if (!shown) { shown = true; seenOnce = true; if (problem == "lost") { problem = ""; onChange?.invoke() }; pipe.setCameraState(AaCompositor.CAM_LIVE); fitMap(pipe) }
                         }) { w, h ->
                             layerPipe?.setCameraSize(w, h)
@@ -357,9 +357,11 @@ object DvrLive {
             }
         } catch (_: InterruptedException) {
         } finally {
-            column = false
-            try { AaVideoBridge.rightMarginSink?.invoke(0) } catch (_: Exception) {}
+            val beside = column; column = false
+            val panel = TftPanel.face(ctx) != TftPanel.Face.OFF           // «Il tuo quadro» takes the column back: the map stays as it is
+            if (!panel) try { AaVideoBridge.rightMarginSink?.invoke(0) } catch (_: Exception) {}
             layerPipe?.closeCameraLayer()
+            if (panel) TftPanel.afterCamera(ctx, beside)
             // Leave the DVR as we found it: its live view on the front camera.
             if (camSet == Cam.REAR) try { setCamera(lastNet, host, Cam.FRONT) } catch (_: Exception) {}
             worker = null
@@ -482,7 +484,7 @@ object DvrLive {
 }
 
 /** H.264 → Surface. Waits for a keyframe; reports the real picture size once the decoder knows it. */
-internal class AvcDecoder(surface: Surface, sps: ByteArray?, pps: ByteArray?, private val onFrame: (() -> Unit)? = null, private val onSize: (Int, Int) -> Unit) {
+internal class AvcDecoder(surface: Surface, sps: ByteArray?, pps: ByteArray?, private val onFrame: (() -> Unit)? = null, private val note: (() -> String)? = null, private val onSize: (Int, Int) -> Unit) {
     private val codec = MediaCodec.createDecoderByType(MediaFormat.MIMETYPE_VIDEO_AVC)
     private val info = MediaCodec.BufferInfo()
     private var gotKey = false
@@ -491,6 +493,9 @@ internal class AvcDecoder(surface: Surface, sps: ByteArray?, pps: ByteArray?, pr
     private var dropped = 0
     private var lastStats = SystemClock.elapsedRealtime()
     private var released = false
+    /** When the last picture came out, or the first data came in. */
+    private var movedAt = 0L
+    private var any = false
 
     init {
         val f = MediaFormat.createVideoFormat(MediaFormat.MIMETYPE_VIDEO_AVC, 1280, 720)
@@ -515,6 +520,11 @@ internal class AvcDecoder(surface: Surface, sps: ByteArray?, pps: ByteArray?, pr
 
     fun feed(au: ByteArray, us: Long) {
         if (released) return
+        // The dashcam is sending and nothing comes out: the decoder is stuck, and by itself it doesn't recover (29 Dec 2026: the
+        // same rear picture on the TFT for two minutes, until he changed camera). Whoever called starts again from scratch.
+        val seen = SystemClock.elapsedRealtime()
+        if (movedAt == 0L) movedAt = seen
+        else if (seen - movedAt > (if (any) STUCK_MS else START_MS)) throw IllegalStateException("data arrive but the picture has stood still for ${(seen - movedAt) / 1000} s")
         if (!gotKey) { if (!isKey(au)) return; gotKey = true; LogBus.log("[CAM] first keyframe from the DVR") }
         val idx = codec.dequeueInputBuffer(30_000)
         if (idx < 0) { dropped++ } else {
@@ -528,7 +538,7 @@ internal class AvcDecoder(surface: Surface, sps: ByteArray?, pps: ByteArray?, pr
         drain()
         val now = SystemClock.elapsedRealtime()
         if (now - lastStats >= 10_000) {
-            LogBus.log("[CAM] 10 s: fed $fed, shown $rendered, dropped $dropped (${rendered / 10} fps)")
+            LogBus.log("[CAM] 10 s: fed $fed, shown $rendered, dropped $dropped (${rendered / 10} fps)${try { note?.invoke().orEmpty() } catch (_: Exception) { "" }}")
             fed = 0; rendered = 0; dropped = 0; lastStats = now
         }
     }
@@ -537,7 +547,7 @@ internal class AvcDecoder(surface: Surface, sps: ByteArray?, pps: ByteArray?, pr
         while (true) {
             val o = codec.dequeueOutputBuffer(info, 0)
             when {
-                o >= 0 -> { codec.releaseOutputBuffer(o, true); rendered++; onFrame?.invoke() }
+                o >= 0 -> { codec.releaseOutputBuffer(o, true); rendered++; any = true; movedAt = SystemClock.elapsedRealtime(); onFrame?.invoke() }
                 o == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED -> {
                     val f = codec.outputFormat
                     var w = f.getInteger(MediaFormat.KEY_WIDTH)
@@ -551,6 +561,8 @@ internal class AvcDecoder(surface: Surface, sps: ByteArray?, pps: ByteArray?, pr
             }
         }
     }
+
+    private companion object { const val STUCK_MS = 3_000L; const val START_MS = 6_000L }
 
     fun release() {
         if (released) return

@@ -88,6 +88,7 @@ jobs:
           - { id: f2, api: 36, gpu: swiftshader_indirect, wv: '', official: 'false', pkg: it.vogepocket.tft, script: scooter_test.sh }   # the same twice more: what is slow there changes from run to run
           - { id: f3, api: 36, gpu: swiftshader_indirect, wv: '', official: 'false', pkg: it.vogepocket.tft, script: scooter_test.sh }
           - { id: g, api: 35, gpu: swiftshader_indirect, wv: '', official: 'false', pkg: it.vogepocket.tft, script: camera_test.sh }   # the dashcam beside the map
+          - { id: p, api: 36, gpu: swiftshader_indirect, wv: '', official: 'false', pkg: it.vogepocket.tft, script: panel_test.sh }   # «Il tuo quadro», the greeting, a dashcam that sends rubbish
           - { id: h, api: 36, gpu: swiftshader_indirect, wv: '', official: 'false', pkg: it.vogepocket.tft, script: camera_test.sh, aa: '--deaf' }   # an Android Auto that ignores the new margins
     steps:
       - uses: actions/checkout@v4

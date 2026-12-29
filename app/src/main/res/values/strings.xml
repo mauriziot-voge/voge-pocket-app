@@ -600,8 +600,8 @@
     <string name="notif_bike_reconnected">Moto ricollegata</string>
     <string name="notif_tap_resume">Tocca per riprendere la proiezione sul TFT</string>
     <string name="notif_tap_for_trip">Collegato. Tocca una volta per «Ehi Google» e per il parcheggio automatico</string>
-    <string name="bgloc_title">Registra i viaggi con il telefono in tasca</string>
-    <string name="bgloc_body">Quando l\'app si avvia da sola via Bluetooth, Android le dà il GPS completo solo se la posizione è consentita \"sempre\". Scegli \"Consenti sempre\" nella schermata successiva. La posizione si usa solo mentre si registra un viaggio.</string>
+    <string name="bgloc_title">Conta i chilometri con il telefono in tasca</string>
+    <string name="bgloc_body">Quando accendi lo scooter Plancia parte da sola, a telefono bloccato. In quel caso Android le dà la posizione solo se la consenti sempre.\n\nNella prossima schermata scegli «Consenti sempre». Plancia la usa solo con il TFT collegato, per contare i chilometri: non registra il percorso e non lo invia a nessuno.</string>
     <string name="bgloc_allow">Continua</string>
     <string name="bgloc_later">Non ora</string>
     <string name="notif_map_title">Mappa di Plancia</string>

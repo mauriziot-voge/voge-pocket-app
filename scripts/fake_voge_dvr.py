@@ -391,6 +391,14 @@ class RtspHandler(socketserver.BaseRequestHandler):
                                 pos += 1398
                         for ci, c in enumerate(chunks):
                             marker = 0x80 if (last and ci == len(chunks) - 1) else 0
+                            # 29 Dec 2026: data that arrive with nothing in them to see, and pictures with pieces missing.
+                            if STATE.get("hollow") and (nal[0] & 0x1F) in (1, 5):
+                                if ci: continue
+                                c, marker = b"\x09\xf0", 0x80 if last else 0
+                            if STATE.get("torn"):
+                                STATE["torn"] += 1
+                                if STATE["torn"] % 23 == 0: seq += 1; continue
+                                if (nal[0] & 0x1F) == 7 and STATE["torn"] % 2: c = c[:-3] + bytes([c[-3] ^ 0x55, c[-2] ^ (STATE["torn"] & 0x7F), c[-1]])
                             rtp = struct.pack("!BBHII", 0x80, marker | 96, seq & 0xFFFF, ts, ssrc) + c
                             seq += 1
                             try:
@@ -502,6 +510,11 @@ def main():
     STATE["page404"] = not a.empty_last_page
     SPROP = sprop()
     make_clips()
+    import signal
+    def flip(what):
+        def f(*_): STATE[what] = 0 if STATE.get(what) else 1; log(f"[DVR] {what}: {bool(STATE[what])}")
+        return f
+    signal.signal(signal.SIGUSR1, flip("torn")); signal.signal(signal.SIGUSR2, flip("hollow"))
     http_srv = ThreadingTCP(("0.0.0.0", a.http_port), CgiHandler)
     rtsp_srv = ThreadingTCP(("0.0.0.0", a.rtsp_port), RtspHandler)
     threading.Thread(target=http_srv.serve_forever, daemon=True).start()

@@ -61,6 +61,29 @@
       <button class="btn ghost block" type="button" data-go="dashcam" style="margin-top:12px">Wi‑Fi della dashcam</button>
     </div>
 
+    <div class="card" id="panelCard" hidden>
+      <div class="chead"><div class="cico"><svg><use href="#i-tft"/></svg></div><div class="grow"><h2>Il tuo quadro</h2><p id="panelText"></p></div></div>
+      <div class="faces" id="faces">
+        <button type="button" data-face="off"><img src="art/quadro-off.webp" alt=""><b>Solo mappa</b></button>
+        <button type="button" data-face="essenziale"><img src="art/quadro-essenziale.webp" alt=""><b>Essenziale</b></button>
+        <button type="button" data-face="viaggio"><img src="art/quadro-viaggio.webp" alt=""><b>Viaggio</b></button>
+        <button type="button" data-face="piega"><img src="art/quadro-piega.webp" alt=""><b>Piega</b></button>
+      </div>
+      <div id="panelMore" hidden>
+        <div class="kmrow"><span>Km parziali: <b id="panelKm">0,0</b></span><button class="btn soft sm" type="button" id="kmZero">Azzera</button></div>
+        <p class="why" id="panelWhy"></p>
+        <button class="btn pri block" type="button" id="panelAlways" style="margin-top:12px" hidden>Consenti la posizione sempre</button>
+      </div>
+    </div>
+
+    <div class="card" id="helloCard" hidden>
+      <div class="chead"><div class="cico"><svg><use href="#i-scooter"/></svg></div><div class="grow"><h2>La partenza</h2><p>Il saluto sul TFT quando si collega.</p></div></div>
+      <div class="hello"><img src="intro/29.webp" alt=""><div><i>CIAO,</i><strong id="helloShow">RIDER</strong></div></div>
+      <label class="toggle" style="margin-top:14px"><input type="checkbox" id="helloOn"><span><b>Mostra il saluto</b><br><small>Dura pochi secondi, poi arriva la mappa.</small></span></label>
+      <form id="helloForm" class="namef"><label class="field"><span>Il tuo nome sul TFT</span><input type="text" id="helloName" maxlength="24" autocomplete="off" autocapitalize="words" enterkeyhint="done"></label><button class="btn soft" type="submit">Salva</button></form>
+      <button class="btn ghost block" type="button" id="helloNow" style="margin-top:12px">Guardala adesso sul TFT</button>
+    </div>
+
     <div class="card" id="mapCard" hidden>
       <div class="chead"><div class="cico"><svg><use href="#i-map"/></svg></div><div class="grow"><h2>Mappa sul TFT</h2><p id="mapText"></p></div></div>
       <div class="seg" id="mapSeg" style="margin-top:14px"><button type="button" data-theme="auto">Automatica</button><button type="button" data-theme="day">Giorno</button><button type="button" data-theme="night">Notte</button></div>
@@ -220,6 +243,7 @@
       <div class="qa"><h3>La dashcam non si vede</h3><p>Controlla nome e password in <button class="linkbtn" type="button" data-go="dashcam">Dashcam</button> e che il suo Wi‑Fi sia acceso.</p></div>
       <div class="qa"><h3>La dashcam sparisce mentre la guardi</h3><p>A volte la dashcam spegne da sola il suo Wi‑Fi per qualche secondo. La mappa resta sul TFT, l'app continua a cercarla e te la rimette appena torna.</p></div>
       <div class="qa"><h3>Scritte troppo grandi o troppo piccole</h3><p>Cambiale in <b>Grandezza di Android Auto</b>, nella pagina principale di questa sezione.</p></div>
+      <div class="qa"><h3>«Il tuo quadro» non conta i chilometri</h3><p>Li conta con il GPS del telefono. Se sul TFT leggi «Cerco il GPS», controlla che la posizione sia accesa e consentita <b>sempre</b>: quando lo scooter avvia l'app a telefono bloccato, Android non la dà in altro modo.</p></div>
       <div class="qa"><h3>L'immagine è tagliata o deformata</h3><p>Apri <button class="linkbtn" type="button" data-open="display">Immagine sul TFT</button> e cambia adattamento, poi collega di nuovo.</p></div>
       <div class="qa"><h3>Si ferma quando blocco il telefono</h3><p>Togli le restrizioni della batteria e consenti «Mostra sopra altre app», punto 5 della preparazione.</p></div>
     </div>
@@ -231,9 +255,9 @@
   <div class="stack">
     <div class="card txt">
       <p><b>Plancia</b> è pensata dalla community per il Voge SR450X. È software libero, con licenza GNU AGPL 3.0 o successiva e senza alcuna garanzia: puoi usarlo, studiarlo, modificarlo e condividerlo alle stesse condizioni.</p>
-      <p>È scritta in Kotlin, Java e JavaScript e contiene codice libero di altri autori: © 2026 Alexandru, Manel, hawak, Mike Reid, Andre Knieriem e collaboratori. Modifiche © dicembre 2026 community Possessori Voge Sfida SR450X Italia.</p>
-      <p>Le note complete sugli autori sono in Plancia, Impostazioni, «Licenza e crediti». Il codice sorgente completo è disponibile su richiesta agli amministratori della community. Android Auto e l'Assistente sono di Google LLC, Voge è un marchio del rispettivo titolare: nessuno dei due ha approvato questa app.</p>
-      <button class="btn ghost block" type="button" style="margin-top:14px" id="srcBtn" data-link="" hidden>Codice sorgente e note</button>
+      <p>È scritta in Kotlin, Java e JavaScript e contiene codice libero di altri autori: la parte per il TFT deriva da <b>RidePasca</b> di hawak, a sua volta basata su <b>RideScreen AA</b> di mgb1982 e <b>OpenCfMoto</b> di Alexandru. © 2026 Alexandru, Manel, hawak, Mike Reid, Andre Knieriem e collaboratori. Modifiche © dicembre 2026 community Possessori Voge Sfida SR450X Italia.</p>
+      <p>Le note complete sugli autori sono in Plancia, Impostazioni, «Licenza e crediti». Il codice sorgente completo è pubblico: lo apri con il pulsante qui sotto. Android Auto e l'Assistente sono di Google LLC, Voge è un marchio del rispettivo titolare: nessuno dei due ha approvato questa app.</p>
+      <button class="btn ghost block" type="button" style="margin-top:14px" id="srcBtn" data-link="" hidden>Apri il codice sorgente</button>
     </div>
     <pre class="lic" id="license"></pre>
   </div>

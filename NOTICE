@@ -20,7 +20,10 @@ parts:
     texts; intercom microphones; dashcam views, their Wi-Fi and the link that
     brings them back; telemetry, self-update and donations turned off; trip
     recording, rain notices and parking off unless asked; group rides, trips and
-    the design editor left out of the menus.
+    the design editor left out of the menus; «Il tuo quadro», the screens beside
+    the map with their kilometre counter (TftPanel.kt, RideMeter.kt); the greeting
+    with the rider's name (TftWelcome.kt); damaged dashcam pictures left out and
+    a camera that starts again when its picture stands still.
 
 Distributed under the GNU Affero General Public License version 3 or later
 (see LICENSE). The complete source code is in the public repository of the

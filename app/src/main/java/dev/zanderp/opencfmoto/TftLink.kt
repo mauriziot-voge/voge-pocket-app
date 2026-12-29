@@ -96,6 +96,9 @@ class TftLink(private val app: Context) : Tft.Link {
 
     override fun setAutoPark(on: Boolean) = AutoPark.setEnabled(app, on)
 
+    /** The nickname in Plancia's profile: the TFT says hello with it. */
+    override fun riderName(name: String) = TftWelcome.setProfileName(app, name)
+
     companion object {
         /** Back to Plancia's own screens. This section stays alive underneath: a connection in progress must not be cut. */
         fun toPocket(a: Activity) {

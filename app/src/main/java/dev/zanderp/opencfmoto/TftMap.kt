@@ -44,9 +44,9 @@ object TftMap {
         main.postDelayed({ if (AaVideoBridge.keySink === session) open("the TFT is connected") }, 2_500L)
     }
 
-    /** The camera has just taken its column: the map gets all the rest. */
+    /** The camera, or «Il tuo quadro», has just taken its column: the map gets all the rest. */
     fun onColumn(ctx: Context) {
-        if (fullFirst(ctx)) main.postDelayed({ if (AaVideoBridge.keySink != null) open("the camera has its column") }, 1_200L)
+        if (fullFirst(ctx)) main.postDelayed({ if (AaVideoBridge.keySink != null) open("the column is there") }, 1_200L)
     }
 
     /**

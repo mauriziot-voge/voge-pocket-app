@@ -32,6 +32,8 @@ public final class Tft {
         /** JSON: on (the rider wants the spot saved by itself) and, if there is one, lat, lon, accuracy, time. */
         String autoPark();
         void setAutoPark(boolean on);
+        /** The nickname of the profile, for the greeting on the TFT. */
+        void riderName(String name);
     }
 
     public static volatile Link link;

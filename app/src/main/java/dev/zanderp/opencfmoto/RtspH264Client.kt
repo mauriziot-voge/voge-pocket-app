@@ -40,6 +40,8 @@ class RtspH264Client(
     var onSdp: ((Sdp) -> Unit)? = null
     /** One complete access unit (Annex-B) and its RTP timestamp in microseconds. */
     var onAccessUnit: ((ByteArray, Long) -> Unit)? = null
+    /** Pictures that arrived with pieces missing and weren't passed on, so far. */
+    @Volatile var torn = 0; private set
 
     /** Only ask what the stream is: its [Sdp], or null when the path does not exist (or does not answer in [timeoutMs]). */
     fun describe(timeoutMs: Int = 2000): Sdp? {
@@ -152,7 +154,7 @@ class RtspH264Client(
 
     private fun readLoop(base: String, keepAliveMs: Long) {
         var lastKeepAlive = System.currentTimeMillis()
-        val h264 = H264Depacketizer { au, ts -> onAccessUnit?.invoke(au, ts) }
+        val h264 = H264Depacketizer(onTorn = { torn++ }) { au, ts -> onAccessUnit?.invoke(au, ts) }
         val jpeg = JpegDepacketizer { pic, ts -> onAccessUnit?.invoke(pic, ts) }
         var buf = ByteArray(2048)
         while (!closed) {
@@ -206,9 +208,36 @@ class RtspH264Client(
 /**
  * RTP (RFC 6184) → H.264 access units. Handles single NAL, STAP-A and FU-A, which is what the DVR
  * sends. An access unit ends at the RTP marker bit or when the timestamp changes; a lost FU-A
- * fragment drops that NAL.
+ * fragment drops that NAL, and with it the whole picture unless a slice of its keyframe is there: half a picture teaches the
+ * decoder nothing, and on 29 December 2026 ten minutes of them slowed the map down and in the end stopped the decoder.
  */
-class H264Depacketizer(private val emit: (ByteArray, Long) -> Unit) {
+class H264Depacketizer(private val onTorn: () -> Unit = {}, private val emit: (ByteArray, Long) -> Unit) {
+    /** Something of the picture being put together is missing. */
+    private var tornNow = false
+    private var hasKey = false
+    // The stream's own description doesn't change during a ride: one that differs is a damaged packet (it asked the decoder
+    // for a picture of 144 x 60), unless it keeps saying the same thing.
+    private var sps: ByteArray? = null
+    private var odd: ByteArray? = null
+    private var oddSeen = 0
+
+    private fun nal(b: ByteArray, from: Int, n: Int) {
+        if (n <= 0) return
+        when (b[from].toInt() and 0x1f) {
+            5 -> hasKey = true
+            7 -> {
+                val s = b.copyOfRange(from, from + n); val known = sps
+                if (known == null) sps = s
+                else if (!s.contentEquals(known)) {
+                    if (odd?.contentEquals(s) == true) oddSeen++ else { odd = s; oddSeen = 1 }
+                    if (oddSeen < 3) { tornNow = true; return }
+                    sps = s; oddSeen = 0
+                }
+            }
+        }
+        startCode(); au.write(b, from, n)
+    }
+
     private val au = ByteArrayOutputStream(256 * 1024)
     private var auTs = -1L
     private val fu = ByteArrayOutputStream(256 * 1024)
@@ -219,12 +248,13 @@ class H264Depacketizer(private val emit: (ByteArray, Long) -> Unit) {
     private fun startCode() { au.write(0); au.write(0); au.write(0); au.write(1) }
 
     private fun flush() {
-        if (au.size() > 0 && auTs >= 0) {
+        if (tornNow && !hasKey) onTorn()
+        else if (au.size() > 0 && auTs >= 0) {
             if (tsBase < 0) tsBase = auTs
             val us = ((auTs - tsBase) and 0xffffffffL) * 1000L / 90L   // 90 kHz clock
             emit(au.toByteArray(), us)
         }
-        au.reset()
+        au.reset(); tornNow = false; hasKey = false
     }
 
     fun onRtp(p: ByteArray, len: Int) {
@@ -245,20 +275,22 @@ class H264Depacketizer(private val emit: (ByteArray, Long) -> Unit) {
         }
         if (pad) end -= (p[len - 1].toInt() and 0xff)
         if (off >= end) return
-        if (lastSeq >= 0 && seq != ((lastSeq + 1) and 0xffff)) fuOk = false   // lost packet: drop a FU in progress
+        val gap = lastSeq >= 0 && seq != ((lastSeq + 1) and 0xffff)
         lastSeq = seq
+        // A lost packet: a FU in progress is no good any more, and neither is a picture that hadn't been completed.
+        if (gap) { if (ts == auTs || fuOk || au.size() > 0) tornNow = true; fuOk = false }
         if (auTs >= 0 && ts != auTs) flush()
         auTs = ts
         val type = p[off].toInt() and 0x1f
         when (type) {
-            in 1..23 -> { startCode(); au.write(p, off, end - off) }
+            in 1..23 -> nal(p, off, end - off)
             24 -> {   // STAP-A
                 var i = off + 1
                 while (i + 2 <= end) {
                     val n = ((p[i].toInt() and 0xff) shl 8) or (p[i + 1].toInt() and 0xff)
                     i += 2
                     if (n <= 0 || i + n > end) break
-                    startCode(); au.write(p, i, n)
+                    nal(p, i, n)
                     i += n
                 }
             }
@@ -272,9 +304,9 @@ class H264Depacketizer(private val emit: (ByteArray, Long) -> Unit) {
                     fu.write((p[off].toInt() and 0xe0) or (fuHeader and 0x1f))
                     fuOk = true
                 }
-                if (fuOk) fu.write(p, off + 2, end - off - 2)
+                if (fuOk) fu.write(p, off + 2, end - off - 2) else tornNow = true
                 if (stop && fuOk) {
-                    startCode(); fu.writeTo(au)
+                    val whole = fu.toByteArray(); nal(whole, 0, whole.size)
                     fu.reset(); fuOk = false
                 }
             }

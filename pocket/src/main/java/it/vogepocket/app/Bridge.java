@@ -344,6 +344,12 @@ final class Bridge {
         activity.runOnUiThread(() -> { Tft.Link link = Tft.link; if (link != null) link.releaseCamera(); });
     }
 
+    /** The nickname of the profile: the TFT says hello with it. */
+    @JavascriptInterface public void riderName(String name) {
+        Tft.Link link = Tft.link;
+        if (link != null && name != null) link.riderName(name);
+    }
+
     /** Where the scooter was left, saved when the link with the TFT ended. */
     @JavascriptInterface public String autoPark() {
         Tft.Link link = Tft.link;

@@ -129,6 +129,17 @@ function render(){
   $('mapText').textContent=mp.theme==='day'?'Sempre chiara.':mp.theme==='night'?'Sempre scura.':'Chiara di giorno, scura dopo il tramonto.';
   $$('#insetSeg button').forEach(b=>b.classList.toggle('on',b.dataset.top===String(!!dv.top)));
 
+  /* «Il tuo quadro» and the greeting */
+  const pn=s.panel||{face:'off'},he=s.hello||{},face=pn.face||'off',some=face!=='off';
+  $('panelCard').hidden=!s.saved;$('helloCard').hidden=!s.saved;
+  $$('#faces button').forEach(b=>{const on=b.dataset.face===face;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+  $('panelText').textContent=cam!=='aa'&&live&&some?'Torna sul TFT quando spegni la dashcam.':'Cosa vedere accanto alla mappa, senza la dashcam.';
+  $('panelMore').hidden=!some;$('panelKm').textContent=pn.km||'0,0';$('panelAlways').hidden=pn.always!==false;
+  $('panelWhy').textContent=pn.always===false?'Per contare i chilometri con il telefono in tasca serve la posizione «Sempre»: Plancia la usa solo con il TFT collegato e non registra il percorso.':face==='piega'?'L\'inclinazione è una stima, dal GPS e dai sensori del telefono. Tieni sempre gli occhi sulla strada.':'Li conta il GPS del telefono: possono differire un po\' da quelli dello scooter. Dopo 4 ore di sosta ripartono da zero.';
+  $('helloOn').checked=he.on!==false;$('helloShow').textContent=he.name||'RIDER';$('helloNow').disabled=!live||cam!=='aa';
+  if(document.activeElement!==$('helloName'))$('helloName').value=he.name||'';
+  $('srcBtn').hidden=!s.source;$('srcBtn').dataset.link=s.source||'';
+
   /* dash clock */
   const ck=s.clock||{way:'full',res:{}},res=ck.res||{},WAY={full:'Ora completa',silent:'Nessuna risposta',short:'Ora breve',steady:'Ora continua'};
   $$('#ways button').forEach(b=>{const w=b.dataset.way,e=b.querySelector('i');b.classList.toggle('on',w===ck.way);e.className=res[w]||'';e.textContent=res[w]==='ok'?'Giusto':res[w]==='bad'?'Azzerato':''});
@@ -185,6 +196,9 @@ $('nYes').onclick=()=>{const go=ask;call('camNotice',$('nNever').checked);notice
 $('nNo').onclick=$('nScrim').onclick=()=>notice(null);
 $('askOn').onchange=e=>call('camAsk',e.target.checked);
 $$('#mapSeg button').forEach(b=>b.onclick=()=>call('mapTheme',b.dataset.theme));$('mapFull').onchange=e=>call('mapFull',e.target.checked);$('mapNow').onclick=()=>call('mapNow');
+$$('#faces button').forEach(b=>b.onclick=()=>call('panel',b.dataset.face));$('kmZero').onclick=()=>call('panelZero');$('panelAlways').onclick=()=>call('panelAlways');
+$('helloOn').onchange=e=>call('hello',e.target.checked);$('helloNow').onclick=()=>call('helloNow');
+$('helloForm').onsubmit=e=>{e.preventDefault();call('helloName',$('helloName').value);$('helloName').blur()};
 $('mirrorOn').onchange=e=>call('camMirror',e.target.checked);
 function view(v){if(v==='aa'||v==='off')call('camera',v);else warned(()=>{if(call('camera',v)===false){want=v;show('dashcam')}})}
 function openDvr(){

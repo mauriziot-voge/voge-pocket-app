@@ -15,7 +15,7 @@ import android.os.Build
  * keep full GPS. Asked once, after fine location is granted, with an explanation first.
  */
 object BackgroundLocationAsk {
-    const val REQ = 4711
+    const val REQ = 4712
     private const val PREFS = "bg_location"
     private const val KEY_ASKED = "asked_v1"
 
@@ -29,6 +29,12 @@ object BackgroundLocationAsk {
         val p = a.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         if (p.getBoolean(KEY_ASKED, false)) return
         p.edit().putBoolean(KEY_ASKED, true).apply()
+        ask(a)
+    }
+
+    /** With the reason first; after a refusal Android has only its settings page to offer. */
+    fun ask(a: Activity) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q || granted(a)) return
         android.app.AlertDialog.Builder(a)
             .setTitle(R.string.bgloc_title)
             .setMessage(R.string.bgloc_body)

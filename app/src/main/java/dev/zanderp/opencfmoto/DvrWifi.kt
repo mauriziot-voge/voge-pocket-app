@@ -92,6 +92,14 @@ object DvrWifi {
     fun mayOpenWindow(ctx: Context): Boolean = AppVisibility.inForeground || !screenOn(ctx)
     fun screenOn(ctx: Context): Boolean = try { (ctx.getSystemService(Context.POWER_SERVICE) as android.os.PowerManager).isInteractive } catch (_: Exception) { true }
 
+    /** How well the phone hears the dashcam now, for the report: signal and speed of the link. */
+    fun radio(ctx: Context): String {
+        val n = DvrLive.findNetwork(ctx, DvrLive.DEFAULT_HOST, quiet = true) ?: return "?"
+        val caps = ctx.getSystemService(ConnectivityManager::class.java)?.getNetworkCapabilities(n) ?: return "?"
+        val i = caps.transportInfo as? android.net.wifi.WifiInfo
+        return if (i != null && i.rssi > -127) "${i.rssi} dBm ${i.linkSpeed} Mbps" else if (caps.signalStrength != NetworkCapabilities.SIGNAL_STRENGTH_UNSPECIFIED) "${caps.signalStrength} dBm" else "?"
+    }
+
     /** What the phone sees of the dashcam's network right now (its own scan list). */
     @SuppressLint("MissingPermission")
     @Suppress("DEPRECATION")

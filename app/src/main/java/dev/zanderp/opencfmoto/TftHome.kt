@@ -229,6 +229,7 @@ class TftHome(private val a: AppCompatActivity, private val actions: Actions) {
                 .put("why", DvrWifi.why).put("problem", DvrLive.problem).put("both", DvrBoth.known(a)).put("trying", DvrBoth.trying).put("on", DvrLive.enabled).put("top", DvrLive.insetTop(a)).put("mirror", DvrLive.rearMirror(a)).put("ask", !DvrLive.noticeOff(a)))
             .put("size", TftSize.get(a).id)
             .put("map", JSONObject().put("full", TftMap.fullFirst(a)).put("theme", NightPrefs.theme(a).name.lowercase()).put("dark", NightPrefs.isNightNow(a)))
+            .put("panel", TftPanel.json(a)).put("hello", TftWelcome.json(a))
             .put("wedged", AaVideoBridge.husWedged && !AaVideoBridge.aaDecoding)
             .put("noNet", DvrWifi.stealsInternet(a))
             .put("dashSilent", BikeLink.prober?.dashSilent == true)
@@ -436,6 +437,25 @@ class TftHome(private val a: AppCompatActivity, private val actions: Actions) {
         @JavascriptInterface fun mapFull(on: String) = ui { TftMap.setFullFirst(a, on == "true"); push() }
 
         @JavascriptInterface fun mapNow() = ui { if (!TftMap.open("the rider asked")) toast("Prima collega il TFT.") }
+
+        /** «Il tuo quadro»: off, essenziale, viaggio, piega. */
+        @JavascriptInterface fun panel(id: String) = ui {
+            TftPanel.choose(a, id); push()
+            // The kilometres are counted with the GPS, and the scooter starts the app with the phone in a pocket: Android then
+            // gives the position only to who may always read it. Asked once, with the reason, when it is needed.
+            if (TftPanel.face(a).needsPosition) if (granted(Manifest.permission.ACCESS_FINE_LOCATION)) BackgroundLocationAsk.maybeAsk(a)
+                else ActivityCompat.requestPermissions(a, arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION), REQ_ALL)
+        }
+
+        @JavascriptInterface fun panelAlways() = ui { BackgroundLocationAsk.ask(a) }
+
+        @JavascriptInterface fun panelZero() = ui { RideMeter.zero(a); push() }
+
+        @JavascriptInterface fun hello(on: String) = ui { TftWelcome.setOn(a, on == "true"); push() }
+
+        @JavascriptInterface fun helloName(name: String) = ui { TftWelcome.setName(a, name); push() }
+
+        @JavascriptInterface fun helloNow() = ui { if (!TftWelcome.preview(a)) toast("Prima collega il TFT, senza la dashcam.") }
 
         @JavascriptInterface fun insetTop(v: String) = ui { DvrLive.setInsetTop(a, v == "true"); push() }
 

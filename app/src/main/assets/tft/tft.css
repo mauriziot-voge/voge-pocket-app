@@ -186,3 +186,20 @@ pre.lic{white-space:pre-wrap;word-break:break-word;font:12px/1.5 ui-monospace,mo
 /* a section of Plancia: title in the middle, settings on the right */
 .sub [data-go="impostazioni"]{margin-left:auto}
 #home .card.photo{margin-top:14px}
+
+/* ---------- «Il tuo quadro» and the greeting ---------- */
+.faces{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.faces button{padding:6px 6px 11px;border-radius:18px;border:1.5px solid var(--line);background:var(--s2);color:var(--tx);text-align:center;transition:border-color .2s,background .2s}
+.faces img{display:block;width:100%;aspect-ratio:1024/464;object-fit:cover;border-radius:12px;background:#0c120e}
+.faces b{display:block;margin-top:9px;font-size:14px;font-weight:700}
+.faces .on{border-color:var(--ac);background:var(--ac-soft)}
+.kmrow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px;font-size:15px;color:var(--tx2)}
+.kmrow b{color:var(--tx)}
+.hello{position:relative;margin-top:14px;aspect-ratio:1024/464;border-radius:16px;overflow:hidden;background:radial-gradient(60% 60% at 30% 62%,#34461a88,transparent 75%),linear-gradient(#0c161e,#0c160e)}
+.hello img{position:absolute;left:-21.500%;top:0;height:100%}
+.hello div{position:absolute;left:55%;right:4%;top:50%;transform:translateY(-56%);font-family:var(--display);font-weight:800;font-style:italic;line-height:.98;text-transform:uppercase;color:#fff}
+.hello i{display:block;font-size:clamp(20px,8.500vw,42px)}
+.hello strong{display:block;font-size:clamp(20px,8.500vw,42px);font-weight:800;color:#c4f03b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:.1em}
+.namef{display:flex;align-items:flex-end;gap:10px;margin-top:14px}
+.namef .field{flex:1;min-width:0}
+.namef .btn{min-height:50px}
