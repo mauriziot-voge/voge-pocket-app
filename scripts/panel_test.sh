@@ -15,8 +15,12 @@ film(){ # $1 name, $2 where in the video to start, $3 one picture every
   tail -c +$2 "$OUT/tft.h264" > /tmp/f.h264; ffmpeg -loglevel quiet -y -i /tmp/f.h264 -vf "select='not(mod(n\,$3))',scale=512:-2,tile=4x5" -frames:v 1 -q:v 3 "$OUT/film-$1.jpg"; }
 log_since(){ adb logcat -d | grep "OpenCfMoto" | grep "$1" | tail -${2:-6} | cut -c7-19,33-260 | tee -a "$OUT/steps.txt"; }
 ride & RIDE=$!
+step "the scooter's kilometres, 510 before the service"
+icon; sleep 6; tap "Inizia"; sleep 3; tap "Garage"; sleep 4
+find "Km attuali"; tap "Km attuali"; sleep 1; adb shell input text 5490; adb shell input keyevent BACK; sleep 1; tap "Prossimo tagliando (km)"; sleep 1; adb shell input text 6000; adb shell input keyevent BACK; sleep 1
+seek "Salva sul telefono"; sleep 3; seek "Aggiorna i km da sola"; sleep 2; shot 00a-quanti-km; tap "Conferma"; sleep 3; tap "Non ora"; sleep 1; shot 00b-km-automatici
 step "connect: the greeting without a name"
-icon; sleep 6; tap "Inizia"; sleep 3; tap "Android Auto sul TFT"; sleep 8
+tap "Home"; sleep 3; tap "Android Auto sul TFT"; sleep 8
 for i in 1 2 3 4 5; do adb shell input swipe 540 1900 540 500 200; done; sleep 1; tap "Torna alla schermata"; sleep 5
 adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml > "$OUT/ui.xml"
 grep -q "Interrompi\|Scollega" "$OUT/ui.xml" || tap "Collega al TFT"
@@ -55,6 +59,8 @@ step "only the map again"
 app; seek "Solo mappa"; sleep 6; cp "$OUT/tft3.h264" /tmp/t3.h264; ffmpeg -loglevel quiet -y -i /tmp/t3.h264 -update 1 -q:v 2 "$OUT/tft-16-solo-mappa.jpg"
 step "the scooter goes off: the card is ready"
 kill $TFT; sleep 300; adb shell dumpsys notification --noredact | grep "cartolina" | head -4 | tee -a "$OUT/steps.txt"; log_since "\[GIRO\]\|\[METER\]" 6
+adb shell dumpsys notification --noredact | grep "Tagliando\|Previsto a" | head -4 | tee -a "$OUT/steps.txt"; adb shell cmd statusbar expand-notifications; sleep 3; shot 17-avvisi; adb shell cmd statusbar collapse; sleep 2
+app; tap "Torna a Plancia"; sleep 3; tap "Garage"; sleep 4; shot 18-garage; find "Aggiorna i km da sola"; shot 18b-garage-km; tap "Home"; sleep 3; shot 19-home
 kill $RIDE $AA $TFT $DVR 2>/dev/null; sleep 2; kill $LC; pkill -f "nc -s 127.0.0.1" 2>/dev/null
 grep -h "PANEL\]\|SKY\]\|GIRO\]\|NAV\]\|METER\]\|CARD\]\|SPLIT\]\|MAP\]\|CAM\]\|watchdog" "$OUT/logcat.txt" | grep "OpenCfMoto" | cut -c7-19,33-270 | tee -a "$OUT/steps.txt" | tail -5
 grep -n "FATAL EXCEPTION\|E AndroidRuntime\|ANR in $PKG" "$OUT/logcat.txt" | head -20 | tee -a "$OUT/steps.txt"
