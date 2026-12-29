@@ -81,7 +81,7 @@ object TurnHaptics {
     fun onManeuver(k: Kind, exitNumber: Int, roadName: String) {
         lastUpdateMs = SystemClock.elapsedRealtime()
         if (k == kind && exitNumber == exit && roadName == road) return
-        LogBus.log("[NAV] next: ${k.name}${if (exitNumber > 0) " exit $exitNumber" else ""} ${roadName.take(40)}")
+        LogBus.log("[NAV] next: ${k.name}${if (exitNumber > 0) " exit $exitNumber" else ""}${if (roadName.isEmpty()) "" else " (street known)"}")
         kind = k
         exit = exitNumber
         road = roadName
@@ -104,7 +104,7 @@ object TurnHaptics {
         lastUpdateMs = now
         if (kind != Kind.NONE && now - lastSummaryMs >= 5_000L) {
             lastSummaryMs = now
-            LogBus.log("[NAV] arrow feed: ${kind.name} $meters m road=${road.take(30)}")
+            LogBus.log("[NAV] arrow feed: ${kind.name} $meters m")
         }
         if (firstDistance < 0) firstDistance = meters
         if (kind == Kind.NONE) return

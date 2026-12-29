@@ -55,7 +55,8 @@ internal class RideMath {
 
 /**
  * Kilometres, riding time and lean for «Il tuo quadro». It counts and doesn't record: no track is kept, only two sums, and
- * nothing leaves the phone. On only while the TFT shows a screen that needs it.
+ * nothing leaves the phone. On only while the TFT shows a screen that needs it. The route is kept by [RideCard], and only if
+ * the rider has switched the card on.
  *
  * The lean is an estimate, and works with the phone in a pocket: how fast the phone turns around the vertical, whatever its
  * position, and the speed from the GPS.
@@ -83,6 +84,13 @@ object RideMeter : LocationListener, SensorEventListener {
     val movingMs: Long get() = synchronized(sums) { sums.movingMs }
     val averageKmh: Double? get() = synchronized(sums) { sums.average() }
     val altitudeM: Double? get() = last?.takeIf { it.hasAltitude() && gps }?.altitude
+    /** Where we are, as long as the GPS is answering. */
+    val here: Location? get() = last?.takeIf { gps }
+    /** km/h from the GPS; null when it isn't answering. */
+    val speedKmh: Int? get() = if (gps) Math.round(speedMs * 3.6f) else null
+    /** Direction of travel: only while moving, and the last one at a red light. */
+    @Volatile var bearing: Float? = null; private set
+    val counting: Boolean get() = on
     /** The GPS is answering. */
     val gps: Boolean get() = fixAt > 0 && SystemClock.elapsedRealtime() - fixAt < 10_000L
 
@@ -96,7 +104,7 @@ object RideMeter : LocationListener, SensorEventListener {
             synchronized(sums) { sums.metres = Double.fromBits(p.getLong("m", 0L)); sums.movingMs = p.getLong("ms", 0L) }
             movedAt = p.getLong("at", 0L)
             if (movedAt > 0 && System.currentTimeMillis() - movedAt > NEW_RIDE_MS) zero("a new ride")
-            last = null; fixAt = 0; speedMs = 0f
+            last = null; fixAt = 0; speedMs = 0f; bearing = null
             on = c.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED &&
                 LocationHub.subscribe(c, this, listOf(LocationFanout.Spec(LocationManager.GPS_PROVIDER, 1000L, 0f)), this)
             LogBus.log(String.format(java.util.Locale.ROOT, "[METER] counting from %.1f km (position %s, always allowed %s)", km, on, BackgroundLocationAsk.granted(c)))
@@ -119,7 +127,7 @@ object RideMeter : LocationListener, SensorEventListener {
 
     private fun zero(why: String) {
         synchronized(sums) { sums.metres = 0.0; sums.movingMs = 0L }
-        movedAt = 0L; save()
+        movedAt = 0L; save(); app?.let { RideCard.clear(it) }
         LogBus.log("[METER] back to zero: $why")
     }
 
@@ -127,10 +135,15 @@ object RideMeter : LocationListener, SensorEventListener {
         val c = app ?: return
         savedAt = SystemClock.elapsedRealtime()
         prefs(c).edit().putLong("m", synchronized(sums) { sums.metres }.toRawBits()).putLong("ms", movingMs).putLong("at", movedAt).apply()
+        if (RideCard.on(c)) RideCard.save(c)
     }
 
     /** What the page says without the TFT: the sums as they were left. */
-    fun savedKm(ctx: Context): Double = if (on) km else Double.fromBits(prefs(ctx).getLong("m", 0L))
+    fun savedKm(ctx: Context): Double = if (on) km else Double.fromBits(prefs(ctx).getLong("m", 0L)) / 1000.0
+    fun savedMs(ctx: Context): Long = if (on) movingMs else prefs(ctx).getLong("ms", 0L)
+    /** When the scooter last moved. */
+    fun savedAtMs(ctx: Context): Long = (if (on) movedAt else prefs(ctx).getLong("at", 0L)).let { if (it > 0) it else System.currentTimeMillis() }
+    fun today(ctx: Context): Boolean = android.text.format.DateUtils.isToday(savedAtMs(ctx))
 
     // ---------- position ----------
 
@@ -139,10 +152,16 @@ object RideMeter : LocationListener, SensorEventListener {
         val now = SystemClock.elapsedRealtime()
         val before = last
         speedMs = if (l.hasSpeed()) l.speed else 0f
+        var counted = false
         if (before != null) synchronized(sums) {
             val m = sums.metres
             sums.fix(before.distanceTo(l), now - lastAt, if (l.hasSpeed()) l.speed else null)
             if (sums.metres > m) movedAt = System.currentTimeMillis()
+            counted = sums.metres > m
+        }
+        if (counted) {
+            if (l.hasBearing()) bearing = l.bearing
+            app?.let { if (RideCard.on(it)) RideCard.add(it, l) }
         }
         last = l; lastAt = now; fixAt = now
         if (now - savedAt > SAVE_MS) save()

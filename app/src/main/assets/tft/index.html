@@ -68,11 +68,25 @@
         <button type="button" data-face="essenziale"><img src="art/quadro-essenziale.webp" alt=""><b>Essenziale</b></button>
         <button type="button" data-face="viaggio"><img src="art/quadro-viaggio.webp" alt=""><b>Viaggio</b></button>
         <button type="button" data-face="piega"><img src="art/quadro-piega.webp" alt=""><b>Piega</b></button>
+        <button type="button" data-face="cielo"><img src="art/quadro-cielo.webp" alt=""><b>Cielo</b></button>
+        <button type="button" data-face="su-misura"><img src="art/quadro-misura.webp" alt=""><b>Su misura</b></button>
       </div>
+      <div class="cells" id="cells" hidden><p>Scegli cosa vuoi in ogni casella.</p><div class="cgrid"><label><span>In alto a sinistra</span><select></select></label><label><span>In alto a destra</span><select></select></label><label><span>In basso a sinistra</span><select></select></label><label><span>In basso a destra</span><select></select></label></div></div>
       <div id="panelMore" hidden>
         <div class="kmrow"><span>Km parziali: <b id="panelKm">0,0</b></span><button class="btn soft sm" type="button" id="kmZero">Azzera</button></div>
         <p class="why" id="panelWhy"></p>
         <button class="btn pri block" type="button" id="panelAlways" style="margin-top:12px" hidden>Consenti la posizione sempre</button>
+        <label class="toggle turnrow"><input type="checkbox" id="turnsOn"><span><b>Svolta grande</b><br><small>Prima di girare compare una freccia grande con metri e via, poi torna il tuo quadro. Se il TFT è collegato, Android Auto riparte per qualche secondo.</small></span></label>
+      </div>
+    </div>
+
+    <div class="card" id="giroCard" hidden>
+      <div class="chead"><div class="cico"><svg><use href="#i-map"/></svg></div><div class="grow"><h2>Cartolina del giro</h2><p id="giroText"></p></div></div>
+      <label class="toggle" style="margin-top:14px"><input type="checkbox" id="giroOn"><span><b>Prepara la cartolina</b><br><small>Un'immagine con il disegno del giro, i km e le curve, da mandare al gruppo.</small></span></label>
+      <div id="giroMore" hidden>
+        <img class="giroimg" id="giroImg" alt="La cartolina del giro" hidden>
+        <button class="btn pri block" type="button" id="giroShare" style="margin-top:14px" hidden>Manda la cartolina</button>
+        <p class="why">Il percorso resta solo sul telefono e si cancella con il giro dopo o spegnendo la cartolina. Nel disegno non ci sono mappa e strade, e mancano i 500 metri intorno a partenza e arrivo.</p>
       </div>
     </div>
 

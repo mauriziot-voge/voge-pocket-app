@@ -20,7 +20,7 @@ import tempfile
 import threading
 import time
 
-CH_CTRL, CH_VIDEO, CH_INPUT, CH_MIC = 0, 2, 3, 7
+CH_CTRL, CH_VIDEO, CH_INPUT, CH_MIC, CH_NAV = 0, 2, 3, 7, 10
 RES = {1: (800, 480), 2: (1280, 720), 3: (1920, 1080), 4: (2560, 1440), 5: (3840, 2160), 6: (720, 1280), 7: (1080, 1920)}
 
 
@@ -196,6 +196,10 @@ class Phone:
             self.frames = make_video(*self.size, (mw // 2, mh // 2, mw - mw // 2, mh - mh // 2), self.dpi)
             for c in (CH_VIDEO, CH_MIC):
                 self.send(c, 7, fint(1, 0) + fint(2, c))
+            if any(parse(s).get(1) == [CH_NAV] for s in sd.get(1, [])):
+                log("RESULT the app asks for the next turn")
+                self.send(CH_NAV, 7, fint(1, 0) + fint(2, CH_NAV))
+                threading.Thread(target=self.guide, daemon=True).start()
         elif typ == 8 and ch == CH_VIDEO:
             self.send(CH_VIDEO, 0x8000, fint(1, 3))
         elif typ == 8 and ch == CH_MIC:
@@ -236,6 +240,21 @@ class Phone:
             pcm = array.array("h", body[8:8 + (len(body) - 8) // 2 * 2])
             self.mic["bytes"] += len(pcm) * 2
             self.mic["peak"] = max(self.mic["peak"], max((abs(x) for x in pcm), default=0))
+
+    def guide(self):
+        """A guidance that repeats: left, roundabout, keep right, arrival, each from 600 metres."""
+        time.sleep(3)
+        try:
+            self.send(CH_NAV, 0x8003, fint(1, 1))
+            while self.alive:
+                for road, side, event, number in (("Lungomare", 1, 4, 0), ("Via Napoli", 3, 13, 3), ("SS16 Adriatica", 2, 8, 0), ("Casa", 3, 18, 0)):
+                    self.send(CH_NAV, 0x8004, fbytes(1, road.encode()) + fint(2, side) + fint(3, event) + (fint(5, number) if number else b""))
+                    log("guide:", road)
+                    for m in range(600, -1, -25):
+                        self.send(CH_NAV, 0x8005, fint(1, m) + fint(2, m // 12))
+                        time.sleep(1)
+        except (OSError, ssl.SSLError):
+            pass
 
     def listen(self):
         if self.mic["open"]:

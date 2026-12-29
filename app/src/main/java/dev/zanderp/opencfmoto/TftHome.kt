@@ -229,7 +229,7 @@ class TftHome(private val a: AppCompatActivity, private val actions: Actions) {
                 .put("why", DvrWifi.why).put("problem", DvrLive.problem).put("both", DvrBoth.known(a)).put("trying", DvrBoth.trying).put("on", DvrLive.enabled).put("top", DvrLive.insetTop(a)).put("mirror", DvrLive.rearMirror(a)).put("ask", !DvrLive.noticeOff(a)))
             .put("size", TftSize.get(a).id)
             .put("map", JSONObject().put("full", TftMap.fullFirst(a)).put("theme", NightPrefs.theme(a).name.lowercase()).put("dark", NightPrefs.isNightNow(a)))
-            .put("panel", TftPanel.json(a)).put("hello", TftWelcome.json(a))
+            .put("panel", TftPanel.json(a)).put("hello", TftWelcome.json(a)).put("giro", RideCard.json(a).put("open", a.intent?.getBooleanExtra(RideCard.EXTRA_OPEN, false) == true))
             .put("wedged", AaVideoBridge.husWedged && !AaVideoBridge.aaDecoding)
             .put("noNet", DvrWifi.stealsInternet(a))
             .put("dashSilent", BikeLink.prober?.dashSilent == true)
@@ -438,14 +438,33 @@ class TftHome(private val a: AppCompatActivity, private val actions: Actions) {
 
         @JavascriptInterface fun mapNow() = ui { if (!TftMap.open("the rider asked")) toast("Prima collega il TFT.") }
 
-        /** «Il tuo quadro»: off, essenziale, viaggio, piega. */
+        /** «Il tuo quadro»: off, essenziale, viaggio, piega, cielo, su-misura. */
         @JavascriptInterface fun panel(id: String) = ui {
             TftPanel.choose(a, id); push()
-            // The kilometres are counted with the GPS, and the scooter starts the app with the phone in a pocket: Android then
-            // gives the position only to who may always read it. Asked once, with the reason, when it is needed.
-            if (TftPanel.face(a).needsPosition) if (granted(Manifest.permission.ACCESS_FINE_LOCATION)) BackgroundLocationAsk.maybeAsk(a)
-                else ActivityCompat.requestPermissions(a, arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION), REQ_ALL)
+            if (TftPanel.face(a).needsPosition) askPosition()
         }
+
+        /** «Su misura»: box [i] (0–3) shows [id]. The page passes everything as text. */
+        @JavascriptInterface fun panelCell(i: String, id: String) = ui { TftPanel.setCell(a, i.toIntOrNull() ?: return@ui, id); push() }
+
+        /** «Svolta grande»: Android Auto says the next turn only to who asks for it when it connects, so it starts again for a few seconds. */
+        @JavascriptInterface fun turns(on: String) = ui {
+            if ((on == "true") == NavFeed.arrowOn) return@ui
+            NavFeed.setArrow(a, on == "true"); LogBus.log("[PANEL] big turn: $on")
+            if (ConnectionState.phase == Phase.STREAMING) a.startActivity(Intent(a, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP).putExtra(MainActivity.EXTRA_RECONNECT, true))
+            push()
+        }
+
+        /** «Cartolina del giro»: keeps the route of the ride, only while it is on. */
+        @JavascriptInterface fun rideCard(on: String) = ui { RideCard.setOn(a, on == "true"); push(); if (on == "true") askPosition() }
+
+        /** The card as it is now, small, for the page (not on the main thread). */
+        @JavascriptInterface fun rideCardImage(): String = RideCard.preview(a)
+
+        /** The notification has done its job: the page is showing the card. */
+        @JavascriptInterface fun rideCardSeen() = ui { a.intent?.removeExtra(RideCard.EXTRA_OPEN) }
+
+        @JavascriptInterface fun rideCardShare() = ui { RideCard.share(a) }
 
         @JavascriptInterface fun panelAlways() = ui { BackgroundLocationAsk.ask(a) }
 
@@ -510,6 +529,15 @@ class TftHome(private val a: AppCompatActivity, private val actions: Actions) {
         @JavascriptInterface fun shareLog() = ui { actions.shareLog() }
 
         @JavascriptInterface fun link(url: String) = ui { if (url.startsWith("https://")) open(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
+    }
+
+    /**
+     * The kilometres are counted with the GPS, and the scooter starts the app with the phone in a pocket: Android then gives the
+     * position only to who may always read it. Asked once, with the reason, when it is needed.
+     */
+    private fun askPosition() {
+        if (granted(Manifest.permission.ACCESS_FINE_LOCATION)) BackgroundLocationAsk.maybeAsk(a)
+        else ActivityCompat.requestPermissions(a, arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION), REQ_ALL)
     }
 
     private fun ui(block: () -> Unit) {
