@@ -1,0 +1,83 @@
+10:39:30 [fake-aa] head unit server on 5277
+10:42:22 [fake-aa] the app connected
+10:42:22 [fake-aa] version request 000100010002
+10:42:22 [fake-aa] TLS ok: TLSv1.2 — auth complete
+10:42:22 [fake-aa] video asked by the app: resolution (1280, 720) margins [0] [140] dpi [160]
+10:42:22 [fake-aa] RESULT service discovery ok, head unit: ['Plancia', 'AA', '2024', 'vogepocket', 'Plancia', 'AA', '1', '0.1.0', 'Plancia']
+10:42:25 [fake-aa] microphone channel open
+10:42:25 [fake-aa] video focus GAIN
+10:42:25 [fake-aa] RESULT streaming 1280x720 test video, 240 frames in loop
+10:42:31 [fake-aa] RESULT key from the app: 65538 
+10:42:35 [fake-aa] sent 300 frames, acknowledged 299
+10:42:45 [fake-aa] sent 600 frames, acknowledged 599
+10:42:55 [fake-aa] sent 900 frames, acknowledged 899
+10:43:05 [fake-aa] sent 1200 frames, acknowledged 1199
+10:43:15 [fake-aa] sent 1500 frames, acknowledged 1499
+10:43:25 [fake-aa] sent 1800 frames, acknowledged 1799
+10:43:32 [fake-aa] session over: ConnectionError closed by the app
+10:44:45 [fake-aa] the app connected
+10:44:46 [fake-aa] version request 000100010002
+10:44:46 [fake-aa] TLS ok: TLSv1.2 — auth complete
+10:44:46 [fake-aa] video asked by the app: resolution (1280, 720) margins [0] [140] dpi [160]
+10:44:46 [fake-aa] RESULT service discovery ok, head unit: ['Plancia', 'AA', '2024', 'vogepocket', 'Plancia', 'AA', '1', '0.1.0', 'Plancia']
+10:44:49 [fake-aa] microphone channel open
+10:44:49 [fake-aa] video focus GAIN
+10:44:49 [fake-aa] RESULT streaming 1280x720 test video, 240 frames in loop
+10:44:55 [fake-aa] RESULT key from the app: 65538 
+10:44:59 [fake-aa] sent 300 frames, acknowledged 299
+10:45:09 [fake-aa] sent 600 frames, acknowledged 599
+10:45:12 [fake-aa] session over: ConnectionError closed by the app
+10:46:32 [fake-aa] the app connected
+10:46:32 [fake-aa] version request 000100010002
+10:46:32 [fake-aa] TLS ok: TLSv1.2 — auth complete
+10:46:32 [fake-aa] video asked by the app: resolution (1280, 720) margins [0] [140] dpi [160]
+10:46:32 [fake-aa] RESULT service discovery ok, head unit: ['Plancia', 'AA', '2024', 'vogepocket', 'Plancia', 'AA', '1', '0.1.0', 'Plancia']
+10:46:34 [fake-aa] microphone channel open
+10:46:34 [fake-aa] video focus GAIN
+10:46:34 [fake-aa] RESULT streaming 1280x720 test video, 240 frames in loop
+10:46:40 [fake-aa] RESULT key from the app: 65538 
+10:46:44 [fake-aa] sent 300 frames, acknowledged 299
+10:46:54 [fake-aa] sent 600 frames, acknowledged 599
+10:47:04 [fake-aa] sent 900 frames, acknowledged 899
+10:47:14 [fake-aa] sent 1200 frames, acknowledged 1195
+10:47:24 [fake-aa] sent 1500 frames, acknowledged 1499
+10:47:34 [fake-aa] sent 1800 frames, acknowledged 1799
+10:47:44 [fake-aa] sent 2100 frames, acknowledged 2099
+10:47:54 [fake-aa] sent 2400 frames, acknowledged 2399
+10:48:04 [fake-aa] sent 2700 frames, acknowledged 2699
+10:48:14 [fake-aa] sent 3000 frames, acknowledged 2999
+10:48:24 [fake-aa] sent 3300 frames, acknowledged 3299
+10:48:34 [fake-aa] sent 3600 frames, acknowledged 3599
+10:48:44 [fake-aa] sent 3900 frames, acknowledged 3899
+10:48:54 [fake-aa] sent 4200 frames, acknowledged 4199
+10:49:04 [fake-aa] sent 4500 frames, acknowledged 4499
+10:49:14 [fake-aa] sent 4800 frames, acknowledged 4799
+10:49:24 [fake-aa] sent 5100 frames, acknowledged 5099
+10:49:34 [fake-aa] sent 5400 frames, acknowledged 5399
+10:49:44 [fake-aa] sent 5700 frames, acknowledged 5699
+10:49:54 [fake-aa] sent 6000 frames, acknowledged 5999
+10:50:04 [fake-aa] sent 6300 frames, acknowledged 6299
+10:50:14 [fake-aa] sent 6600 frames, acknowledged 6599
+10:50:24 [fake-aa] sent 6900 frames, acknowledged 6899
+10:50:34 [fake-aa] sent 7200 frames, acknowledged 7199
+10:50:44 [fake-aa] sent 7500 frames, acknowledged 7499
+10:50:47 [fake-aa] session over: ConnectionError closed by the app
+10:51:29 [fake-aa] the app connected
+10:51:29 [fake-aa] version request 000100010002
+10:51:29 [fake-aa] TLS ok: TLSv1.2 — auth complete
+10:51:29 [fake-aa] video asked by the app: resolution (1280, 720) margins [0] [140] dpi [160]
+10:51:29 [fake-aa] RESULT service discovery ok, head unit: ['Plancia', 'AA', '2024', 'vogepocket', 'Plancia', 'AA', '1', '0.1.0', 'Plancia']
+10:51:31 [fake-aa] microphone channel open
+10:51:31 [fake-aa] video focus GAIN
+10:51:31 [fake-aa] RESULT streaming 1280x720 test video, 240 frames in loop
+10:51:38 [fake-aa] RESULT key from the app: 65538 
+10:51:41 [fake-aa] sent 300 frames, acknowledged 299
+10:51:51 [fake-aa] sent 600 frames, acknowledged 599
+10:52:01 [fake-aa] sent 900 frames, acknowledged 899
+10:52:11 [fake-aa] sent 1200 frames, acknowledged 1199
+10:52:21 [fake-aa] sent 1500 frames, acknowledged 1499
+10:52:31 [fake-aa] sent 1800 frames, acknowledged 1799
+10:52:41 [fake-aa] sent 2100 frames, acknowledged 2099
+10:52:51 [fake-aa] sent 2400 frames, acknowledged 2399
+10:53:01 [fake-aa] sent 2700 frames, acknowledged 2699
+10:53:11 [fake-aa] session over: ConnectionError closed by the app
