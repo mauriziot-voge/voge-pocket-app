@@ -134,10 +134,10 @@ function render(){
   const pn=s.panel||{face:'off'},he=s.hello||{},face=pn.face||'off',some=face!=='off';
   $('panelCard').hidden=!s.saved;$('helloCard').hidden=!s.saved;
   $$('#faces button').forEach(b=>{const on=b.dataset.face===face;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
-  $('panelText').textContent=cam!=='aa'&&live&&some?'Torna sul TFT quando spegni la dashcam.':'Cosa vedere accanto alla mappa, senza la dashcam.';
+  $('panelText').textContent=cam!=='aa'&&live&&some?'Torna sul TFT quando spegni la dashcam.':'Cosa vedere accanto alla mappa. Con la dashcam accesa i dati principali restano sopra l\'immagine.';
   $('panelMore').hidden=!some;$('panelKm').textContent=pn.km||'0,0';$('panelAlways').hidden=pn.always!==false;
   $('panelWhy').textContent=pn.always===false?'Per contare i chilometri con il telefono in tasca serve la posizione «Sempre»: Plancia la usa solo con il TFT collegato'+(s.giro&&s.giro.on?'.':' e non registra il percorso.'):face==='piega'?'L\'inclinazione è una stima, dal GPS e dai sensori del telefono. Tieni sempre gli occhi sulla strada.':'Li conta il GPS del telefono: possono differire un po\' da quelli dello scooter. Dopo 4 ore di sosta ripartono da zero.';
-  $('cells').hidden=face!=='su-misura';cellBoxes().forEach((b,i)=>{const v=(pn.cells||[])[i];if(v&&document.activeElement!==b)b.value=v});$('turnsOn').checked=!!pn.turns;
+  $('raceNote').hidden=face!=='race';$('cells').hidden=face!=='su-misura';cellBoxes().forEach((b,i)=>{const v=(pn.cells||[])[i];if(v&&document.activeElement!==b)b.value=v});$('turnsOn').checked=!!pn.turns;
   const gi=s.giro||{};$('giroCard').hidden=!s.saved;$('giroOn').checked=!!gi.on;$('giroMore').hidden=!gi.on;$('giroShare').hidden=$('giroImg').hidden=!gi.ready;
   $('giroText').textContent=!gi.on?'Il ricordo del giro, da condividere.':gi.ready?gi.km+' km fin qui.':'Si prepara da sola dopo il primo chilometro con il TFT collegato.';
   if(gi.ready&&gi.mark!==giroMark){giroMark=gi.mark;setTimeout(()=>{const u=call('rideCardImage');if(u)$('giroImg').src=u;else $('giroImg').hidden=true},60)}
@@ -202,7 +202,7 @@ $('nYes').onclick=()=>{const go=ask;call('camNotice',$('nNever').checked);notice
 $('nNo').onclick=$('nScrim').onclick=()=>notice(null);
 $('askOn').onchange=e=>call('camAsk',e.target.checked);
 $$('#mapSeg button').forEach(b=>b.onclick=()=>call('mapTheme',b.dataset.theme));$('mapFull').onchange=e=>call('mapFull',e.target.checked);$('mapNow').onclick=()=>call('mapNow');
-$$('#faces button').forEach(b=>b.onclick=()=>call('panel',b.dataset.face));$('kmZero').onclick=()=>call('panelZero');$('panelAlways').onclick=()=>call('panelAlways');
+$$('#faces button').forEach(b=>b.onclick=()=>call('panel',b.dataset.face));$('kmZero').onclick=()=>call('panelZero');$('serviceLink').onclick=()=>call('service');$('panelAlways').onclick=()=>call('panelAlways');
 const CELLS=[['ora','Ora'],['km','Km parziali'],['sella','In sella'],['media','Media km/h'],['velocita','Km/h GPS'],['batteria','Batteria'],['fuori','Temperatura'],['pioggia','Pioggia'],['tramonto','Tramonto'],['altitudine','Altitudine'],['direzione','Direzione']];
 cellBoxes().forEach((b,i)=>{CELLS.forEach(([v,t])=>b.add(new Option(t,v)));b.onchange=()=>call('panelCell',i,b.value)});
 $('turnsOn').onchange=e=>call('turns',e.target.checked);$('giroOn').onchange=e=>call('rideCard',e.target.checked);$('giroShare').onclick=()=>call('rideCardShare');

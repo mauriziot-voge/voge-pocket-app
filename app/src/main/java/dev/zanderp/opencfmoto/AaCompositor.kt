@@ -232,6 +232,50 @@ class AaCompositor(private val log: (String) -> Unit) {
         }
     }
 
+    // The same readings, a few of them, above the dashcam's picture.
+    private var infoBuild: ((Int, Int) -> Bitmap?)? = null
+    private var infoSig: (() -> Any?)? = null
+    private var infoEvery = 500L
+    private var infoShown: Any? = null
+    private var infoTex = 0
+    private var infoW = 0
+    private var infoH = 0
+    private var infoTexW = 0
+    private var infoTexH = 0
+
+    fun setInfo(build: ((Int, Int) -> Bitmap?)?, sig: (() -> Any?)?, every: Long) {
+        handler.post {
+            handler.removeCallbacks(infoTick)
+            infoBuild = build; infoSig = sig; infoEvery = every.coerceAtLeast(100L); infoShown = null
+            if (build != null) infoTick.run()
+        }
+    }
+
+    private val infoTick = object : Runnable {
+        override fun run() {
+            if (infoBuild == null) return
+            if (splitOn() && infoW > 0 && !linkIdle && windowSurface != EGL14.EGL_NO_SURFACE) {
+                val sig = try { infoSig?.invoke() } catch (_: Exception) { null }
+                if (sig == null || sig != infoShown) {
+                    if (paintInfo()) infoShown = sig
+                    if (android.os.SystemClock.uptimeMillis() - lastDrawMs > 2 * frameInterval()) drawFrame()
+                }
+            }
+            handler.postDelayed(this, infoEvery)
+        }
+    }
+
+    private fun paintInfo(): Boolean {
+        val w = infoW; val h = infoH
+        val b = try { infoBuild?.invoke(w, h) } catch (e: Exception) { log("[PANEL] info failed: $e"); null } ?: return false
+        if (infoTex == 0) { infoTex = upload(b); infoTexW = w; infoTexH = h; return true }
+        GLES20.glActiveTexture(GLES20.GL_TEXTURE0)
+        GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, infoTex)
+        if (w == infoTexW && h == infoTexH) GLUtils.texSubImage2D(GLES20.GL_TEXTURE_2D, 0, 0, 0, b)
+        else { GLUtils.texImage2D(GLES20.GL_TEXTURE_2D, 0, b, 0); infoTexW = w; infoTexH = h }
+        return true
+    }
+
     private fun paintPanel(): Boolean {
         val v = visible(); val w = v[0] + v[2] - splitX(); val h = v[3]
         if (w < 40 || h < 40) return false
@@ -625,6 +669,10 @@ class AaCompositor(private val log: (String) -> Unit) {
         return out
     }
 
+    /** Heights of the card's first line and of its reminder, for a column of 392. */
+    private val PANEL_HEAD = 42f
+    private val PANEL_FOOT = 25f
+
     /** Layout 1: the camera's column, to the right of the map. */
     private fun drawSplit() {
         camLastDrawMs = android.os.SystemClock.uptimeMillis(); camPending = false
@@ -653,7 +701,10 @@ class AaCompositor(private val log: (String) -> Unit) {
     /** Fonts of the rest of the app, for the column's card (called once, any thread). */
     fun setFonts(big: android.graphics.Typeface?, text: android.graphics.Typeface?) { handler.post { fontBig = big; fontText = text } }
 
-    /** The card above the camera: which one it is, how it is doing ([state] 0 live, 1 connecting, 2 looking for it), and the reminder. */
+    /**
+     * The card above the camera: a thin line that says which one it is and how it is doing ([state] 0 live, 1 connecting, 2
+     * looking for it), the readings of «Il tuo quadro» and, small, the reminder.
+     */
     private fun drawPanel(x: Int, y: Int, w: Int, h: Int, name: String, state: Int) {
         val key = "P|$w|$h|$name|$state"
         val t = tags.remove(key) ?: (try { buildPanel(w, h, name, state) } catch (e: Exception) { log("[CAM] panel failed: $e"); null } ?: return)
@@ -661,41 +712,44 @@ class AaCompositor(private val log: (String) -> Unit) {
         tags[key] = t
         while (tags.size > 12) { val old = tags.keys.first(); tags.remove(old)?.let { GLES20.glDeleteTextures(1, intArrayOf(it.tex), 0) } }
         drawTex(t.tex, x, y, t.w, t.h, blend = true, fromGl = false)
+        val k = w / 392f; val iw = w - 4; val ih = h - Math.round((PANEL_HEAD + PANEL_FOOT) * k)
+        if (infoBuild == null || ih < 60 * k) { infoW = 0; return }
+        if (iw != infoW || ih != infoH) { infoW = iw; infoH = ih; infoShown = null }
+        if (infoShown == null || infoW != infoTexW || infoH != infoTexH) { if (paintInfo()) infoShown = try { infoSig?.invoke() } catch (_: Exception) { null } }
+        if (infoTex != 0) drawTex(infoTex, x + 2, y + Math.round(PANEL_HEAD * k), iw, ih, blend = false, fromGl = false)
     }
 
     private fun buildPanel(w: Int, h: Int, name: String, state: Int): Bitmap {
         val b = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         val c = android.graphics.Canvas(b)
         val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
-        val pad = w * 0.055f
+        val k = w / 392f
         p.color = 0xFF121917.toInt(); c.drawRoundRect(0f, 0f, w.toFloat(), h.toFloat(), 18f, 18f, p)
         // the arrow: up is ahead, down is behind
-        val r = h * 0.17f; val cx = pad + r; val cy = pad + r
+        val r = 13f * k; val cx = 14f * k + r; val cy = 20f * k
         val rear = name.startsWith("P")
         p.color = if (state == 0) 0xFFC4F03B.toInt() else 0xFF2B3532.toInt(); c.drawCircle(cx, cy, r, p)
         p.color = if (state == 0) 0xFF0A0E0D.toInt() else 0xFF9AA8A3.toInt()
-        p.style = android.graphics.Paint.Style.STROKE; p.strokeWidth = r * 0.22f; p.strokeCap = android.graphics.Paint.Cap.ROUND; p.strokeJoin = android.graphics.Paint.Join.ROUND
+        p.style = android.graphics.Paint.Style.STROKE; p.strokeWidth = r * 0.24f; p.strokeCap = android.graphics.Paint.Cap.ROUND; p.strokeJoin = android.graphics.Paint.Join.ROUND
         val s = if (rear) -1f else 1f
         c.drawPath(android.graphics.Path().apply {
             moveTo(cx, cy + s * r * 0.5f); lineTo(cx, cy - s * r * 0.5f)
             moveTo(cx - r * 0.42f, cy - s * r * 0.08f); lineTo(cx, cy - s * r * 0.5f); lineTo(cx + r * 0.42f, cy - s * r * 0.08f)
         }, p)
         p.style = android.graphics.Paint.Style.FILL
-        fun text(t: String, tx: Float, base: Float, size: Float, color: Int, face: android.graphics.Typeface?) {
-            p.typeface = face ?: android.graphics.Typeface.DEFAULT_BOLD; p.textSize = size; p.color = color
-            val room = w - pad - tx; val wide = p.measureText(t)
-            if (wide > room) p.textSize = size * room / wide
-            c.drawText(t, tx, base, p)
-        }
-        val tx = cx + r + pad * 0.8f
-        text(name, tx, cy + h * 0.035f, h * 0.235f, 0xFFF3F7F5.toInt(), fontBig)
+        p.typeface = fontBig ?: android.graphics.Typeface.DEFAULT_BOLD; p.textSize = 27f * k; p.color = 0xFFF3F7F5.toInt()
+        c.drawText(name, cx + r + 9f * k, cy + 9.4f * k, p)
+        val nameEnd = cx + r + 9f * k + p.measureText(name)
         val dot = when (state) { 0 -> 0xFF4ADE80.toInt(); 1 -> 0xFFFFC24B.toInt(); else -> 0xFFFF6B5E.toInt() }
         val line = when (state) { 0 -> "In diretta"; 1 -> "Collego la dashcam"; else -> "Non risponde, la cerco" }
-        val ly = cy + h * 0.17f
-        p.color = dot; c.drawCircle(tx + h * 0.028f, ly - h * 0.034f, h * 0.028f, p)
-        text(line, tx + h * 0.085f, ly, h * 0.098f, 0xFFB9C6C1.toInt(), fontText)
-        p.color = 0xFF26302D.toInt(); c.drawRect(pad, h * 0.62f, w - pad, h * 0.62f + 2f, p)
-        text("Guardala solo a scooter fermo", pad, h * 0.80f, h * 0.105f, 0xFFFFC24B.toInt(), fontText)
+        p.typeface = fontText ?: android.graphics.Typeface.DEFAULT_BOLD; p.textSize = 14.5f * k; p.textAlign = android.graphics.Paint.Align.RIGHT
+        val edge = w - 14f * k; val room = edge - nameEnd - 30f * k
+        p.measureText(line).let { if (it > room) p.textSize = p.textSize * room / it }
+        p.color = 0xFFB9C6C1.toInt(); c.drawText(line, edge, cy + 5.4f * k, p)
+        p.color = dot; c.drawCircle(edge - p.measureText(line) - 10f * k, cy, 4.2f * k, p)
+        p.color = 0xFF26302D.toInt(); c.drawRect(14f * k, (PANEL_HEAD - 2) * k, edge, (PANEL_HEAD - 2) * k + 1.5f, p)
+        p.textAlign = android.graphics.Paint.Align.CENTER; p.textSize = 13.5f * k; p.color = 0xFFFFC24B.toInt()
+        c.drawText("Guardala solo a scooter fermo", w / 2f, h - 8.5f * k, p)
         return b
     }
 

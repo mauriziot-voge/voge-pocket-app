@@ -107,8 +107,8 @@ class TftLink(private val app: Context) : Tft.Link {
 
     companion object {
         /** Back to Plancia's own screens. This section stays alive underneath: a connection in progress must not be cut. */
-        fun toPocket(a: Activity) {
-            a.startActivity(Intent(a, it.vogepocket.app.MainActivity::class.java)
+        fun toPocket(a: Activity, page: String? = null) {
+            a.startActivity(Intent(a, it.vogepocket.app.MainActivity::class.java).apply { if (page != null) putExtra("page", page) }
                 .addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_SINGLE_TOP))
         }
     }

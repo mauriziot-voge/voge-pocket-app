@@ -697,5 +697,5 @@ html[data-theme=light] .dl-item{background:var(--s1);box-shadow:var(--shadow);bo
 
 /* ---------- the scooter's kilometres ---------- */
 .odorow{margin-top:12px;padding:12px 14px;border-radius:16px;background:var(--s2);border:1px solid var(--line)}.odorow[hidden],.odoask[hidden]{display:none}
-.odorow small{color:var(--tx2);line-height:1.4}.odorow .btn{margin-top:10px}
+.odostats{margin-top:12px}.odorow small{color:var(--tx2);line-height:1.4}.odorow .btn{margin-top:10px}
 .odoask{width:100%;text-align:left;align-items:center;margin-bottom:12px;color:var(--tx);font-family:inherit}.odoask span{flex:1}.odoask .chev{width:18px;height:18px}

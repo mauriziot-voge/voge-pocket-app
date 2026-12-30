@@ -345,6 +345,12 @@ object DvrLive {
                 } catch (e: Exception) {
                     camSet = null          // a dashcam that has restarted is back on its front camera
                     if (cam == chosen) log("[CAM] stream lost after ${(SystemClock.elapsedRealtime() - t0) / 1000}s: ${e.javaClass.simpleName} ${e.message ?: ""}")
+                    // Android still shows its Wi-Fi, strong too, and nobody answers there: taking it again is quicker than insisting.
+                    if (cam == chosen && !shown && seenOnce && (e is java.net.SocketTimeoutException || e is java.net.SocketException) && DvrWifi.network != null) {
+                        log("[CAM] the dashcam doesn't answer (${DvrWifi.radio(ctx)}): leaving its Wi-Fi and taking it again")
+                        DvrWifi.release(ctx)
+                        for (k in 0 until 10) { if (findNetwork(ctx, host, quiet = true) == null) break; Thread.sleep(200) }
+                    }
                 } finally {
                     client = null
                     dec?.release()
@@ -466,7 +472,7 @@ object DvrLive {
         val path = "/cgi-bin/Config.cgi?action=set&property=Camera.Preview.Source.1.Camid&value=${which.value}"
         val sock = (net?.socketFactory ?: SocketFactory.getDefault()).createSocket()
         try {
-            sock.connect(java.net.InetSocketAddress(host, 80), 4000)
+            sock.connect(java.net.InetSocketAddress(host, 80), 2500)
             sock.soTimeout = 4000
             sock.getOutputStream().apply {
                 write("GET $path HTTP/1.0\r\nHost: $host\r\nConnection: close\r\n\r\n".toByteArray(Charsets.ISO_8859_1))

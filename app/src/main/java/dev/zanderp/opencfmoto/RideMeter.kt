@@ -93,6 +93,9 @@ object RideMeter : LocationListener, SensorEventListener {
     val speedKmh: Int? get() = if (gps) Math.round(speedMs * 3.6f) else null
     /** Direction of travel: only while moving, and the last one at a red light. */
     @Volatile var bearing: Float? = null; private set
+    /** How hard the speed is changing, in g: positive when it grows. From the GPS, so half a second late; null without it. */
+    val accelG: Float? get() = if (gps) accel else null
+    @Volatile private var accel = 0f
     val counting: Boolean get() = on
     /** The GPS is answering. */
     val gps: Boolean get() = fixAt > 0 && SystemClock.elapsedRealtime() - fixAt < 10_000L
@@ -107,7 +110,7 @@ object RideMeter : LocationListener, SensorEventListener {
             synchronized(sums) { sums.metres = Double.fromBits(p.getLong("m", 0L)); sums.movingMs = p.getLong("ms", 0L) }
             movedAt = p.getLong("at", 0L)
             if (movedAt > 0 && System.currentTimeMillis() - movedAt > NEW_RIDE_MS) zero("a new ride")
-            last = null; fixAt = 0; speedMs = 0f; bearing = null
+            last = null; fixAt = 0; speedMs = 0f; accel = 0f; bearing = null
             on = c.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED &&
                 LocationHub.subscribe(c, this, listOf(LocationFanout.Spec(LocationManager.GPS_PROVIDER, 1000L, 0f)), this)
             LogBus.log(String.format(java.util.Locale.ROOT, "[METER] counting from %.1f km (position %s, always allowed %s)", km, on, BackgroundLocationAsk.granted(c)))
@@ -156,7 +159,10 @@ object RideMeter : LocationListener, SensorEventListener {
         if (!on || (l.hasAccuracy() && l.accuracy > MAX_ACCURACY_M)) return
         val now = SystemClock.elapsedRealtime()
         val before = last
+        val was = speedMs
         speedMs = if (l.hasSpeed()) l.speed else 0f
+        val dt = if (before == null) 0f else (l.elapsedRealtimeNanos - before.elapsedRealtimeNanos) / 1e9f
+        accel = if (dt in 0.3f..2.5f) (accel * 0.35f + (speedMs - was) / dt / 9.81f * 0.65f).coerceIn(-1.5f, 1.5f) else 0f
         var counted = false
         if (before != null) synchronized(sums) {
             val m = sums.metres

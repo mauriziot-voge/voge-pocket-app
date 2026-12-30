@@ -422,6 +422,12 @@
       <p class="small" id="dlKm" style="margin-top:10px"></p>
       <button class="btn pri block" type="button" id="dlAdd" style="margin-top:12px"><svg><use href="#i-plus"/></svg>Aggiungi scadenza</button>
     </div>
+    <div class="card" id="odoCard" hidden>
+      <div class="chead"><div class="cico"><svg><use href="#i-scooter"/></svg></div><div class="grow"><h2>Tagliando in base ai km</h2><p id="odoState"></p></div></div>
+      <div class="stats odostats" id="odoStats" hidden><div class="stat"><small>Km scooter</small><b id="odoNow">—</b></div><div class="stat"><small>Tagliando a</small><b id="odoNext">—</b></div><div class="stat"><small>Mancano</small><b id="odoLeft">—</b></div></div>
+      <button class="btn pri block" type="button" id="odoSet" style="margin-top:12px">Imposta l'avviso</button>
+      <button class="btn pri block" type="button" id="odoPos" style="margin-top:10px" hidden>Consenti la posizione sempre</button>
+    </div>
     <div class="sec-title" style="margin:10px 2px 0"><div><h2>In arrivo</h2><p>Tocca una scadenza per registrare il rinnovo o modificarla.</p></div></div>
     <div class="dl-list" id="dlList"></div>
     <div class="notice info"><svg><use href="#i-bell"/></svg><span id="dlNotify"></span></div>

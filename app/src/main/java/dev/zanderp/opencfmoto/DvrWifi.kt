@@ -25,7 +25,9 @@ object DvrWifi {
     enum class State { IDLE, JOINING, READY, FAILED }
     private const val JOIN_MS = 14_000L
     private const val WINDOW_MS = 30_000L
-    private const val FRESH_MS = 20_000L
+    /** On top of [JOIN_MS], when the phone has seen the dashcam while we were asking: it is about to join it. */
+    private const val MORE_MS = 9_000L
+    private const val FRESH_MS = 6_500L
 
     @Volatile var state = State.IDLE
         private set(v) { if (field != v) { field = v; try { DvrLive.onChange?.invoke() } catch (_: Exception) {} } }
@@ -109,8 +111,9 @@ object DvrWifi {
 
     /**
      * The rule found on 23 Dec 2026 on a Galaxy Z Flip7, in twenty attempts: Android acts on our request only if the
-     * dashcam's network is in a list less than 30 s old, and while the dash is connected the phone renews no list, whatever
-     * one asks. Fresh: joined in one second. Not fresh: never.
+     * dashcam's network is in a recent list, and while the dash is connected the phone renews no list, whatever one asks.
+     * Fresh: joined in one second. Not fresh: never. How recent: in his logs up to 30 Dec, five out of five up to 6 s, none
+     * out of five from 8 s on.
      */
     fun fresh(ctx: Context): Boolean = testAway == 0 && seen(wifi(ctx), ssid(ctx))?.let { ageMs(it) < FRESH_MS } == true
 
@@ -217,14 +220,24 @@ object DvrWifi {
             var hand: Network? = null
             var shownSince = 0L
             // Longer only while Android's window is open, waiting for the rider.
-            while (wanted() && callback === cb && SystemClock.elapsedRealtime() - t0 < (if (front) JOIN_MS else WINDOW_MS + 1_000L)) {
+            fun limit() = when {
+                !front -> WINDOW_MS + 1_000L
+                seen(wm, ssid)?.let { ageMs(it) < SystemClock.elapsedRealtime() - t0 } == true -> JOIN_MS + MORE_MS
+                else -> JOIN_MS
+            }
+            while (wanted() && callback === cb && SystemClock.elapsedRealtime() - t0 < limit()) {
                 if (done.await(200, TimeUnit.MILLISECONDS)) break
                 // Asked for with the screen off or over another app: as soon as it can be seen, a window that isn't gone at once is closed.
                 if (!mayOpenWindow(ctx)) {
                     if (shownSince == 0L) shownSince = SystemClock.elapsedRealtime()
                     else if (SystemClock.elapsedRealtime() - shownSince > 3_000L) { LogBus.log("[CAM] the phone is in use: closing Android's window"); break }
                 }
-                if (byHandToo) { hand = DvrLive.findNetwork(ctx, host, quiet = true); if (hand != null) break }
+                if (byHandToo) {
+                    hand = DvrLive.findNetwork(ctx, host, quiet = true)
+                    // Nearly always it is the network we have asked for: it has its address a moment before Android tells us. Taken
+                    // for one joined by hand it was let go at once, and the dashcam was lost again (30 Dec 2026, twice in a row).
+                    if (hand != null) { done.await(3, TimeUnit.SECONDS); break }
+                }
             }
             got?.let { return it }
             if (hand != null) { LogBus.log("[CAM] the phone was joined by hand meanwhile"); release(ctx); learnName(ctx); return hand }

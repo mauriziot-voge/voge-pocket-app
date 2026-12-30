@@ -68,12 +68,15 @@
         <button type="button" data-face="essenziale"><img src="art/quadro-essenziale.webp" alt=""><b>Essenziale</b></button>
         <button type="button" data-face="viaggio"><img src="art/quadro-viaggio.webp" alt=""><b>Viaggio</b></button>
         <button type="button" data-face="piega"><img src="art/quadro-piega.webp" alt=""><b>Piega</b></button>
+        <button type="button" data-face="race"><img src="art/quadro-race.webp" alt=""><b>Race</b></button>
         <button type="button" data-face="cielo"><img src="art/quadro-cielo.webp" alt=""><b>Cielo</b></button>
-        <button type="button" data-face="su-misura"><img src="art/quadro-misura.webp" alt=""><b>Su misura</b></button>
+        <button type="button" data-face="su-misura"><img src="art/quadro-misura.webp" alt=""><b>Su misura<small>Quattro dati a tua scelta</small></b></button>
       </div>
+      <p class="why" id="raceNote" hidden>La velocità è quella del GPS del telefono: può essere un po' diversa dallo strumento dello scooter, che resta quello da guardare. I giri motore non ci sono perché lo scooter non li comunica al telefono.</p>
       <div class="cells" id="cells" hidden><p>Scegli cosa vuoi in ogni casella.</p><div class="cgrid"><label><span>In alto a sinistra</span><select></select></label><label><span>In alto a destra</span><select></select></label><label><span>In basso a sinistra</span><select></select></label><label><span>In basso a destra</span><select></select></label></div></div>
       <div id="panelMore" hidden>
         <div class="kmrow"><span>Km parziali: <b id="panelKm">0,0</b></span><button class="btn soft sm" type="button" id="kmZero">Azzera</button></div>
+        <button class="linkrow" type="button" id="serviceLink"><svg><use href="#i-bell"/></svg><span><b>Avviso del tagliando in base ai km</b><small>Si imposta in Deadline</small></span><svg class="chev"><use href="#i-chev"/></svg></button>
         <p class="why" id="panelWhy"></p>
         <button class="btn pri block" type="button" id="panelAlways" style="margin-top:12px" hidden>Consenti la posizione sempre</button>
         <label class="toggle turnrow"><input type="checkbox" id="turnsOn"><span><b>Svolta grande</b><br><small>Prima di girare compare una freccia grande con metri e via, poi torna il tuo quadro. Se il TFT è collegato, Android Auto riparte per qualche secondo.</small></span></label>

@@ -438,7 +438,7 @@ class TftHome(private val a: AppCompatActivity, private val actions: Actions) {
 
         @JavascriptInterface fun mapNow() = ui { if (!TftMap.open("the rider asked")) toast("Prima collega il TFT.") }
 
-        /** «Il tuo quadro»: off, essenziale, viaggio, piega, cielo, su-misura. */
+        /** «Il tuo quadro»: off, essenziale, viaggio, piega, race, cielo, su-misura. */
         @JavascriptInterface fun panel(id: String) = ui {
             TftPanel.choose(a, id); push()
             if (TftPanel.face(a).needsPosition) askPosition()
@@ -463,6 +463,9 @@ class TftHome(private val a: AppCompatActivity, private val actions: Actions) {
 
         /** The notification has done its job: the page is showing the card. */
         @JavascriptInterface fun rideCardSeen() = ui { a.intent?.removeExtra(RideCard.EXTRA_OPEN) }
+
+        /** The service reminder by kilometres is set in Plancia's own Deadline. */
+        @JavascriptInterface fun service() = ui { TftLink.toPocket(a, "deadline") }
 
         @JavascriptInterface fun rideCardShare() = ui { RideCard.share(a) }
 

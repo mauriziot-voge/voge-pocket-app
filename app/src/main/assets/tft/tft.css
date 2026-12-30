@@ -197,9 +197,11 @@ pre.lic{white-space:pre-wrap;word-break:break-word;font:12px/1.5 ui-monospace,mo
 .cgrid select{width:100%;min-height:50px;padding:0 30px 0 12px;border-radius:14px;border:1.5px solid var(--line);background:var(--s2);color:var(--tx);font:600 14.5px/1.2 inherit;font-family:inherit;text-overflow:ellipsis;appearance:none;-webkit-appearance:none;background:var(--s2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%2396a49c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 13px center}
 .turnrow{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
 .giroimg{display:block;width:100%;max-width:320px;margin:16px auto 0;border-radius:18px;border:1px solid var(--line)}
+.faces b small{display:none}.faces button:last-child:nth-child(odd){grid-column:1/-1;display:flex;align-items:center;gap:16px;padding:6px;text-align:left}.faces button:last-child:nth-child(odd) img{width:calc(50% - 11px)}.faces button:last-child:nth-child(odd) b{margin:0}.faces button:last-child:nth-child(odd) small{display:block;margin-top:4px;font-size:12.5px;font-weight:500;color:var(--mu)}
 .faces .on{border-color:var(--ac);background:var(--ac-soft)}
 .kmrow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px;font-size:15px;color:var(--tx2)}
 .kmrow b{color:var(--tx)}
+.linkrow{display:flex;align-items:center;gap:12px;width:100%;margin-top:14px;padding:13px 14px;border-radius:16px;border:1px solid var(--line);background:var(--s2);color:var(--tx);text-align:left;font-family:inherit}.linkrow svg{flex:none;width:20px;height:20px;color:var(--ac)}.linkrow span{flex:1}.linkrow b{display:block;font-size:14.5px}.linkrow small{color:var(--tx2);font-size:12.5px}.linkrow .chev{width:16px;height:16px;color:var(--mu)}
 .hello{position:relative;margin-top:14px;aspect-ratio:1024/464;border-radius:16px;overflow:hidden;background:radial-gradient(60% 60% at 30% 62%,#34461a88,transparent 75%),linear-gradient(#0c161e,#0c160e)}
 .hello img{position:absolute;left:-21.500%;top:0;height:100%}
 .hello div{position:absolute;left:55%;right:4%;top:50%;transform:translateY(-56%);font-family:var(--display);font-weight:800;font-style:italic;line-height:.98;text-transform:uppercase;color:#fff}
