@@ -1,0 +1,135 @@
+10:40:01 [fake-aa] head unit server on 5277
+10:42:58 [fake-aa] the app connected
+10:42:58 [fake-aa] version request 000100010002
+10:42:58 [fake-aa] TLS ok: TLSv1.2 — auth complete
+10:42:58 [fake-aa] video asked by the app: resolution (1280, 720) margins [0] [140] dpi [160]
+10:42:58 [fake-aa] RESULT service discovery ok, head unit: ['Plancia', 'AA', '2024', 'vogepocket', 'Plancia', 'AA', '1', '0.1.0', 'Plancia']
+10:43:02 [fake-aa] microphone channel open
+10:43:02 [fake-aa] video focus GAIN
+10:43:02 [fake-aa] RESULT streaming 1280x720 test video, 240 frames in loop
+10:43:08 [fake-aa] RESULT key from the app: 65538 
+10:43:12 [fake-aa] sent 300 frames, acknowledged 165
+10:43:22 [fake-aa] sent 600 frames, acknowledged 197
+10:43:32 [fake-aa] sent 900 frames, acknowledged 229
+10:43:42 [fake-aa] sent 1200 frames, acknowledged 262
+10:43:52 [fake-aa] sent 1500 frames, acknowledged 294
+10:44:02 [fake-aa] sent 1800 frames, acknowledged 324
+10:44:12 [fake-aa] sent 2100 frames, acknowledged 355
+10:44:22 [fake-aa] sent 2400 frames, acknowledged 385
+10:44:32 [fake-aa] sent 2700 frames, acknowledged 416
+10:44:35 [fake-aa] RESULT new margins from the app: left 0, top 70, right 512, bottom 70 
+10:44:36 [fake-aa] RESULT key from the app: 65538 
+10:44:38 [fake-aa] RESULT laid out again in 768 x 580
+10:44:42 [fake-aa] sent 3000 frames, acknowledged 445
+10:44:52 [fake-aa] sent 3300 frames, acknowledged 474
+10:45:02 [fake-aa] sent 3600 frames, acknowledged 503
+10:45:29 [fake-aa] sent 3900 frames, acknowledged 585
+10:45:29 [fake-aa] sent 4200 frames, acknowledged 586
+10:45:32 [fake-aa] sent 4500 frames, acknowledged 594
+10:45:42 [fake-aa] sent 4800 frames, acknowledged 626
+10:45:52 [fake-aa] sent 5100 frames, acknowledged 657
+10:46:02 [fake-aa] sent 5400 frames, acknowledged 689
+10:46:12 [fake-aa] sent 5700 frames, acknowledged 722
+10:46:20 [fake-aa] RESULT new margins from the app: left 0, top 70, right 0, bottom 70 
+10:46:22 [fake-aa] sent 6000 frames, acknowledged 754
+10:46:23 [fake-aa] RESULT laid out again in 1280 x 580
+10:46:32 [fake-aa] sent 6300 frames, acknowledged 786
+10:46:40 [fake-aa] RESULT new margins from the app: left 0, top 70, right 512, bottom 70 
+10:46:41 [fake-aa] RESULT key from the app: 65538 
+10:46:42 [fake-aa] sent 6600 frames, acknowledged 816
+10:46:43 [fake-aa] RESULT laid out again in 768 x 580
+10:46:52 [fake-aa] sent 6900 frames, acknowledged 848
+10:47:02 [fake-aa] sent 7200 frames, acknowledged 875
+10:47:12 [fake-aa] sent 7500 frames, acknowledged 904
+10:47:14 [fake-aa] RESULT new margins from the app: left 0, top 70, right 0, bottom 70 
+10:47:19 [fake-aa] RESULT laid out again in 1280 x 580
+10:47:22 [fake-aa] sent 7800 frames, acknowledged 934
+10:47:27 [fake-aa] RESULT new margins from the app: left 0, top 70, right 512, bottom 70 
+10:47:28 [fake-aa] RESULT key from the app: 65538 
+10:47:30 [fake-aa] RESULT laid out again in 768 x 580
+10:47:32 [fake-aa] sent 8100 frames, acknowledged 965
+10:47:39 [fake-aa] RESULT new margins from the app: left 0, top 70, right 0, bottom 70 
+10:48:24 [fake-aa] RESULT new margins from the app: left 0, top 70, right 512, bottom 70 
+10:48:25 [fake-aa] RESULT key from the app: 65538 
+10:48:34 [fake-aa] RESULT laid out again in 1280 x 580
+10:48:34 [fake-aa] RESULT laid out again in 768 x 580
+10:48:34 [fake-aa] sent 8400 frames, acknowledged 1157
+10:48:34 [fake-aa] sent 8700 frames, acknowledged 1157
+10:48:34 [fake-aa] sent 9000 frames, acknowledged 1157
+10:48:34 [fake-aa] sent 9300 frames, acknowledged 1157
+10:48:34 [fake-aa] sent 9600 frames, acknowledged 1157
+10:48:38 [fake-aa] RESULT new margins from the app: left 0, top 70, right 0, bottom 70 
+10:48:55 [fake-aa] RESULT new margins from the app: left 0, top 70, right 512, bottom 70 
+10:48:57 [fake-aa] RESULT key from the app: 65538 
+10:49:24 [fake-aa] RESULT new margins from the app: left 0, top 70, right 0, bottom 70 
+10:50:10 [fake-aa] session over: ConnectionError closed by the app
+Exception in thread Thread-9 (redo):
+Exception in thread Thread-10 (redo):
+Exception in thread Thread-11 (redo):
+Traceback (most recent call last):
+  File "/usr/lib/python3.14/threading.py", line 1082, in _bootstrap_inner
+    self._context.run(self.run)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "/usr/lib/python3.14/threading.py", line 1024, in run
+    self._target(*self._args, **self._kwargs)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/voge-pocket-app/voge-pocket-app/scripts/fake_android_auto.py", line 221, in redo
+    self.send(CH_VIDEO, 0x800A, body)
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/voge-pocket-app/voge-pocket-app/scripts/fake_android_auto.py", line 144, in send
+    self.tls.write(msg); self.send_raw(ch, 0x0B if ch else (0x0B if typ >= 0x20 or typ != 7 else 0x0F), self.tx.read())
+                         ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/voge-pocket-app/voge-pocket-app/scripts/fake_android_auto.py", line 138, in send_raw
+    self.s.sendall(struct.pack(">BBH", ch, fl, len(body)) + (struct.pack(">I", total) if total is not None else b"") + body)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+OSError: [Errno 9] Bad file descriptor
+Traceback (most recent call last):
+  File "/usr/lib/python3.14/threading.py", line 1082, in _bootstrap_inner
+    self._context.run(self.run)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+Traceback (most recent call last):
+  File "/usr/lib/python3.14/threading.py", line 1082, in _bootstrap_inner
+    self._context.run(self.run)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "/usr/lib/python3.14/threading.py", line 1024, in run
+    self._target(*self._args, **self._kwargs)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/voge-pocket-app/voge-pocket-app/scripts/fake_android_auto.py", line 221, in redo
+    self.send(CH_VIDEO, 0x800A, body)
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/voge-pocket-app/voge-pocket-app/scripts/fake_android_auto.py", line 144, in send
+    self.tls.write(msg); self.send_raw(ch, 0x0B if ch else (0x0B if typ >= 0x20 or typ != 7 else 0x0F), self.tx.read())
+                         ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/voge-pocket-app/voge-pocket-app/scripts/fake_android_auto.py", line 138, in send_raw
+    self.s.sendall(struct.pack(">BBH", ch, fl, len(body)) + (struct.pack(">I", total) if total is not None else b"") + body)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/threading.py", line 1024, in run
+    self._target(*self._args, **self._kwargs)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/voge-pocket-app/voge-pocket-app/scripts/fake_android_auto.py", line 221, in redo
+    self.send(CH_VIDEO, 0x800A, body)
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/voge-pocket-app/voge-pocket-app/scripts/fake_android_auto.py", line 144, in send
+    self.tls.write(msg); self.send_raw(ch, 0x0B if ch else (0x0B if typ >= 0x20 or typ != 7 else 0x0F), self.tx.read())
+                         ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/voge-pocket-app/voge-pocket-app/scripts/fake_android_auto.py", line 138, in send_raw
+    self.s.sendall(struct.pack(">BBH", ch, fl, len(body)) + (struct.pack(">I", total) if total is not None else b"") + body)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+OSError: [Errno 9] Bad file descriptor
+OSError: [Errno 9] Bad file descriptor
+10:50:13 [fake-aa] the app connected
+10:50:13 [fake-aa] version request 000100010002
+10:50:13 [fake-aa] TLS ok: TLSv1.2 — auth complete
+10:50:13 [fake-aa] video asked by the app: resolution (1280, 720) margins [0] [140] dpi [232]
+10:50:13 [fake-aa] RESULT service discovery ok, head unit: ['Plancia', 'AA', '2024', 'vogepocket', 'Plancia', 'AA', '1', '0.1.0', 'Plancia']
+10:50:17 [fake-aa] microphone channel open
+10:50:17 [fake-aa] video focus GAIN
+10:50:17 [fake-aa] RESULT streaming 1280x720 test video, 240 frames in loop
+10:50:23 [fake-aa] RESULT key from the app: 65538 
+10:50:27 [fake-aa] sent 300 frames, acknowledged 299
+10:50:37 [fake-aa] sent 600 frames, acknowledged 599
+10:50:47 [fake-aa] sent 900 frames, acknowledged 899
+10:50:57 [fake-aa] sent 1200 frames, acknowledged 1199
+10:51:07 [fake-aa] sent 1500 frames, acknowledged 1499
+10:51:17 [fake-aa] sent 1800 frames, acknowledged 1799
+10:51:27 [fake-aa] sent 2100 frames, acknowledged 2099
