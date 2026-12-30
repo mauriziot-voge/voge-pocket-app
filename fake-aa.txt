@@ -1,0 +1,228 @@
+10:40:57 [fake-aa] head unit server on 5277
+10:43:43 [fake-aa] the app connected
+10:43:43 [fake-aa] version request 000100010002
+10:43:43 [fake-aa] TLS ok: TLSv1.2 — auth complete
+10:43:43 [fake-aa] video asked by the app: resolution (1280, 720) margins [0] [140] dpi [160]
+10:43:43 [fake-aa] RESULT service discovery ok, head unit: ['Plancia', 'AA', '2024', 'vogepocket', 'Plancia', 'AA', '1', '0.1.0', 'Plancia']
+10:43:47 [fake-aa] microphone channel open
+10:43:47 [fake-aa] video focus GAIN
+10:43:47 [fake-aa] RESULT streaming 1280x720 test video, 240 frames in loop
+10:43:54 [fake-aa] RESULT key from the app: 65538 
+10:43:57 [fake-aa] sent 300 frames, acknowledged 299
+10:44:07 [fake-aa] sent 600 frames, acknowledged 599
+10:44:17 [fake-aa] sent 900 frames, acknowledged 899
+10:44:27 [fake-aa] sent 1200 frames, acknowledged 1199
+10:44:37 [fake-aa] sent 1500 frames, acknowledged 1499
+10:44:47 [fake-aa] sent 1800 frames, acknowledged 1798
+10:44:57 [fake-aa] sent 2100 frames, acknowledged 2099
+10:45:07 [fake-aa] sent 2400 frames, acknowledged 2399
+10:45:17 [fake-aa] sent 2700 frames, acknowledged 2699
+10:45:27 [fake-aa] sent 3000 frames, acknowledged 2998
+10:45:37 [fake-aa] sent 3300 frames, acknowledged 3299
+10:45:47 [fake-aa] sent 3600 frames, acknowledged 3599
+10:45:57 [fake-aa] sent 3900 frames, acknowledged 3899
+10:46:07 [fake-aa] sent 4200 frames, acknowledged 4197
+10:46:17 [fake-aa] sent 4500 frames, acknowledged 4499
+10:46:27 [fake-aa] sent 4800 frames, acknowledged 4799
+10:46:37 [fake-aa] sent 5100 frames, acknowledged 5099
+10:46:47 [fake-aa] sent 5400 frames, acknowledged 5399
+10:46:57 [fake-aa] sent 5700 frames, acknowledged 5699
+10:47:07 [fake-aa] sent 6000 frames, acknowledged 5999
+10:47:17 [fake-aa] sent 6300 frames, acknowledged 6299
+10:47:18 [fake-aa] RESULT new margins from the app: left 0, top 70, right 512, bottom 70 
+10:47:19 [fake-aa] RESULT key from the app: 65538 
+10:47:21 [fake-aa] RESULT laid out again in 768 x 580
+10:47:27 [fake-aa] sent 6600 frames, acknowledged 6599
+10:47:37 [fake-aa] sent 6900 frames, acknowledged 6899
+10:47:47 [fake-aa] sent 7200 frames, acknowledged 7199
+10:47:57 [fake-aa] sent 7500 frames, acknowledged 7499
+10:48:07 [fake-aa] sent 7800 frames, acknowledged 7799
+10:48:17 [fake-aa] sent 8100 frames, acknowledged 8099
+10:48:27 [fake-aa] sent 8400 frames, acknowledged 8398
+10:48:37 [fake-aa] sent 8700 frames, acknowledged 8698
+10:48:47 [fake-aa] sent 9000 frames, acknowledged 8999
+10:48:57 [fake-aa] sent 9300 frames, acknowledged 9299
+10:49:07 [fake-aa] sent 9600 frames, acknowledged 9599
+10:49:17 [fake-aa] sent 9900 frames, acknowledged 9899
+10:49:27 [fake-aa] sent 10200 frames, acknowledged 10199
+10:49:37 [fake-aa] sent 10500 frames, acknowledged 10499
+10:49:47 [fake-aa] sent 10800 frames, acknowledged 10798
+10:49:57 [fake-aa] sent 11100 frames, acknowledged 11099
+10:50:07 [fake-aa] sent 11400 frames, acknowledged 11398
+10:50:17 [fake-aa] sent 11700 frames, acknowledged 11698
+10:50:27 [fake-aa] sent 12000 frames, acknowledged 11999
+10:50:37 [fake-aa] sent 12300 frames, acknowledged 12299
+10:50:47 [fake-aa] sent 12600 frames, acknowledged 12599
+10:50:57 [fake-aa] sent 12900 frames, acknowledged 12897
+10:51:07 [fake-aa] sent 13200 frames, acknowledged 13199
+10:51:17 [fake-aa] sent 13500 frames, acknowledged 13499
+10:51:27 [fake-aa] sent 13800 frames, acknowledged 13799
+10:51:37 [fake-aa] sent 14100 frames, acknowledged 14099
+10:51:47 [fake-aa] sent 14400 frames, acknowledged 14399
+10:51:57 [fake-aa] sent 14700 frames, acknowledged 14699
+10:52:07 [fake-aa] sent 15000 frames, acknowledged 14999
+10:52:17 [fake-aa] sent 15300 frames, acknowledged 15299
+10:52:27 [fake-aa] sent 15600 frames, acknowledged 15598
+10:52:37 [fake-aa] sent 15900 frames, acknowledged 15899
+10:52:47 [fake-aa] sent 16200 frames, acknowledged 16198
+10:52:57 [fake-aa] sent 16500 frames, acknowledged 16499
+10:53:07 [fake-aa] sent 16800 frames, acknowledged 16799
+10:53:17 [fake-aa] sent 17100 frames, acknowledged 17099
+10:53:27 [fake-aa] sent 17400 frames, acknowledged 17399
+10:53:35 [fake-aa] session over: ConnectionError closed by the app
+10:53:39 [fake-aa] the app connected
+10:53:39 [fake-aa] version request 000100010002
+10:53:39 [fake-aa] TLS ok: TLSv1.2 — auth complete
+10:53:39 [fake-aa] video asked by the app: resolution (1280, 720) margins [0] [140] dpi [160]
+10:53:39 [fake-aa] RESULT service discovery ok, head unit: ['Plancia', 'AA', '2024', 'vogepocket', 'Plancia', 'AA', '1', '0.1.0', 'Plancia']
+10:53:42 [fake-aa] RESULT the app asks for the next turn
+10:53:42 [fake-aa] microphone channel open
+10:53:42 [fake-aa] video focus GAIN
+10:53:42 [fake-aa] RESULT streaming 1280x720 test video, 240 frames in loop
+10:53:45 [fake-aa] guide: Lungomare
+10:53:46 [fake-aa] RESULT new margins from the app: left 0, top 70, right 512, bottom 70 
+10:53:49 [fake-aa] RESULT key from the app: 65538 
+10:53:50 [fake-aa] RESULT laid out again in 768 x 580
+10:53:52 [fake-aa] sent 300 frames, acknowledged 299
+10:54:02 [fake-aa] sent 600 frames, acknowledged 599
+10:54:10 [fake-aa] guide: Via Napoli
+10:54:12 [fake-aa] sent 900 frames, acknowledged 899
+10:54:22 [fake-aa] sent 1200 frames, acknowledged 1199
+10:54:32 [fake-aa] sent 1500 frames, acknowledged 1499
+10:54:35 [fake-aa] guide: SS16 Adriatica
+10:54:42 [fake-aa] sent 1800 frames, acknowledged 1799
+10:54:52 [fake-aa] sent 2100 frames, acknowledged 2099
+10:55:00 [fake-aa] guide: Casa
+10:55:02 [fake-aa] sent 2400 frames, acknowledged 2399
+10:55:12 [fake-aa] sent 2700 frames, acknowledged 2699
+10:55:22 [fake-aa] sent 3000 frames, acknowledged 2999
+10:55:25 [fake-aa] guide: Lungomare
+10:55:32 [fake-aa] sent 3300 frames, acknowledged 3299
+10:55:42 [fake-aa] sent 3600 frames, acknowledged 3599
+10:55:50 [fake-aa] guide: Via Napoli
+10:55:52 [fake-aa] sent 3900 frames, acknowledged 3899
+10:56:02 [fake-aa] sent 4200 frames, acknowledged 4199
+10:56:12 [fake-aa] sent 4500 frames, acknowledged 4499
+10:56:15 [fake-aa] guide: SS16 Adriatica
+10:56:22 [fake-aa] sent 4800 frames, acknowledged 4798
+10:56:32 [fake-aa] sent 5100 frames, acknowledged 5099
+10:56:40 [fake-aa] guide: Casa
+10:56:42 [fake-aa] sent 5400 frames, acknowledged 5399
+10:56:52 [fake-aa] sent 5700 frames, acknowledged 5699
+10:57:02 [fake-aa] sent 6000 frames, acknowledged 5999
+10:57:06 [fake-aa] guide: Lungomare
+10:57:12 [fake-aa] sent 6300 frames, acknowledged 6298
+10:57:22 [fake-aa] sent 6600 frames, acknowledged 6599
+10:57:29 [fake-aa] RESULT key from the app: 65538 
+10:57:31 [fake-aa] guide: Via Napoli
+10:57:32 [fake-aa] sent 6900 frames, acknowledged 6899
+10:57:42 [fake-aa] sent 7200 frames, acknowledged 7198
+10:57:52 [fake-aa] sent 7500 frames, acknowledged 7498
+10:57:56 [fake-aa] guide: SS16 Adriatica
+10:58:02 [fake-aa] sent 7800 frames, acknowledged 7799
+10:58:12 [fake-aa] sent 8100 frames, acknowledged 8099
+10:58:21 [fake-aa] guide: Casa
+10:58:22 [fake-aa] sent 8400 frames, acknowledged 8399
+10:58:32 [fake-aa] sent 8700 frames, acknowledged 8699
+10:58:42 [fake-aa] sent 9000 frames, acknowledged 8999
+10:58:46 [fake-aa] guide: Lungomare
+10:58:52 [fake-aa] sent 9300 frames, acknowledged 9299
+10:59:02 [fake-aa] sent 9600 frames, acknowledged 9599
+10:59:11 [fake-aa] guide: Via Napoli
+10:59:12 [fake-aa] sent 9900 frames, acknowledged 9899
+10:59:22 [fake-aa] sent 10200 frames, acknowledged 10199
+10:59:32 [fake-aa] sent 10500 frames, acknowledged 10499
+10:59:36 [fake-aa] guide: SS16 Adriatica
+10:59:42 [fake-aa] sent 10800 frames, acknowledged 10799
+10:59:52 [fake-aa] sent 11100 frames, acknowledged 11098
+11:00:01 [fake-aa] guide: Casa
+11:00:02 [fake-aa] sent 11400 frames, acknowledged 11399
+11:00:12 [fake-aa] sent 11700 frames, acknowledged 11699
+11:00:22 [fake-aa] sent 12000 frames, acknowledged 11996
+11:00:26 [fake-aa] guide: Lungomare
+11:00:32 [fake-aa] sent 12300 frames, acknowledged 12299
+11:00:42 [fake-aa] sent 12600 frames, acknowledged 12598
+11:00:51 [fake-aa] guide: Via Napoli
+11:00:52 [fake-aa] sent 12900 frames, acknowledged 12899
+11:00:54 [fake-aa] RESULT new margins from the app: left 0, top 70, right 0, bottom 70 
+11:00:59 [fake-aa] RESULT laid out again in 1280 x 580
+11:01:02 [fake-aa] sent 13200 frames, acknowledged 13199
+11:01:12 [fake-aa] sent 13500 frames, acknowledged 13499
+11:01:16 [fake-aa] guide: SS16 Adriatica
+11:01:20 [fake-aa] RESULT new margins from the app: left 0, top 70, right 512, bottom 70 
+11:01:21 [fake-aa] RESULT key from the app: 65538 
+11:01:22 [fake-aa] sent 13800 frames, acknowledged 13799
+11:01:23 [fake-aa] RESULT laid out again in 768 x 580
+11:01:32 [fake-aa] sent 14100 frames, acknowledged 14099
+11:01:41 [fake-aa] guide: Casa
+11:01:42 [fake-aa] sent 14400 frames, acknowledged 14399
+11:01:45 [fake-aa] RESULT key from the app: 65538 
+11:01:52 [fake-aa] sent 14700 frames, acknowledged 14699
+11:02:02 [fake-aa] sent 15000 frames, acknowledged 14999
+11:02:06 [fake-aa] guide: Lungomare
+11:02:12 [fake-aa] sent 15300 frames, acknowledged 15299
+11:02:22 [fake-aa] sent 15600 frames, acknowledged 15599
+11:02:31 [fake-aa] guide: Via Napoli
+11:02:32 [fake-aa] sent 15900 frames, acknowledged 15899
+11:02:42 [fake-aa] sent 16200 frames, acknowledged 16199
+11:02:52 [fake-aa] sent 16500 frames, acknowledged 16499
+11:02:56 [fake-aa] guide: SS16 Adriatica
+11:03:02 [fake-aa] sent 16800 frames, acknowledged 16799
+11:03:12 [fake-aa] sent 17100 frames, acknowledged 17099
+11:03:21 [fake-aa] guide: Casa
+11:03:22 [fake-aa] sent 17400 frames, acknowledged 17399
+11:03:32 [fake-aa] sent 17700 frames, acknowledged 17699
+11:03:42 [fake-aa] sent 18000 frames, acknowledged 17999
+11:03:46 [fake-aa] guide: Lungomare
+11:03:52 [fake-aa] sent 18300 frames, acknowledged 18299
+11:04:02 [fake-aa] sent 18600 frames, acknowledged 18599
+11:04:11 [fake-aa] guide: Via Napoli
+11:04:12 [fake-aa] sent 18900 frames, acknowledged 18899
+11:04:22 [fake-aa] sent 19200 frames, acknowledged 19199
+11:04:32 [fake-aa] sent 19500 frames, acknowledged 19498
+11:04:36 [fake-aa] guide: SS16 Adriatica
+11:04:42 [fake-aa] sent 19800 frames, acknowledged 19799
+11:04:52 [fake-aa] sent 20100 frames, acknowledged 20099
+11:05:01 [fake-aa] guide: Casa
+11:05:02 [fake-aa] sent 20400 frames, acknowledged 20399
+11:05:12 [fake-aa] sent 20700 frames, acknowledged 20699
+11:05:22 [fake-aa] sent 21000 frames, acknowledged 20999
+11:05:26 [fake-aa] guide: Lungomare
+11:05:32 [fake-aa] sent 21300 frames, acknowledged 21299
+11:05:42 [fake-aa] sent 21600 frames, acknowledged 21599
+11:05:51 [fake-aa] guide: Via Napoli
+11:05:52 [fake-aa] sent 21900 frames, acknowledged 21899
+11:06:02 [fake-aa] sent 22200 frames, acknowledged 22198
+11:06:12 [fake-aa] RESULT new margins from the app: left 0, top 70, right 0, bottom 70 
+11:06:12 [fake-aa] sent 22500 frames, acknowledged 22499
+11:06:16 [fake-aa] guide: SS16 Adriatica
+11:06:16 [fake-aa] RESULT laid out again in 1280 x 580
+11:06:22 [fake-aa] sent 22800 frames, acknowledged 22799
+11:06:32 [fake-aa] sent 23100 frames, acknowledged 23099
+11:06:41 [fake-aa] guide: Casa
+11:06:42 [fake-aa] sent 23400 frames, acknowledged 23399
+11:06:52 [fake-aa] sent 23700 frames, acknowledged 23699
+11:07:02 [fake-aa] sent 24000 frames, acknowledged 23999
+11:07:06 [fake-aa] guide: Lungomare
+11:07:12 [fake-aa] sent 24300 frames, acknowledged 24299
+11:07:22 [fake-aa] sent 24600 frames, acknowledged 24599
+11:07:31 [fake-aa] guide: Via Napoli
+11:07:32 [fake-aa] sent 24900 frames, acknowledged 24899
+11:07:42 [fake-aa] sent 25200 frames, acknowledged 25199
+11:07:52 [fake-aa] sent 25500 frames, acknowledged 25499
+11:07:56 [fake-aa] guide: SS16 Adriatica
+11:08:02 [fake-aa] sent 25800 frames, acknowledged 25799
+11:08:12 [fake-aa] sent 26100 frames, acknowledged 26099
+11:08:21 [fake-aa] guide: Casa
+11:08:22 [fake-aa] sent 26400 frames, acknowledged 26399
+11:08:32 [fake-aa] sent 26700 frames, acknowledged 26699
+11:08:42 [fake-aa] sent 27000 frames, acknowledged 26999
+11:08:46 [fake-aa] guide: Lungomare
+11:08:52 [fake-aa] sent 27300 frames, acknowledged 27299
+11:09:02 [fake-aa] sent 27600 frames, acknowledged 27599
+11:09:11 [fake-aa] guide: Via Napoli
+11:09:12 [fake-aa] sent 27900 frames, acknowledged 27899
+11:09:22 [fake-aa] sent 28200 frames, acknowledged 28199
+11:09:32 [fake-aa] sent 28500 frames, acknowledged 28499
+11:09:36 [fake-aa] guide: SS16 Adriatica
+11:09:37 [fake-aa] session over: ConnectionError closed by the app

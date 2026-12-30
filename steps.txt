@@ -1,0 +1,497 @@
+=== 10:40:57 simulators
+=== 10:41:22 install
+
+Install command complete in 2869 ms
+phone ip 10.0.2.16
+=== 10:42:36 connect: the greeting without a name
+tapped 'Inizia' at 540 2219
+tapped 'Android Auto sul TFT' at 542 902
+tapped 'Torna alla schermata' at 542 2192
+tapped 'Collega al TFT' at 540 1076
+tft-01-solo-mappa 24840 bytes · video 1264373
+=== 10:44:26 the card of the ride, switched on at once
+tapped 'Prepara la cartolina' at 434 1267
+tapped 'Non ora' at 597 1576
+=== 10:45:02 the name, and the greeting again
+tapped 'Il tuo nome sul TFT' at 253 1273
+tapped 'Guardala adesso' at 540 1667
+=== 10:47:10 the three screens
+tapped 'Essenziale' at 772 1420
+tft-04-essenziale 48933 bytes · video 7658423
+tapped 'Viaggio' at 309 1756
+tft-05-viaggio 49957 bytes · video 8366572
+tft-05b-viaggio-dopo 50516 bytes · video 9600553
+tapped 'Piega' at 772 1756
+tft-06-piega 51646 bytes · video 10205570
+tft-06b-piega-sinistra 56452 bytes · video 10567262
+tft-06c-piega-destra 55109 bytes · video 10947563
+tapped 'Race' at 309 1364
+tft-06c2-race 51419 bytes · video 12593062
+11:44:55.331  OpenCfMoto: [METER] counting from 0.0 km (position true, always allowed false)
+11:47:17.348  OpenCfMoto: [PANEL] screen: essenziale
+11:47:17.351  OpenCfMoto: [PANEL] column on (2 looks a second)
+11:47:30.028  OpenCfMoto: [PANEL] screen: viaggio
+11:47:30.030  OpenCfMoto: [PANEL] column on (2 looks a second)
+11:48:09.618  OpenCfMoto: [PANEL] screen: piega
+11:48:09.624  OpenCfMoto: [PANEL] column on (8 looks a second)
+=== 10:49:20 the service by kilometres, from the TFT page: 505 km to go
+tapped 'Avviso del tagliando in base ai km' at 540 1899
+tapped 'Imposta l'avviso' at 540 1706
+tapped 'Km che segna adesso lo scooter' at 321 1706
+tapped 'Prossimo tagliando a km' at 254 1937
+tapped 'Attiva' at 794 2218
+tapped 'Non ora' at 622 1574
+tapped 'Home' at 115 2239
+tapped 'Android Auto sul TFT' at 542 902
+=== 10:51:11 the next hours, and the four boxes
+tapped 'Cielo' at 772 1422
+tft-06d-cielo 60130 bytes · video 21116307
+tapped 'Su misura' at 540 1512
+tft-06e-misura 48130 bytes · video 22800394
+tapped 'Altitudine' at 309 1909
+tapped 'Pioggia' at 540 1574
+tft-06h-misura-pioggia 48206 bytes · video 24470198
+11:47:30.422  OpenCfMoto: [SKY] 15°, next hours 16° 0%, 16° 0%, 17° 0%
+11:52:58.316  OpenCfMoto: [PANEL] boxes: ora km pioggia tramonto
+=== 10:53:04 the big turn: Android Auto starts again and gives directions
+tapped 'Svolta grande' at 381 1478
+tft-06i-svolta-1 45407 bytes · video 28688453
+tft-06i-svolta-2 50156 bytes · video 29185991
+tft-06i-svolta-3 50447 bytes · video 29555907
+tft-06i-svolta-4 39979 bytes · video 29941517
+tft-06i-svolta-5 50874 bytes · video 30501523
+tft-06i-svolta-6 39246 bytes · video 30880893
+tft-06i-svolta-7 49435 bytes · video 31270899
+tft-06i-svolta-8 50023 bytes · video 31763992
+tft-06i-svolta-9 39689 bytes · video 32144881
+tft-06i-svolta-10 50102 bytes · video 32617755
+tft-06i-svolta-11 50194 bytes · video 32988239
+tft-06i-svolta-12 45173 bytes · video 33496282
+tft-06i-svolta-13 49762 bytes · video 33945960
+tft-06i-svolta-14 40641 bytes · video 34393094
+11:55:50.159  OpenCfMoto: [NAV] next: ROUNDABOUT exit 3 (street known)
+11:55:54.171  OpenCfMoto: [NAV] arrow feed: ROUNDABOUT 500 m
+11:56:00.165  OpenCfMoto: [NAV] arrow feed: ROUNDABOUT 350 m
+11:56:05.168  OpenCfMoto: [NAV] arrow feed: ROUNDABOUT 225 m
+11:56:10.173  OpenCfMoto: [NAV] arrow feed: ROUNDABOUT 100 m
+11:56:15.172  OpenCfMoto: [NAV] next: SLIGHT_RIGHT (street known)
+11:56:15.214  OpenCfMoto: [NAV] arrow feed: SLIGHT_RIGHT 600 m
+11:56:21.173  OpenCfMoto: [NAV] arrow feed: SLIGHT_RIGHT 450 m
+11:56:26.176  OpenCfMoto: [NAV] arrow feed: SLIGHT_RIGHT 325 m
+11:56:31.184  OpenCfMoto: [NAV] arrow feed: SLIGHT_RIGHT 200 m
+11:56:37.179  OpenCfMoto: [NAV] arrow feed: SLIGHT_RIGHT 50 m
+11:56:40.180  OpenCfMoto: [NAV] next: DESTINATION (street known)
+=== 10:56:41 the dashcam takes its place, and gives it back
+tapped 'Essenziale' at 772 1378
+tapped 'Attiva la dashcam' at 540 1648
+tapped 'Non chiedermelo' at 109 2082
+tapped 'Ho capito' at 738 2218
+tft-07-dashcam 56199 bytes · video 37503960
+tapped 'Viaggio' at 309 1318
+tft-07b-dashcam-viaggio 54339 bytes · video 39340893
+tapped 'Race' at 309 1520
+tft-07c-dashcam-race 52154 bytes · video 41005368
+tft-07d-dashcam-svolta-1 51946 bytes · video 41005368
+tft-07d-dashcam-svolta-2 51817 bytes · video 41501631
+tft-07d-dashcam-svolta-3 53866 bytes · video 41874521
+tft-07d-dashcam-svolta-4 52036 bytes · video 42345149
+tft-07d-dashcam-svolta-5 52020 bytes · video 42723326
+tft-07d-dashcam-svolta-6 56765 bytes · video 43097415
+tapped 'Solo mappa' at 309 1677
+tft-07e-dashcam-senza-quadro 56588 bytes · video 45049620
+tapped 'Essenziale' at 772 1491
+tapped 'Posteriore' at 540 1399
+tft-08-dashcam-intera 29604 bytes · video 47537632
+tapped 'Mappa' at 847 1836
+tft-09-quadro-di-nuovo 50146 bytes · video 48376324
+tapped 'Mappa e retro' at 540 1679
+tft-10-dashcam-di-nuovo 54111 bytes · video 49937877
+=== 11:01:59 pictures with pieces missing, 20 s
+tft-11-pezzi-mancanti 58513 bytes · video 51050972
+12:01:44.496  OpenCfMoto: [CAM] picture 640x360
+12:01:54.296  OpenCfMoto: [CAM] 10 s: fed 121, shown 120, dropped 0 (12 fps) · torn 0 · Wi-Fi ?
+12:02:04.317  OpenCfMoto: [CAM] 10 s: fed 111, shown 111, dropped 0 (11 fps) · torn 9 · Wi-Fi ?
+12:02:14.392  OpenCfMoto: [CAM] 10 s: fed 106, shown 99, dropped 0 (9 fps) · torn 24 · Wi-Fi ?
+12:02:24.459  OpenCfMoto: [CAM] 10 s: fed 113, shown 113, dropped 0 (11 fps) · torn 32 · Wi-Fi ?
+=== 11:02:32 data with nothing to see in them, 12 s: it must start again by itself
+tft-12-vuote 47287 bytes · video 52340707
+tft-12b-ripartita 56762 bytes · video 52948168
+11:57:28.048  OpenCfMoto: [CAM] first keyframe from the DVR
+12:00:54.402  OpenCfMoto: [CAM] first keyframe from the DVR
+12:01:44.322  OpenCfMoto: [CAM] first keyframe from the DVR
+12:02:35.209  OpenCfMoto: [CAM] stream lost after 51s: IllegalStateException data arrive but the picture has stood still for 3 s
+12:02:36.819  OpenCfMoto: [CAM] first keyframe from the DVR
+12:02:42.877  OpenCfMoto: [CAM] stream lost after 7s: IllegalStateException data arrive but the picture has stood still for 6 s
+12:02:46.974  OpenCfMoto: [CAM] first keyframe from the DVR
+tapped 'Spegni la dashcam' at 540 1650
+tft-13-quadro 51657 bytes · video 54400169
+=== 11:03:26 the card of the ride
+tapped 'Manda la cartolina' at 540 1517
+total 136
+drwx--S--- 2 u0_a216 u0_a216_cache   4096 2026-12-30 12:04 .
+drwxrws--x 4 u0_a216 u0_a216_cache   4096 2026-12-30 12:04 ..
+-rw------- 1 u0_a216 u0_a216_cache 116695 2026-12-30 12:04 Plancia_giro.png
+12:04:12.206  OpenCfMoto: [GIRO] card shared
+=== 11:04:27 the kilometres, and back to zero
+tapped 'Azzera' at 893 1507
+tft-14-azzerati 50495 bytes · video 57848216
+=== 11:04:44 the link drops and comes back: no second greeting, the screen is there again
+=== 11:05:46 only the map again
+tapped 'Solo mappa' at 309 1861
+=== 11:06:20 the scooter goes off: the card is ready
+11:53:34.974  OpenCfMoto: [METER] stopped at 7.7 km
+11:53:45.923  OpenCfMoto: [METER] counting from 7.7 km (position true, always allowed false)
+12:04:12.206  OpenCfMoto: [GIRO] card shared
+12:04:28.131  OpenCfMoto: [GIRO] card off, its line deleted
+12:04:38.459  OpenCfMoto: [METER] back to zero: the rider asked
+12:09:36.684  OpenCfMoto: [METER] stopped at 4.5 km
+                android.title=String (Tagliando: mancano circa 488 km)
+                android.text=String (Previsto a 6.000 km. Controlla quanti ne segna lo scooter e apri Deadline.)
+                android.bigText=String (Previsto a 6.000 km. Controlla quanti ne segna lo scooter e apri Deadline.)
+tapped 'Torna a Plancia' at 81 207
+tapped 'Garage' at 753 2239
+tapped 'Home' at 115 2240
+NOT ON THE PAGE 'Le tue scadenze'
+NOT FOUND 'Le tue scadenze'
+11:43:49.746  OpenCfMoto: [CARD] moving 1024x464 card for 4600 ms
+11:43:53.407  OpenCfMoto: [MAP] asking Android Auto for the map alone (the TFT is connected)
+11:43:54.568  OpenCfMoto: [CARD] done, 40 pictures — back to Android Auto
+11:44:55.323  OpenCfMoto: [GIRO] card on
+11:44:55.331  OpenCfMoto: [METER] counting from 0.0 km (position true, always allowed false)
+11:47:00.467  OpenCfMoto: [CARD] moving 1024x464 card for 4600 ms
+11:47:05.104  OpenCfMoto: [CARD] done, 91 pictures — back to Android Auto
+11:47:17.348  OpenCfMoto: [PANEL] screen: essenziale
+11:47:17.351  OpenCfMoto: [PANEL] column on (2 looks a second)
+11:47:17.356  OpenCfMoto: [SPLIT] Android Auto keeps 768x580 of its picture (right margin +512)
+11:47:18.558  OpenCfMoto: [MAP] asking Android Auto for the map alone (the column is there)
+11:47:30.028  OpenCfMoto: [PANEL] screen: viaggio
+11:47:30.030  OpenCfMoto: [PANEL] column on (2 looks a second)
+11:47:30.420  OpenCfMoto: [CARD] weather cached: 15° code=0 rain≤3h=0% tomorrow8=0%
+11:47:30.422  OpenCfMoto: [SKY] 15°, next hours 16° 0%, 16° 0%, 17° 0%
+11:48:09.618  OpenCfMoto: [PANEL] screen: piega
+11:48:09.624  OpenCfMoto: [PANEL] column on (8 looks a second)
+11:50:16.027  OpenCfMoto: [PANEL] column on (8 looks a second)
+11:51:37.319  OpenCfMoto: [PANEL] screen: cielo
+11:51:37.323  OpenCfMoto: [PANEL] column on (2 looks a second)
+11:52:19.106  OpenCfMoto: [PANEL] screen: su-misura
+11:52:19.109  OpenCfMoto: [PANEL] column on (2 looks a second)
+11:52:58.316  OpenCfMoto: [PANEL] boxes: ora km pioggia tramonto
+11:53:05.238  OpenCfMoto: [PANEL] screen: viaggio
+11:53:05.320  OpenCfMoto: [PANEL] column on (2 looks a second)
+11:53:34.934  OpenCfMoto: [NAV] next-turn arrow ON: advertising the navigation-status service
+11:53:34.936  OpenCfMoto: [PANEL] big turn: true
+11:53:34.974  OpenCfMoto: [METER] stopped at 7.7 km
+11:53:42.096  OpenCfMoto: [NAV] Android Auto opened the navigation-status channel
+11:53:44.854  OpenCfMoto: [CARD] moving 1024x464 card for 4600 ms
+11:53:45.095  OpenCfMoto: [NAV] first message type 32771
+11:53:45.096  OpenCfMoto: [NAV] guidance active
+11:53:45.096  OpenCfMoto: [NAV] first message type 32772
+11:53:45.097  OpenCfMoto: [NAV] next: LEFT (street known)
+11:53:45.138  OpenCfMoto: [NAV] first message type 32773
+11:53:45.138  OpenCfMoto: [NAV] arrow feed: LEFT 600 m
+11:53:45.923  OpenCfMoto: [METER] counting from 7.7 km (position true, always allowed false)
+11:53:45.944  OpenCfMoto: [PANEL] column on (2 looks a second)
+11:53:45.950  OpenCfMoto: [SPLIT] Android Auto keeps 768x580 of its picture (right margin +512)
+11:53:48.421  OpenCfMoto: [MAP] asking Android Auto for the map alone (the TFT is connected)
+11:53:49.478  OpenCfMoto: [CARD] done, 64 pictures — back to Android Auto
+11:53:51.111  OpenCfMoto: [NAV] arrow feed: LEFT 450 m
+11:53:56.111  OpenCfMoto: [NAV] arrow feed: LEFT 325 m
+11:54:01.112  OpenCfMoto: [NAV] arrow feed: LEFT 200 m
+11:54:06.118  OpenCfMoto: [NAV] arrow feed: LEFT 75 m
+11:54:10.118  OpenCfMoto: [NAV] next: ROUNDABOUT exit 3 (street known)
+11:54:11.118  OpenCfMoto: [NAV] arrow feed: ROUNDABOUT 575 m
+11:54:16.120  OpenCfMoto: [NAV] arrow feed: ROUNDABOUT 450 m
+11:54:21.122  OpenCfMoto: [NAV] arrow feed: ROUNDABOUT 325 m
+11:54:26.123  OpenCfMoto: [NAV] arrow feed: ROUNDABOUT 200 m
+11:54:31.124  OpenCfMoto: [NAV] arrow feed: ROUNDABOUT 75 m
+11:54:35.126  OpenCfMoto: [NAV] next: SLIGHT_RIGHT (street known)
+11:54:36.126  OpenCfMoto: [NAV] arrow feed: SLIGHT_RIGHT 575 m
+11:54:41.135  OpenCfMoto: [NAV] arrow feed: SLIGHT_RIGHT 450 m
+11:54:47.129  OpenCfMoto: [NAV] arrow feed: SLIGHT_RIGHT 300 m
+11:54:52.131  OpenCfMoto: [NAV] arrow feed: SLIGHT_RIGHT 175 m
+11:54:57.132  OpenCfMoto: [NAV] arrow feed: SLIGHT_RIGHT 50 m
+11:55:00.133  OpenCfMoto: [NAV] next: DESTINATION (street known)
+11:55:02.134  OpenCfMoto: [NAV] arrow feed: DESTINATION 550 m
+11:55:07.140  OpenCfMoto: [NAV] arrow feed: DESTINATION 425 m
+11:55:13.140  OpenCfMoto: [NAV] arrow feed: DESTINATION 275 m
+11:55:18.161  OpenCfMoto: [NAV] arrow feed: DESTINATION 150 m
+11:55:24.146  OpenCfMoto: [NAV] arrow feed: DESTINATION 0 m
+11:55:25.148  OpenCfMoto: [NAV] next: LEFT (street known)
+11:55:29.150  OpenCfMoto: [NAV] arrow feed: LEFT 500 m
+11:55:34.151  OpenCfMoto: [NAV] arrow feed: LEFT 375 m
+11:55:39.154  OpenCfMoto: [NAV] arrow feed: LEFT 250 m
+11:55:44.156  OpenCfMoto: [NAV] arrow feed: LEFT 125 m
+11:55:49.159  OpenCfMoto: [NAV] arrow feed: LEFT 0 m
+11:55:50.159  OpenCfMoto: [NAV] next: ROUNDABOUT exit 3 (street known)
+11:55:54.171  OpenCfMoto: [NAV] arrow feed: ROUNDABOUT 500 m
+11:56:00.165  OpenCfMoto: [NAV] arrow feed: ROUNDABOUT 350 m
+11:56:05.168  OpenCfMoto: [NAV] arrow feed: ROUNDABOUT 225 m
+11:56:10.173  OpenCfMoto: [NAV] arrow feed: ROUNDABOUT 100 m
+11:56:15.172  OpenCfMoto: [NAV] next: SLIGHT_RIGHT (street known)
+11:56:15.214  OpenCfMoto: [NAV] arrow feed: SLIGHT_RIGHT 600 m
+11:56:21.173  OpenCfMoto: [NAV] arrow feed: SLIGHT_RIGHT 450 m
+11:56:26.176  OpenCfMoto: [NAV] arrow feed: SLIGHT_RIGHT 325 m
+11:56:31.184  OpenCfMoto: [NAV] arrow feed: SLIGHT_RIGHT 200 m
+11:56:37.179  OpenCfMoto: [NAV] arrow feed: SLIGHT_RIGHT 50 m
+11:56:40.180  OpenCfMoto: [NAV] next: DESTINATION (street known)
+11:56:42.188  OpenCfMoto: [NAV] arrow feed: DESTINATION 550 m
+11:56:47.202  OpenCfMoto: [NAV] arrow feed: DESTINATION 425 m
+11:56:53.193  OpenCfMoto: [NAV] arrow feed: DESTINATION 275 m
+11:56:58.202  OpenCfMoto: [NAV] arrow feed: DESTINATION 150 m
+11:57:03.234  OpenCfMoto: [NAV] arrow feed: DESTINATION 25 m
+11:57:05.207  OpenCfMoto: [NAV] next: LEFT (street known)
+11:57:08.237  OpenCfMoto: [NAV] arrow feed: LEFT 525 m
+11:57:14.212  OpenCfMoto: [NAV] arrow feed: LEFT 375 m
+11:57:19.213  OpenCfMoto: [NAV] arrow feed: LEFT 250 m
+11:57:24.226  OpenCfMoto: [NAV] arrow feed: LEFT 125 m
+11:57:26.164  OpenCfMoto: [CAM] notice accepted: only with the scooter standing still · don't ask again
+11:57:26.167  OpenCfMoto: [CAM] front camera on the dash, INSET (DVR 10.0.2.2)
+11:57:26.175  OpenCfMoto: [CAM] camera layer on (1280x720) — Android Auto keeps running behind it
+11:57:26.930  OpenCfMoto: [CAM] DVR live view → front: HTTP/1.0 200 OK | 0 OK
+11:57:28.001  OpenCfMoto: [CAM] RTSP playing rtsp://127.0.0.1:554/liveRTSP/v1/track0 (session timeout 60s)
+11:57:28.048  OpenCfMoto: [CAM] first keyframe from the DVR
+11:57:28.200  OpenCfMoto: [CAM] picture 640x360
+11:57:28.477  OpenCfMoto: [MAP] asking Android Auto for the map alone (the column is there)
+11:57:29.226  OpenCfMoto: [NAV] arrow feed: LEFT 0 m
+11:57:30.219  OpenCfMoto: [NAV] next: ROUNDABOUT exit 3 (street known)
+11:57:35.220  OpenCfMoto: [NAV] arrow feed: ROUNDABOUT 475 m
+11:57:37.527  OpenCfMoto: [CAM] 10 s: fed 115, shown 114, dropped 0 (11 fps) · torn 0 · Wi-Fi ?
+11:57:40.222  OpenCfMoto: [NAV] arrow feed: ROUNDABOUT 350 m
+11:57:45.227  OpenCfMoto: [NAV] arrow feed: ROUNDABOUT 225 m
+11:57:47.555  OpenCfMoto: [CAM] 10 s: fed 120, shown 120, dropped 0 (12 fps) · torn 0 · Wi-Fi ?
+11:57:50.230  OpenCfMoto: [NAV] arrow feed: ROUNDABOUT 100 m
+11:57:55.240  OpenCfMoto: [NAV] next: SLIGHT_RIGHT (street known)
+11:57:55.291  OpenCfMoto: [NAV] arrow feed: SLIGHT_RIGHT 600 m
+11:57:57.601  OpenCfMoto: [CAM] 10 s: fed 121, shown 121, dropped 0 (12 fps) · torn 0 · Wi-Fi ?
+11:58:01.239  OpenCfMoto: [NAV] arrow feed: SLIGHT_RIGHT 450 m
+11:58:06.245  OpenCfMoto: [NAV] arrow feed: SLIGHT_RIGHT 325 m
+11:58:07.604  OpenCfMoto: [CAM] 10 s: fed 120, shown 120, dropped 0 (12 fps) · torn 0 · Wi-Fi ?
+11:58:12.244  OpenCfMoto: [NAV] arrow feed: SLIGHT_RIGHT 175 m
+11:58:17.254  OpenCfMoto: [NAV] arrow feed: SLIGHT_RIGHT 50 m
+11:58:17.685  OpenCfMoto: [CAM] 10 s: fed 121, shown 121, dropped 0 (12 fps) · torn 0 · Wi-Fi ?
+11:58:20.252  OpenCfMoto: [NAV] next: DESTINATION (street known)
+11:58:22.266  OpenCfMoto: [NAV] arrow feed: DESTINATION 550 m
+11:58:27.767  OpenCfMoto: [CAM] 10 s: fed 121, shown 121, dropped 0 (12 fps) · torn 0 · Wi-Fi ?
+11:58:28.263  OpenCfMoto: [NAV] arrow feed: DESTINATION 400 m
+11:58:33.311  OpenCfMoto: [NAV] arrow feed: DESTINATION 275 m
+11:58:37.846  OpenCfMoto: [CAM] 10 s: fed 120, shown 120, dropped 0 (12 fps) · torn 0 · Wi-Fi ?
+11:58:39.273  OpenCfMoto: [NAV] arrow feed: DESTINATION 125 m
+11:58:42.534  OpenCfMoto: [PANEL] screen: race
+11:58:42.547  OpenCfMoto: [PANEL] column on (5 looks a second)
+11:58:44.275  OpenCfMoto: [NAV] arrow feed: DESTINATION 0 m
+11:58:45.274  OpenCfMoto: [NAV] next: LEFT (street known)
+11:58:48.048  OpenCfMoto: [CAM] 10 s: fed 121, shown 122, dropped 0 (12 fps) · torn 0 · Wi-Fi ?
+11:58:49.282  OpenCfMoto: [NAV] arrow feed: LEFT 500 m
+11:58:55.276  OpenCfMoto: [NAV] arrow feed: LEFT 350 m
+11:58:58.026  OpenCfMoto: [CAM] 10 s: fed 121, shown 120, dropped 0 (12 fps) · torn 0 · Wi-Fi ?
+11:59:00.278  OpenCfMoto: [NAV] arrow feed: LEFT 225 m
+11:59:05.372  OpenCfMoto: [NAV] arrow feed: LEFT 100 m
+11:59:08.021  OpenCfMoto: [CAM] 10 s: fed 121, shown 121, dropped 0 (12 fps) · torn 0 · Wi-Fi ?
+11:59:10.286  OpenCfMoto: [NAV] next: ROUNDABOUT exit 3 (street known)
+11:59:11.286  OpenCfMoto: [NAV] arrow feed: ROUNDABOUT 575 m
+11:59:16.292  OpenCfMoto: [NAV] arrow feed: ROUNDABOUT 450 m
+11:59:18.026  OpenCfMoto: [CAM] 10 s: fed 120, shown 120, dropped 0 (12 fps) · torn 0 · Wi-Fi ?
+11:59:21.292  OpenCfMoto: [NAV] arrow feed: ROUNDABOUT 325 m
+11:59:26.294  OpenCfMoto: [NAV] arrow feed: ROUNDABOUT 200 m
+11:59:28.028  OpenCfMoto: [CAM] 10 s: fed 120, shown 120, dropped 0 (12 fps) · torn 0 · Wi-Fi ?
+11:59:31.298  OpenCfMoto: [NAV] arrow feed: ROUNDABOUT 75 m
+11:59:35.298  OpenCfMoto: [NAV] next: SLIGHT_RIGHT (street known)
+11:59:36.301  OpenCfMoto: [NAV] arrow feed: SLIGHT_RIGHT 575 m
+11:59:38.102  OpenCfMoto: [CAM] 10 s: fed 121, shown 121, dropped 0 (12 fps) · torn 0 · Wi-Fi ?
+11:59:41.303  OpenCfMoto: [NAV] arrow feed: SLIGHT_RIGHT 450 m
+11:59:46.318  OpenCfMoto: [NAV] arrow feed: SLIGHT_RIGHT 325 m
+11:59:48.142  OpenCfMoto: [CAM] 10 s: fed 119, shown 119, dropped 0 (11 fps) · torn 0 · Wi-Fi ?
+11:59:52.328  OpenCfMoto: [NAV] arrow feed: SLIGHT_RIGHT 175 m
+11:59:58.107  OpenCfMoto: [CAM] 10 s: fed 121, shown 121, dropped 0 (12 fps) · torn 0 · Wi-Fi ?
+11:59:58.314  OpenCfMoto: [NAV] arrow feed: SLIGHT_RIGHT 25 m
+12:00:00.310  OpenCfMoto: [NAV] next: DESTINATION (street known)
+12:00:01.385  OpenCfMoto: [PANEL] screen: off
+12:00:01.396  OpenCfMoto: [PANEL] column off
+12:00:04.311  OpenCfMoto: [NAV] arrow feed: DESTINATION 500 m
+12:00:08.157  OpenCfMoto: [CAM] 10 s: fed 120, shown 121, dropped 0 (12 fps) · torn 0 · Wi-Fi ?
+12:00:09.375  OpenCfMoto: [NAV] arrow feed: DESTINATION 375 m
+12:00:15.319  OpenCfMoto: [NAV] arrow feed: DESTINATION 225 m
+12:00:18.227  OpenCfMoto: [CAM] 10 s: fed 121, shown 121, dropped 0 (12 fps) · torn 0 · Wi-Fi ?
+12:00:20.329  OpenCfMoto: [NAV] arrow feed: DESTINATION 100 m
+12:00:25.444  OpenCfMoto: [NAV] next: LEFT (street known)
+12:00:25.444  OpenCfMoto: [NAV] arrow feed: LEFT 600 m
+12:00:28.265  OpenCfMoto: [CAM] 10 s: fed 121, shown 120, dropped 0 (12 fps) · torn 0 · Wi-Fi ?
+12:00:30.972  OpenCfMoto: [PANEL] screen: essenziale
+12:00:30.975  OpenCfMoto: [PANEL] column on (2 looks a second)
+12:00:31.370  OpenCfMoto: [NAV] arrow feed: LEFT 450 m
+12:00:37.352  OpenCfMoto: [NAV] arrow feed: LEFT 300 m
+12:00:38.350  OpenCfMoto: [CAM] 10 s: fed 121, shown 121, dropped 0 (12 fps) · torn 0 · Wi-Fi ?
+12:00:42.361  OpenCfMoto: [NAV] arrow feed: LEFT 175 m
+12:00:47.479  OpenCfMoto: [NAV] arrow feed: LEFT 50 m
+12:00:48.438  OpenCfMoto: [CAM] 10 s: fed 119, shown 119, dropped 0 (11 fps) · torn 0 · Wi-Fi ?
+12:00:50.370  OpenCfMoto: [NAV] next: ROUNDABOUT exit 3 (street known)
+12:00:53.218  OpenCfMoto: [CAM] switch to rear (FULL)
+12:00:53.255  OpenCfMoto: [SPLIT] Android Auto keeps 1280x580 of its picture (right margin +0)
+12:00:53.378  OpenCfMoto: [NAV] arrow feed: ROUNDABOUT 525 m
+12:00:53.766  OpenCfMoto: [CAM] DVR live view → rear: HTTP/1.0 200 OK | 0 OK
+12:00:54.360  OpenCfMoto: [CAM] RTSP playing rtsp://127.0.0.1:554/liveRTSP/v1/track0 (session timeout 60s)
+12:00:54.402  OpenCfMoto: [CAM] first keyframe from the DVR
+12:00:54.481  OpenCfMoto: [CAM] picture 640x360
+12:00:59.373  OpenCfMoto: [NAV] arrow feed: ROUNDABOUT 375 m
+12:01:04.411  OpenCfMoto: [CAM] 10 s: fed 120, shown 120, dropped 0 (12 fps) · torn 0 · Wi-Fi ?
+12:01:04.443  OpenCfMoto: [NAV] arrow feed: ROUNDABOUT 250 m
+12:01:10.402  OpenCfMoto: [NAV] arrow feed: ROUNDABOUT 100 m
+12:01:14.443  OpenCfMoto: [CAM] 10 s: fed 121, shown 120, dropped 0 (12 fps) · torn 0 · Wi-Fi ?
+12:01:15.398  OpenCfMoto: [NAV] next: SLIGHT_RIGHT (street known)
+12:01:16.387  OpenCfMoto: [NAV] arrow feed: SLIGHT_RIGHT 575 m
+12:01:19.749  OpenCfMoto: [CAM] off — back to Android Auto
+12:01:19.769  OpenCfMoto: [CAM] camera layer off — back to Android Auto
+12:01:19.784  OpenCfMoto: [SPLIT] Android Auto keeps 768x580 of its picture (right margin +512)
+12:01:20.985  OpenCfMoto: [MAP] asking Android Auto for the map alone (the column is there)
+12:01:21.403  OpenCfMoto: [NAV] arrow feed: SLIGHT_RIGHT 450 m
+12:01:27.397  OpenCfMoto: [NAV] arrow feed: SLIGHT_RIGHT 300 m
+12:01:33.395  OpenCfMoto: [NAV] arrow feed: SLIGHT_RIGHT 150 m
+12:01:38.404  OpenCfMoto: [NAV] arrow feed: SLIGHT_RIGHT 25 m
+12:01:40.397  OpenCfMoto: [NAV] next: DESTINATION (street known)
+12:01:43.181  OpenCfMoto: [CAM] rear camera on the dash, INSET (DVR 10.0.2.2)
+12:01:43.184  OpenCfMoto: [CAM] camera layer on (1280x720) — Android Auto keeps running behind it
+12:01:43.429  OpenCfMoto: [NAV] arrow feed: DESTINATION 525 m
+12:01:43.728  OpenCfMoto: [CAM] DVR live view → rear: HTTP/1.0 200 OK | 0 OK
+12:01:44.278  OpenCfMoto: [CAM] RTSP playing rtsp://127.0.0.1:554/liveRTSP/v1/track0 (session timeout 60s)
+12:01:44.322  OpenCfMoto: [CAM] first keyframe from the DVR
+12:01:44.483  OpenCfMoto: [MAP] asking Android Auto for the map alone (the column is there)
+12:01:44.496  OpenCfMoto: [CAM] picture 640x360
+12:01:49.401  OpenCfMoto: [NAV] arrow feed: DESTINATION 375 m
+12:01:54.296  OpenCfMoto: [CAM] 10 s: fed 121, shown 120, dropped 0 (12 fps) · torn 0 · Wi-Fi ?
+12:01:54.404  OpenCfMoto: [NAV] arrow feed: DESTINATION 250 m
+12:01:59.413  OpenCfMoto: [NAV] arrow feed: DESTINATION 125 m
+12:02:04.317  OpenCfMoto: [CAM] 10 s: fed 111, shown 111, dropped 0 (11 fps) · torn 9 · Wi-Fi ?
+12:02:04.414  OpenCfMoto: [NAV] arrow feed: DESTINATION 0 m
+12:02:05.414  OpenCfMoto: [NAV] next: LEFT (street known)
+12:02:09.415  OpenCfMoto: [NAV] arrow feed: LEFT 500 m
+12:02:14.392  OpenCfMoto: [CAM] 10 s: fed 106, shown 99, dropped 0 (9 fps) · torn 24 · Wi-Fi ?
+12:02:14.416  OpenCfMoto: [NAV] arrow feed: LEFT 375 m
+12:02:19.422  OpenCfMoto: [NAV] arrow feed: LEFT 250 m
+12:02:24.459  OpenCfMoto: [CAM] 10 s: fed 113, shown 113, dropped 0 (11 fps) · torn 32 · Wi-Fi ?
+12:02:25.419  OpenCfMoto: [NAV] arrow feed: LEFT 100 m
+12:02:30.421  OpenCfMoto: [NAV] next: ROUNDABOUT exit 3 (street known)
+12:02:30.462  OpenCfMoto: [NAV] arrow feed: ROUNDABOUT 600 m
+12:02:34.489  OpenCfMoto: [CAM] 10 s: fed 99, shown 92, dropped 21 (9 fps) · torn 32 · Wi-Fi ?
+12:02:35.209  OpenCfMoto: [CAM] stream lost after 51s: IllegalStateException data arrive but the picture has stood still for 3 s
+12:02:36.242  OpenCfMoto: [CAM] DVR live view → rear: HTTP/1.0 200 OK | 0 OK
+12:02:36.423  OpenCfMoto: [NAV] arrow feed: ROUNDABOUT 450 m
+12:02:36.779  OpenCfMoto: [CAM] RTSP playing rtsp://127.0.0.1:554/liveRTSP/v1/track0 (session timeout 60s)
+12:02:36.819  OpenCfMoto: [CAM] first keyframe from the DVR
+12:02:41.424  OpenCfMoto: [NAV] arrow feed: ROUNDABOUT 325 m
+12:02:42.877  OpenCfMoto: [CAM] stream lost after 7s: IllegalStateException data arrive but the picture has stood still for 6 s
+12:02:46.390  OpenCfMoto: [CAM] DVR live view → rear: HTTP/1.0 200 OK | 0 OK
+12:02:46.426  OpenCfMoto: [NAV] arrow feed: ROUNDABOUT 200 m
+12:02:46.932  OpenCfMoto: [CAM] RTSP playing rtsp://127.0.0.1:554/liveRTSP/v1/track0 (session timeout 60s)
+12:02:46.974  OpenCfMoto: [CAM] first keyframe from the DVR
+12:02:47.039  OpenCfMoto: [CAM] picture 640x360
+12:02:51.428  OpenCfMoto: [NAV] arrow feed: ROUNDABOUT 75 m
+12:02:55.428  OpenCfMoto: [NAV] next: SLIGHT_RIGHT (street known)
+12:02:56.428  OpenCfMoto: [NAV] arrow feed: SLIGHT_RIGHT 575 m
+12:02:56.980  OpenCfMoto: [CAM] 10 s: fed 121, shown 120, dropped 0 (12 fps) · torn 0 · Wi-Fi ?
+12:03:01.433  OpenCfMoto: [NAV] arrow feed: SLIGHT_RIGHT 450 m
+12:03:06.515  OpenCfMoto: [NAV] arrow feed: SLIGHT_RIGHT 325 m
+12:03:07.047  OpenCfMoto: [CAM] 10 s: fed 121, shown 122, dropped 0 (12 fps) · torn 0 · Wi-Fi ?
+12:03:12.442  OpenCfMoto: [NAV] arrow feed: SLIGHT_RIGHT 175 m
+12:03:17.051  OpenCfMoto: [CAM] 10 s: fed 120, shown 119, dropped 0 (11 fps) · torn 0 · Wi-Fi ?
+12:03:17.443  OpenCfMoto: [NAV] arrow feed: SLIGHT_RIGHT 50 m
+12:03:19.062  OpenCfMoto: [CAM] off — back to Android Auto
+12:03:19.097  OpenCfMoto: [CAM] camera layer off — back to Android Auto
+12:03:20.451  OpenCfMoto: [NAV] next: DESTINATION (street known)
+12:03:22.448  OpenCfMoto: [NAV] arrow feed: DESTINATION 550 m
+12:03:27.470  OpenCfMoto: [NAV] arrow feed: DESTINATION 425 m
+12:03:32.506  OpenCfMoto: [NAV] arrow feed: DESTINATION 300 m
+12:03:38.470  OpenCfMoto: [NAV] arrow feed: DESTINATION 150 m
+12:03:43.483  OpenCfMoto: [NAV] arrow feed: DESTINATION 25 m
+12:03:45.469  OpenCfMoto: [NAV] next: LEFT (street known)
+12:03:48.488  OpenCfMoto: [NAV] arrow feed: LEFT 525 m
+12:03:54.472  OpenCfMoto: [NAV] arrow feed: LEFT 375 m
+12:03:59.480  OpenCfMoto: [NAV] arrow feed: LEFT 250 m
+12:04:04.487  OpenCfMoto: [NAV] arrow feed: LEFT 125 m
+12:04:10.481  OpenCfMoto: [NAV] next: ROUNDABOUT exit 3 (street known)
+12:04:10.521  OpenCfMoto: [NAV] arrow feed: ROUNDABOUT 600 m
+12:04:12.206  OpenCfMoto: [GIRO] card shared
+12:04:16.485  OpenCfMoto: [NAV] arrow feed: ROUNDABOUT 450 m
+12:04:21.486  OpenCfMoto: [NAV] arrow feed: ROUNDABOUT 325 m
+12:04:26.487  OpenCfMoto: [NAV] arrow feed: ROUNDABOUT 200 m
+12:04:28.131  OpenCfMoto: [GIRO] card off, its line deleted
+12:04:28.168  OpenCfMoto: [PANEL] column on (2 looks a second)
+12:04:31.491  OpenCfMoto: [NAV] arrow feed: ROUNDABOUT 75 m
+12:04:35.494  OpenCfMoto: [NAV] next: SLIGHT_RIGHT (street known)
+12:04:36.497  OpenCfMoto: [NAV] arrow feed: SLIGHT_RIGHT 575 m
+12:04:38.459  OpenCfMoto: [METER] back to zero: the rider asked
+12:04:42.495  OpenCfMoto: [NAV] arrow feed: SLIGHT_RIGHT 425 m
+12:04:47.497  OpenCfMoto: [NAV] arrow feed: SLIGHT_RIGHT 300 m
+12:04:52.499  OpenCfMoto: [NAV] arrow feed: SLIGHT_RIGHT 175 m
+12:04:57.499  OpenCfMoto: [NAV] arrow feed: SLIGHT_RIGHT 50 m
+12:05:00.502  OpenCfMoto: [NAV] next: DESTINATION (street known)
+12:05:02.502  OpenCfMoto: [NAV] arrow feed: DESTINATION 550 m
+12:05:07.503  OpenCfMoto: [NAV] arrow feed: DESTINATION 425 m
+12:05:08.077  OpenCfMoto: [PANEL] column on (2 looks a second)
+12:05:12.503  OpenCfMoto: [NAV] arrow feed: DESTINATION 300 m
+12:05:17.505  OpenCfMoto: [NAV] arrow feed: DESTINATION 175 m
+12:05:22.506  OpenCfMoto: [NAV] arrow feed: DESTINATION 50 m
+12:05:25.506  OpenCfMoto: [NAV] next: LEFT (street known)
+12:05:27.508  OpenCfMoto: [NAV] arrow feed: LEFT 550 m
+12:05:32.508  OpenCfMoto: [NAV] arrow feed: LEFT 425 m
+12:05:37.509  OpenCfMoto: [NAV] arrow feed: LEFT 300 m
+12:05:42.511  OpenCfMoto: [NAV] arrow feed: LEFT 175 m
+12:05:47.515  OpenCfMoto: [NAV] arrow feed: LEFT 50 m
+12:05:50.516  OpenCfMoto: [NAV] next: ROUNDABOUT exit 3 (street known)
+12:05:52.541  OpenCfMoto: [NAV] arrow feed: ROUNDABOUT 550 m
+12:05:57.562  OpenCfMoto: [NAV] arrow feed: ROUNDABOUT 425 m
+12:06:03.527  OpenCfMoto: [NAV] arrow feed: ROUNDABOUT 275 m
+12:06:08.535  OpenCfMoto: [NAV] arrow feed: ROUNDABOUT 150 m
+12:06:11.324  OpenCfMoto: [PANEL] screen: off
+12:06:11.325  OpenCfMoto: [PANEL] column off
+12:06:11.334  OpenCfMoto: [SPLIT] Android Auto keeps 1280x580 of its picture (right margin +0)
+12:06:13.541  OpenCfMoto: [NAV] arrow feed: ROUNDABOUT 25 m
+12:06:15.539  OpenCfMoto: [NAV] next: SLIGHT_RIGHT (street known)
+12:06:18.542  OpenCfMoto: [NAV] arrow feed: SLIGHT_RIGHT 525 m
+12:06:23.542  OpenCfMoto: [NAV] arrow feed: SLIGHT_RIGHT 400 m
+12:06:28.543  OpenCfMoto: [NAV] arrow feed: SLIGHT_RIGHT 275 m
+12:06:33.545  OpenCfMoto: [NAV] arrow feed: SLIGHT_RIGHT 150 m
+12:06:38.544  OpenCfMoto: [NAV] arrow feed: SLIGHT_RIGHT 25 m
+12:06:40.546  OpenCfMoto: [NAV] next: DESTINATION (street known)
+12:06:43.545  OpenCfMoto: [NAV] arrow feed: DESTINATION 525 m
+12:06:48.547  OpenCfMoto: [NAV] arrow feed: DESTINATION 400 m
+12:06:53.548  OpenCfMoto: [NAV] arrow feed: DESTINATION 275 m
+12:06:58.550  OpenCfMoto: [NAV] arrow feed: DESTINATION 150 m
+12:07:03.551  OpenCfMoto: [NAV] arrow feed: DESTINATION 25 m
+12:07:05.552  OpenCfMoto: [NAV] next: LEFT (street known)
+12:07:08.553  OpenCfMoto: [NAV] arrow feed: LEFT 525 m
+12:07:13.554  OpenCfMoto: [NAV] arrow feed: LEFT 400 m
+12:07:18.555  OpenCfMoto: [NAV] arrow feed: LEFT 275 m
+12:07:23.556  OpenCfMoto: [NAV] arrow feed: LEFT 150 m
+12:07:28.557  OpenCfMoto: [NAV] arrow feed: LEFT 25 m
+12:07:30.557  OpenCfMoto: [NAV] next: ROUNDABOUT exit 3 (street known)
+12:07:33.558  OpenCfMoto: [NAV] arrow feed: ROUNDABOUT 525 m
+12:07:38.559  OpenCfMoto: [NAV] arrow feed: ROUNDABOUT 400 m
+12:07:43.560  OpenCfMoto: [NAV] arrow feed: ROUNDABOUT 275 m
+12:07:48.574  OpenCfMoto: [NAV] arrow feed: ROUNDABOUT 150 m
+12:07:54.570  OpenCfMoto: [NAV] arrow feed: ROUNDABOUT 0 m
+12:07:55.569  OpenCfMoto: [NAV] next: SLIGHT_RIGHT (street known)
+12:08:00.568  OpenCfMoto: [NAV] arrow feed: SLIGHT_RIGHT 475 m
+12:08:05.569  OpenCfMoto: [NAV] arrow feed: SLIGHT_RIGHT 350 m
+12:08:10.576  OpenCfMoto: [NAV] arrow feed: SLIGHT_RIGHT 225 m
+12:08:15.577  OpenCfMoto: [NAV] arrow feed: SLIGHT_RIGHT 100 m
+12:08:20.578  OpenCfMoto: [NAV] next: DESTINATION (street known)
+12:08:20.618  OpenCfMoto: [NAV] arrow feed: DESTINATION 600 m
+12:08:26.579  OpenCfMoto: [NAV] arrow feed: DESTINATION 450 m
+12:08:31.581  OpenCfMoto: [NAV] arrow feed: DESTINATION 325 m
+12:08:36.581  OpenCfMoto: [NAV] arrow feed: DESTINATION 200 m
+12:08:41.582  OpenCfMoto: [NAV] arrow feed: DESTINATION 75 m
+12:08:45.583  OpenCfMoto: [NAV] next: LEFT (street known)
+12:08:46.584  OpenCfMoto: [NAV] arrow feed: LEFT 575 m
+12:08:51.585  OpenCfMoto: [NAV] arrow feed: LEFT 450 m
+12:08:56.586  OpenCfMoto: [NAV] arrow feed: LEFT 325 m
+12:09:01.588  OpenCfMoto: [NAV] arrow feed: LEFT 200 m
+12:09:06.588  OpenCfMoto: [NAV] arrow feed: LEFT 75 m
+12:09:10.590  OpenCfMoto: [NAV] next: ROUNDABOUT exit 3 (street known)
+12:09:11.590  OpenCfMoto: [NAV] arrow feed: ROUNDABOUT 575 m
+12:09:16.591  OpenCfMoto: [NAV] arrow feed: ROUNDABOUT 450 m
+12:09:21.592  OpenCfMoto: [NAV] arrow feed: ROUNDABOUT 325 m
+12:09:26.593  OpenCfMoto: [NAV] arrow feed: ROUNDABOUT 200 m
+12:09:31.594  OpenCfMoto: [NAV] arrow feed: ROUNDABOUT 75 m
+12:09:35.595  OpenCfMoto: [NAV] next: SLIGHT_RIGHT (street known)
+12:09:36.595  OpenCfMoto: [NAV] arrow feed: SLIGHT_RIGHT 575 m
+12:09:36.684  OpenCfMoto: [METER] stopped at 4.5 km
