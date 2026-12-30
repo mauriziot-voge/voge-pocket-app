@@ -384,6 +384,7 @@ class TftHome(private val a: AppCompatActivity, private val actions: Actions) {
         @JavascriptInterface fun dvrSave(ssid: String, pwd: String): Boolean {
             val s = ssid.trim()
             if (s.isEmpty() || s.toByteArray().size > 32 || (pwd.isNotEmpty() && (pwd.length < 8 || pwd.length > 63))) return false
+            if (pwd.isEmpty() && DvrWifi.locked(a, s)) return false
             DvrWifi.save(a, s, pwd); push()
             return true
         }

@@ -37,7 +37,7 @@ function renderStatus(){if(window.ProofUI?.busy())return;const s=status();st.con
 let joining=false;
 function askWifi(w,note){return new Promise(done=>{const h=document.createElement('div'),near=(w.near||[]).slice(0,6);h.innerHTML=`<h3>Wi‑Fi della dashcam</h3><p class="sb">Si scrive una volta sola e resta su questo telefono. Il nome di solito inizia con «wifi_camera_».</p>${note?`<div class="notice warn" style="margin-bottom:12px">${ICON('i-warn')}<span>${esc(note)}</span></div>`:''}<label class="field"><span>Nome della rete</span><input id="dqSsid" value="${esc(w.ssid||near.find(n=>/cam|dvr|voge/i.test(n))||'')}" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="32"></label>${near.length?`<div class="chips" style="margin-top:10px">${near.map(n=>`<button class="chip" type="button">${esc(n)}</button>`).join('')}</div>`:''}<label class="field" style="margin-top:14px"><span>Password della dashcam</span><input id="dqPass" type="password" autocomplete="off" autocapitalize="off" maxlength="63"></label><p class="hint" id="dqErr" style="color:var(--rd)" hidden></p><button class="btn pri block" type="button" id="dqGo" style="margin-top:16px">Salva e collega</button>`;
   let ok=false;P.sheet.open(h,{onClose:()=>done(ok)});h.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{$('dqSsid').value=b.textContent});
-  $('dqGo').onclick=()=>{const r=P.call('dcSaveWifi',$('dqSsid').value.trim(),$('dqPass').value);if(!r?.ok){$('dqErr').textContent='Controlla il nome della rete. La password ha da 8 a 63 caratteri.';$('dqErr').hidden=false;return}ok=true;P.sheet.close();done(true)}})}
+  $('dqGo').onclick=()=>{const r=P.call('dcSaveWifi',$('dqSsid').value.trim(),$('dqPass').value);if(!r?.ok){$('dqErr').textContent=$('dqSsid').value.trim()&&!$('dqPass').value?'Questa rete vuole la password: scrivila qui sopra.':'Controlla il nome della rete. La password ha da 8 a 63 caratteri.';$('dqErr').hidden=false;return}ok=true;P.sheet.close();done(true)}})}
 async function join(edit){
   if(!P.native){P.info('Solo nell\'app','Il collegamento alla dashcam funziona nell\'app Plancia per Android.');return false}
   if(!window.VogeNative.dcJoin){P.call('dcOpenWifi');return false}
@@ -47,7 +47,7 @@ async function join(edit){
       if(edit||!w.saved||note){if(!await askWifi(w,note))return false;edit=false;w=await P.invoke('dcCameraWifi')}
       say('Entro nel Wi‑Fi della dashcam. Se Android chiede conferma, accetta.'+(window.TftUI?.state()?.live?' Il TFT può spegnersi per 10–15 secondi.':''));
       try{await P.invoke('dcJoin');say('');renderStatus();if(st.connected)P.toast('Dashcam collegata');return true}
-      catch(e){if(e.why!=='pwd'){say(e.message);return false}say('');note='La dashcam ha rifiutato la password. Riscrivila.'}}
+      catch(e){if(e.why!=='pwd'){say(e.message);return false}say('');note='La password manca o è sbagliata. Riscrivila.'}}
     return false}catch(e){say(e.message);return false}finally{joining=false}}
 $('dcWifi').onclick=()=>join();$('dcEdit').onclick=()=>join(true);$('dcPhoneWifi').onclick=()=>P.call('dcOpenWifi');
 $('dcOff').onclick=()=>{closeLive();P.call('dcLeave');P.toast('Dashcam scollegata')};

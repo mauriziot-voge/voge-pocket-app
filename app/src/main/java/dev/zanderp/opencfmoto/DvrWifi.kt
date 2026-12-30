@@ -48,6 +48,13 @@ object DvrWifi {
         LogBus.log("[CAM] dashcam Wi-Fi saved (${if (pwd.isEmpty()) "open" else "with password"})")
     }
 
+    /** The phone sees this network now, and it wants a password. False also when it isn't in sight: then nobody knows. */
+    fun locked(ctx: Context, ssid: String): Boolean = testAway == 0 &&
+        seen(wifi(ctx), ssid)?.capabilities.orEmpty().let { c -> listOf("WPA", "WEP", "PSK", "SAE").any { it in c } }
+
+    /** An empty password saved for a network that wants one: up to 4.0 it was asked for as an open one, and never joined. */
+    private fun passwordMissing(ctx: Context) = prefs(ctx).getString("pwd", "").isNullOrEmpty() && locked(ctx, ssid(ctx))
+
     fun forget(ctx: Context) {
         release(ctx); prefs(ctx).edit().clear().apply()
         if (Build.VERSION.SDK_INT >= 30) try { (ctx.applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager).let { it.removeNetworkSuggestions(it.networkSuggestions) } } catch (_: Exception) {}
@@ -199,6 +206,7 @@ object DvrWifi {
         // The networks suggested by 0.3.6 and 0.3.7: that way asked the rider for a permission and led nowhere.
         if (Build.VERSION.SDK_INT >= 30) try { wm.networkSuggestions.let { if (it.isNotEmpty()) wm.removeNetworkSuggestions(it) } } catch (_: Exception) {}
         LogBus.log("[CAM] joining the dashcam's Wi-Fi: ${describe(wm, ssid)}")
+        if (passwordMissing(ctx)) { why = "pwd"; LogBus.log("[CAM] this network wants a password and none was saved"); return null }
         val reasons: Any? = if (Build.VERSION.SDK_INT >= 34) WifiManager.LocalOnlyConnectionFailureListener { _, r ->
             why = when (r) { 2 -> "pwd"; 4 -> "notfound"; 6 -> "refused"; else -> why }
             LogBus.log("[CAM] Android says why: ${when (r) { 1 -> "association failed"; 2 -> "wrong password"; 3 -> "no address"; 4 -> "network not found"; 5 -> "no answer"; 6 -> "refused by the rider"; else -> "unknown ($r)" }}")

@@ -38,6 +38,7 @@ class TftLink(private val app: Context) : Tft.Link {
     override fun saveCamera(ssid: String, password: String): Boolean {
         val s = ssid.trim()
         if (s.isEmpty() || s.toByteArray().size > 32 || (password.isNotEmpty() && password.length !in 8..63)) return false
+        if (password.isEmpty() && DvrWifi.locked(app, s)) return false
         DvrWifi.save(app, s, password)
         return true
     }
