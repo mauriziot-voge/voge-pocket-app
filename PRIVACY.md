@@ -3,8 +3,8 @@
 Plancia è una versione modificata di RidePasca, RideScreen AA e OpenCfMoto. Il testo originale in inglese segue più sotto.
 
 - **Nessuna statistica e nessun rapporto automatico**: l'invio previsto dai progetti originali è spento.
-- **Il tuo quadro** (dalla 4.1): se scegli una delle schermate, l'app legge il GPS e i sensori del telefono mentre è
-  collegata al TFT. Conserva sul telefono solo i chilometri, il tempo di marcia e l'ora dell'ultimo movimento. Non registra il
+- **Il tuo quadro e l'arrivederci** (dalla 4.1): per le schermate e per i km del saluto finale l'app legge il GPS e i sensori del
+  telefono mentre è collegata al TFT. Conserva sul telefono solo i chilometri, il tempo di marcia e l'ora dell'ultimo movimento. Non registra il
   percorso e non invia questi dati a nessuno.
 - **Cartolina del giro** (spenta finché non la accendi): solo in questo caso l'app conserva sul telefono il percorso del giro, in un
   file escluso dai backup. Si cancella con il giro successivo, con «Azzera» o spegnendo la cartolina. L'immagine non ha mappa né

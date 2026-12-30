@@ -249,6 +249,7 @@
     <string name="main_connect">Collega</string>
     <string name="main_scan">Scansiona</string>
     <string name="main_mirror">Specchio</string>
+    <string name="notif_disconnect">Scollega</string>
     <string name="main_stop">Ferma</string>
     <string name="main_setup">Configurazione</string>
     <string name="main_trip">Viaggio</string>

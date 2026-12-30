@@ -121,7 +121,7 @@ object RideCard {
         if (!on(ctx)) return
         save(ctx)
         val km = RideMeter.savedKm(ctx)
-        if (km < TELL_KM || km - prefs(ctx).getFloat("told", 0f) in 0.0..2.0) return
+        if (km < TELL_KM || km - prefs(ctx).getFloat("told", 0f) in -0.05..2.0) return   // «told» is kept with less precision: a hair less isn't a new ride
         prefs(ctx).edit().putFloat("told", km.toFloat()).apply()
         if (Build.VERSION.SDK_INT >= 33 && ctx.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return
         val nm = ctx.getSystemService(NotificationManager::class.java) ?: return

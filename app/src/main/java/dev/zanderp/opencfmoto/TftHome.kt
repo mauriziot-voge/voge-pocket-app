@@ -229,7 +229,7 @@ class TftHome(private val a: AppCompatActivity, private val actions: Actions) {
                 .put("why", DvrWifi.why).put("problem", DvrLive.problem).put("both", DvrBoth.known(a)).put("trying", DvrBoth.trying).put("on", DvrLive.enabled).put("top", DvrLive.insetTop(a)).put("mirror", DvrLive.rearMirror(a)).put("ask", !DvrLive.noticeOff(a)))
             .put("size", TftSize.get(a).id)
             .put("map", JSONObject().put("full", TftMap.fullFirst(a)).put("theme", NightPrefs.theme(a).name.lowercase()).put("dark", NightPrefs.isNightNow(a)))
-            .put("panel", TftPanel.json(a)).put("hello", TftWelcome.json(a)).put("giro", RideCard.json(a).put("open", a.intent?.getBooleanExtra(RideCard.EXTRA_OPEN, false) == true))
+            .put("panel", TftPanel.json(a)).put("hello", TftWelcome.json(a).put("bye", TftGoodbye.on(a))).put("giro", RideCard.json(a).put("open", a.intent?.getBooleanExtra(RideCard.EXTRA_OPEN, false) == true))
             .put("wedged", AaVideoBridge.husWedged && !AaVideoBridge.aaDecoding)
             .put("noNet", DvrWifi.stealsInternet(a))
             .put("dashSilent", BikeLink.prober?.dashSilent == true)
@@ -478,6 +478,11 @@ class TftHome(private val a: AppCompatActivity, private val actions: Actions) {
         @JavascriptInterface fun helloName(name: String) = ui { TftWelcome.setName(a, name); push() }
 
         @JavascriptInterface fun helloNow() = ui { if (!TftWelcome.preview(a)) toast("Prima collega il TFT, senza la dashcam.") }
+
+        /** The goodbye when the rider disconnects. */
+        @JavascriptInterface fun bye(on: String) = ui { TftGoodbye.setOn(a, on == "true"); TftPanel.refresh(a); push() }
+
+        @JavascriptInterface fun byeNow() = ui { if (!TftGoodbye.preview(a)) toast("Prima collega il TFT.") }
 
         @JavascriptInterface fun insetTop(v: String) = ui { DvrLive.setInsetTop(a, v == "true"); push() }
 

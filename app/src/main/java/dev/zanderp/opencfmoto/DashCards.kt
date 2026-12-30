@@ -30,7 +30,6 @@ import java.util.concurrent.Executors
 object DashCards {
     private const val PREFS = "dash_cards"
     private const val WELCOME_MS = 3_000L
-    private const val FAREWELL_MS = 5_000L
     private const val WX_MAX_AGE_MS = 8 * 3_600_000L
 
     private val io = Executors.newSingleThreadExecutor { r -> Thread(r, "dash-cards").apply { isDaemon = true } }
@@ -66,13 +65,12 @@ object DashCards {
     fun farewell(ctx: Context, then: () -> Unit) {
         pendingStop?.let { main.removeCallbacks(it); pendingStop = null; then(); return }   // second tap = stop now
         val vp = AaVideoBridge.pipeline
-        if (!enabled(ctx) || vp == null || ConnectionState.phase != Phase.STREAMING) { then(); return }
-        val app = ctx.applicationContext
-        LogBus.log("[CARD] goodbye card, stopping in ${FAREWELL_MS / 1000} s (tap Stop again to skip)")
-        vp.showCard(FAREWELL_MS) { w, h -> farewellBitmap(app, w, h) }
+        if (!TftGoodbye.on(ctx) || vp == null || ConnectionState.phase != Phase.STREAMING) { then(); return }
+        val ms = TftGoodbye.play(ctx, vp)
+        LogBus.log("[CARD] goodbye, stopping in $ms ms (tap Stop again to skip)")
         val r = Runnable { pendingStop = null; then() }
         pendingStop = r
-        main.postDelayed(r, FAREWELL_MS)
+        main.postDelayed(r, ms)
     }
 
     // ── group ride: a short text card over Android Auto (Google draws that map; no marker can be added to it)

@@ -56,7 +56,7 @@ internal class RideMath {
 
 /**
  * Kilometres, riding time and lean for «Il tuo quadro». It counts and doesn't record: no track is kept, only two sums, and
- * nothing leaves the phone. On only while the TFT shows a screen that needs it. The route is kept by [RideCard], and only if
+ * nothing leaves the phone. On only while the TFT is connected, and only if a screen, the card, the scooter's own count or the goodbye needs it. The route is kept by [RideCard], and only if
  * the rider has switched the card on.
  *
  * The lean is an estimate, and works with the phone in a pocket: how fast the phone turns around the vertical, whatever its

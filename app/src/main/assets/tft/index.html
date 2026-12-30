@@ -94,11 +94,12 @@
     </div>
 
     <div class="card" id="helloCard" hidden>
-      <div class="chead"><div class="cico"><svg><use href="#i-scooter"/></svg></div><div class="grow"><h2>La partenza</h2><p>Il saluto sul TFT quando si collega.</p></div></div>
+      <div class="chead"><div class="cico"><svg><use href="#i-scooter"/></svg></div><div class="grow"><h2>Partenza e arrivo</h2><p>Il saluto sul TFT quando si collega e quando scolleghi.</p></div></div>
       <div class="hello"><img src="intro/29.webp" alt=""><div><i>CIAO,</i><strong id="helloShow">RIDER</strong></div></div>
-      <label class="toggle" style="margin-top:14px"><input type="checkbox" id="helloOn"><span><b>Mostra il saluto</b><br><small>Dura pochi secondi, poi arriva la mappa.</small></span></label>
+      <label class="toggle" style="margin-top:14px"><input type="checkbox" id="helloOn"><span><b>Saluto alla partenza</b><br><small>Dura pochi secondi, poi arriva la mappa.</small></span></label>
+      <label class="toggle" style="margin-top:14px"><input type="checkbox" id="byeOn"><span><b>Arrivederci alla fine</b><br><small>I km percorsi, il saluto e il TFT che si spegne come una vecchia TV. Prima di girare la chiave premi «Scollega», qui o nella notifica: a chiave spenta il TFT non ha più corrente.</small></span></label>
       <form id="helloForm" class="namef"><label class="field"><span>Il tuo nome sul TFT</span><input type="text" id="helloName" maxlength="24" autocomplete="off" autocapitalize="words" enterkeyhint="done"></label><button class="btn soft" type="submit">Salva</button></form>
-      <button class="btn ghost block" type="button" id="helloNow" style="margin-top:12px">Guardala adesso sul TFT</button>
+      <div class="btn-grid" style="margin-top:12px"><button class="btn ghost" type="button" id="helloNow">Prova la partenza</button><button class="btn ghost" type="button" id="byeNow">Prova l'arrivo</button></div>
     </div>
 
     <div class="card" id="mapCard" hidden>

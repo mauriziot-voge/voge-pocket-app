@@ -124,7 +124,7 @@ object TftPanel {
                 val pipe = AaVideoBridge.pipeline
                 val f = face(app)
                 if (pipe == null || ConnectionState.phase != Phase.STREAMING) return@execute
-                if (f != Face.OFF || RideCard.on(app) || Odometer.on(app)) RideMeter.start(app, lean = f == Face.LEAN || f == Face.RACE) else RideMeter.stop()
+                if (f != Face.OFF || RideCard.on(app) || Odometer.on(app) || TftGoodbye.on(app)) RideMeter.start(app, lean = f == Face.LEAN || f == Face.RACE) else RideMeter.stop()
                 pipe.setInfo({ w, h -> info(app, f, w, h) }, { readInfo(app, f) }, if (f == Face.LEAN || f == Face.RACE) 250L else 500L)
                 if (f == Face.OFF) pipe.setPanel(null, null, 0)
                 else {
