@@ -87,7 +87,7 @@ function render(){
 
   /* voice */
   const m=s.mic||{};
-  $('voiceText').textContent=s.noNet?'Ora non può rispondere: manca Internet.':!m.bt?'Collega l\'interfono al telefono.':live?'Dillo quando vuoi, senza toccare nulla.':'Pronto appena c\'è Android Auto sul TFT.';
+  $('voiceText').textContent=s.noNet?'Ora non può rispondere: manca Internet.':!m.bt?'Collega l\'interfono al telefono.':m.scooter?'Il telefono è collegato allo scooter, non all\'interfono.':live?'Dillo quando vuoi, senza toccare nulla.':'Pronto appena c\'è Android Auto sul TFT.';
   const src=$('micSrc');src.classList.toggle('ok',!!m.bt&&!m.scooter);
   const sp=src.querySelector('span');sp.textContent='';
   if(m.bt){sp.append(m.scooter?'Il telefono sta usando lo scooter come cuffia: ':'Collegato al telefono: ');const b=document.createElement('b');b.textContent=m.name;sp.append(b)}
@@ -96,9 +96,9 @@ function render(){
   $('vBt').textContent=!m.bt?'Abbina l\'interfono al telefono sul primo canale, come cuffia per le chiamate.':m.scooter?'Il telefono usa lo scooter ('+m.name+') al posto dell\'interfono. Nelle opzioni Bluetooth dello scooter spegni «Chiamate», così resta attivo l\'interfono.':'Collegato: '+m.name+'.';
   const vd=$('verdict');$('meter').hidden=!m.testing;$('meter').firstElementChild.style.width=(m.level||0)+'%';const tr=m.testing?m:m.last;vd.hidden=!tr;
   if(tr){
-    const from=tr.device&&tr.device!=='telefono'?tr.device:tr.route,ph=tr.route==='telefono'||tr.device==='telefono',end=m.testing?'':' Prova finita, il microfono è di nuovo libero.';
-    vd.className='verdict'+(tr.voice?(ph&&m.bt?' warn':' ok'):end?' warn':'');
-    vd.textContent=(!tr.voice?(end?'Non ho sentito la tua voce. Controlla che l\'interfono sia acceso e collegato, poi riprova.':!tr.works?'Cerco il microfono: '+(tr.route||'…')+'.':'Microfono aperto: '+from+'. Parla come quando dai un comando.'):ph&&m.bt?'Ti sento solo dal microfono del telefono. L\'interfono non mi passa la voce: mandami il rapporto.':ph?'Ti sento dal microfono del telefono.':'Ti sento da: '+from+'. L\'interfono funziona.')+(tr.voice?end:'');
+    const from=tr.device&&tr.device!=='telefono'?tr.device:tr.route,ph=tr.route==='telefono'||tr.device==='telefono',sc=!ph&&(tr.device?/^voge/i.test(tr.device):!!m.scooter),fix=' Collega l\'interfono al telefono, poi spegni «Chiamate» nelle opzioni Bluetooth dello scooter.',end=m.testing?'':' Prova finita, il microfono è di nuovo libero.';
+    vd.className='verdict'+(tr.voice?(sc||ph&&m.bt?' warn':' ok'):end?' warn':'');
+    vd.textContent=(!tr.voice?(end?'Non ho sentito la tua voce. Controlla che l\'interfono sia acceso e collegato, poi riprova.':!tr.works?'Cerco il microfono: '+(tr.route||'…')+'.':'Microfono aperto: '+from+'. Parla come quando dai un comando.'):sc?'Ti sento dallo scooter'+(tr.device?' ('+tr.device+')':'')+', non dall\'interfono.'+fix:ph&&m.scooter?'Ti sento solo dal microfono del telefono. Il Bluetooth collegato è quello dello scooter, non l\'interfono.'+fix:ph&&m.bt?'Ti sento solo dal microfono del telefono. L\'interfono non mi passa la voce: mandami il rapporto.':ph?'Ti sento dal microfono del telefono.':'Ti sento da: '+from+'. L\'interfono funziona.')+(tr.voice?end:'');
   }
   $('intercomMic').checked=!!m.intercom;$('intercomMic').disabled=!m.bt&&!m.intercom;
   $('srcText').textContent=m.intercom?'Quando dici «Ehi Google», l\'app chiede anche il microfono dell\'interfono. Se l\'Assistente si chiude subito, torna da sola a quello del telefono.':'Mentre l\'Assistente ascolta, Android usa il microfono del telefono. Da fermo va bene, in tasca può sentirti poco: accendi qui sotto per provare quello dell\'interfono.';
