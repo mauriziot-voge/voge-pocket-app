@@ -6,9 +6,12 @@ Plancia è una versione modificata di RidePasca, RideScreen AA e OpenCfMoto. Il 
 - **Il tuo quadro e l'arrivederci** (dalla 4.1): per le schermate e per i km del saluto finale l'app legge il GPS e i sensori del
   telefono mentre è collegata al TFT. Conserva sul telefono solo i chilometri, il tempo di marcia e l'ora dell'ultimo movimento. Non registra il
   percorso e non invia questi dati a nessuno.
-- **Cartolina del giro** (spenta finché non la accendi): solo in questo caso l'app conserva sul telefono il percorso del giro, in un
-  file escluso dai backup. Si cancella con il giro successivo, con «Azzera» o spegnendo la cartolina. L'immagine non ha mappa né
-  nomi di strade, non disegna i 500 metri intorno a partenza e arrivo, e parte solo se la mandi tu.
+- **Cartolina del giro** (spenta finché non la accendi): solo in questo caso l'app conserva sul telefono il percorso del giro con l'ora
+  dei passaggi, in file esclusi dai backup: il giro in corso, gli ultimi 30 di almeno 5 km e quelli che hai sistemato, salvato o mandato.
+  Ognuno si cancella dalla sua pagina, quello in corso con «Azzera», tutti spegnendo la cartolina. Quando la apri, per disegnare la mappa
+  l'app scarica da OpenFreeMap (tiles.openfreemap.org) i fogli della zona: il servizio riceve l'indirizzo Internet del telefono e quali
+  fogli servono, non il percorso, gli orari o il nome. Le foto che aggiungi sono copie tenute dall'app. Finché «Nascondi casa» è acceso
+  l'immagine non disegna i 500 metri intorno a partenza e arrivo; riporta però i paesi, gli orari e le soste. Parte solo se la mandi tu.
 - **Il film del giro** (spento finché non lo accendi): mentre sei collegato al TFT l'app segna ogni secondo chilometri, velocità, piega e
   altitudine, non la posizione, in un file escluso dai backup che si cancella con il giro successivo, con «Azzera» o spegnendo il film.
   Quando lo chiedi tu, copia dalla dashcam pochi secondi per scena e monta il video sul telefono. Nel video non ci sono la velocità né i

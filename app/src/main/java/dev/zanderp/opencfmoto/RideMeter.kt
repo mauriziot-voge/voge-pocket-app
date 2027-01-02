@@ -86,7 +86,18 @@ object RideMeter : LocationListener, SensorEventListener {
     val km: Double get() = synchronized(sums) { sums.metres / 1000.0 }
     val movingMs: Long get() = synchronized(sums) { sums.movingMs }
     val averageKmh: Double? get() = synchronized(sums) { sums.average() }
-    val altitudeM: Double? get() = last?.takeIf { it.hasAltitude() && gps }?.altitude
+    val altitudeM: Double? get() = last?.takeIf { gps }?.let { height(it) }
+
+    /**
+     * Metres above the sea. What a GPS calls altitude is above an ideal ellipsoid, and around Italy the sea is some 46 metres
+     * higher than that (41 to 52): without this, Bari is a hill. From Android 14 the phone often does the sum itself, exactly.
+     */
+    fun height(l: Location): Double? = when {
+        android.os.Build.VERSION.SDK_INT >= 34 && l.hasMslAltitude() -> l.mslAltitudeMeters
+        !l.hasAltitude() -> null
+        l.latitude in 35.0..48.5 && l.longitude in 5.5..19.5 -> l.altitude - 46
+        else -> l.altitude
+    }
     /** Where we are, as long as the GPS is answering. */
     val here: Location? get() = last?.takeIf { gps }
     /** km/h from the GPS; null when it isn't answering. */
@@ -109,7 +120,7 @@ object RideMeter : LocationListener, SensorEventListener {
             val p = prefs(c)
             synchronized(sums) { sums.metres = Double.fromBits(p.getLong("m", 0L)); sums.movingMs = p.getLong("ms", 0L) }
             movedAt = p.getLong("at", 0L)
-            if (movedAt > 0 && System.currentTimeMillis() - movedAt > NEW_RIDE_MS) zero("a new ride")
+            if (movedAt > 0 && System.currentTimeMillis() - movedAt > NEW_RIDE_MS) { RideCard.keep(c); zero("a new ride") }
             last = null; fixAt = 0; speedMs = 0f; accel = 0f; bearing = null
             on = c.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED &&
                 LocationHub.subscribe(c, this, listOf(LocationFanout.Spec(LocationManager.GPS_PROVIDER, 1000L, 0f)), this)

@@ -67,9 +67,10 @@ object RideTrace {
     /** One good position of a scooter that is moving, from [RideMeter]: [metres] since the start of the ride. */
     @Synchronized
     fun add(ctx: Context, l: Location, metres: Double, lean: Float) {
-        if (l.hasAltitude()) {
+        val high = RideMeter.height(l)
+        if (high != null) {
             // The GPS is right about the height only on average: ten seconds or so take the steps away.
-            level = if (level.isNaN()) l.altitude else level + (l.altitude - level) * 0.12
+            level = if (level.isNaN()) high else level + (high - level) * 0.12
             if (heights.isEmpty() || metres - heights.last().m >= STEP_M) { heights.addLast(Height(metres.toFloat(), level.toFloat())); while (heights.size > HEIGHTS) heights.removeFirst() }
         }
         if (!on(ctx)) return

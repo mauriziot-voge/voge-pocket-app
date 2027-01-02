@@ -112,12 +112,9 @@
 
     <div class="card" id="giroCard" hidden>
       <div class="chead"><div class="cico"><svg><use href="#i-map"/></svg></div><div class="grow"><h2>Cartolina del giro</h2><p id="giroText"></p></div></div>
-      <label class="toggle" style="margin-top:14px"><input type="checkbox" id="giroOn"><span><b>Prepara la cartolina</b><br><small>Un'immagine con il disegno del giro, i km e le curve, da mandare al gruppo.</small></span></label>
-      <div id="giroMore" hidden>
-        <img class="giroimg" id="giroImg" alt="La cartolina del giro" hidden>
-        <button class="btn pri block" type="button" id="giroShare" style="margin-top:14px" hidden>Manda la cartolina</button>
-        <p class="why">Il percorso resta solo sul telefono e si cancella con il giro dopo o spegnendo la cartolina. Nel disegno non ci sono mappa e strade, e mancano i 500 metri intorno a partenza e arrivo.</p>
-      </div>
+      <label class="toggle" style="margin-top:14px"><input type="checkbox" id="giroOn"><span><b>Prepara la cartolina</b><br><small>Il percorso sulla mappa, con i paesi, le soste, le quote e le tue foto.</small></span></label>
+      <div class="ask" id="giroSure" hidden><p>Se la spegni, Plancia cancella <b id="giroCount"></b>.</p><div class="btn-row"><button class="btn ghost" type="button" id="giroNo">Annulla</button><button class="btn soft" type="button" id="giroYes">Spegni e cancella</button></div></div>
+      <button class="btn pri block" type="button" id="giroOpen" style="margin-top:14px" hidden>Apri la cartolina</button>
     </div>
 
     <div class="card" id="filmCard" hidden>
@@ -301,6 +298,27 @@
   </div>
 </section>
 
+<section class="screen" id="giro">
+  <div class="sub"><button class="iconbtn" type="button" data-back aria-label="Indietro"><svg><use href="#i-back"/></svg></button><h1>Cartolina del giro</h1></div>
+  <div class="stack">
+    <canvas class="giroimg" id="gCard" width="1080" height="1350" role="img" aria-label="La cartolina del giro"></canvas>
+    <p class="why" id="gSay" role="status" hidden></p><button class="btn ghost block" type="button" id="gAgain" style="margin-top:10px" hidden>Riprova</button>
+    <div class="btn-row" style="margin-top:14px"><button class="btn soft" type="button" id="gSave">Salva in galleria</button><button class="btn pri" type="button" id="gSend">Manda</button></div>
+    <div class="card" style="margin-top:16px">
+      <div class="cells" style="margin-top:0"><p>Stile</p><div class="seg" id="gLook"></div></div>
+      <div class="cells"><p>Forma</p><div class="seg" id="gFormat"></div></div>
+      <label class="field" style="margin-top:16px"><span>Titolo</span><input type="text" id="gTitle" maxlength="60" autocomplete="off" autocapitalize="sentences" enterkeyhint="done"></label>
+      <label class="field"><span>Un pensiero</span><input type="text" id="gNote" maxlength="110" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" placeholder="Con chi eri, dove hai mangiato…"></label>
+      <div class="cells"><p>Foto</p><small class="tip">Fino a tre. Se le hai scattate durante il giro, si mettono da sole nel punto giusto della mappa.</small><div class="btn-row" style="margin-top:10px"><button class="btn soft" type="button" id="gPhotos">Aggiungi foto</button><button class="btn ghost" type="button" id="gNoPhotos" hidden>Togli</button></div></div>
+      <label class="toggle" style="margin-top:14px"><input type="checkbox" id="gStops"><span><b>Mostra le soste</b><br><small>Quelle di almeno dieci minuti.</small></span></label>
+      <label class="toggle"><input type="checkbox" id="gHide"><span><b>Nascondi casa</b><br><small>Non disegna i 500 metri intorno a partenza e arrivo.</small></span></label>
+    </div>
+    <div class="card" id="gRides" style="margin-top:14px" hidden><h2 class="h">I tuoi giri</h2><div class="giros" id="gList"></div></div>
+    <button class="btn ghost block" type="button" id="gDelete" style="margin-top:14px" hidden>Cancella questo giro</button>
+    <p class="why" style="margin-top:14px">I percorsi restano solo su questo telefono. Per disegnare la mappa Plancia scarica da OpenFreeMap i fogli della zona: il servizio vede la zona, non il tuo percorso. Tiene gli ultimi 30 giri di almeno 5 km, più quelli che hai sistemato, salvato o mandato.</p>
+  </div>
+</section>
+
 <section class="screen" id="sfondo">
   <div class="sub"><button class="iconbtn" type="button" data-back aria-label="Indietro"><svg><use href="#i-back"/></svg></button><h1>Il tuo sfondo</h1></div>
   <div class="stack">
@@ -335,6 +353,8 @@ In marcia distrae dalla strada e può causare incidenti. Chi la usa mentre guida
   <div class="btn-row"><button class="btn ghost" type="button" id="nNo">Annulla</button><button class="btn pri" type="button" id="nYes">Ho capito, mostrala</button></div>
 </div>
 <script src="sfondo.js"></script>
+<script src="cartolina.js"></script>
+<script src="giro.js"></script>
 <script src="tft.js"></script>
 </body>
 </html>

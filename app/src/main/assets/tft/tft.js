@@ -4,7 +4,7 @@
 const N=window.TFT||null,$=id=>document.getElementById(id),$$=(q,r=document)=>[...r.querySelectorAll(q)];
 const call=(m,...a)=>{try{return N&&N[m]?N[m](...a.map(String)):null}catch(e){console.warn(m,e);return null}};
 const store={get(k){try{return localStorage.getItem('tft.'+k)}catch(_){return null}},set(k,v){try{localStorage.setItem('tft.'+k,v)}catch(_){}}};
-let S={},page='home',stack=[],ask=null,giroMark='';
+let S={},page='home',stack=[],ask=null;
 const cellBoxes=()=>$$('#cells select');
 /* the boxes of each screen, in the order the app keeps them */
 const QUAD=['In alto a sinistra','In alto a destra','In basso a sinistra','In basso a destra'],BOXES={'su-misura':QUAD,strumenti:QUAD,basso:['In basso, a sinistra','In basso, al centro','In basso, a destra','In alto a destra'],lati:['A sinistra, al centro','A sinistra, in basso','A destra, in cima','A destra, secondo','A destra, terzo','A destra, in basso'],orizzonte:['Primo a sinistra','Secondo a sinistra','Primo a destra','Secondo a destra']};
@@ -13,7 +13,7 @@ let cellsOf='';
 
 /* ---------- navigation ---------- */
 function show(id,push=true){
-  if(id===page)return;if(page==='voce'&&S.mic&&S.mic.testing)call('micTest','false');if(push)stack.push(page);page=id;
+  if(id===page)return;if(page==='voce'&&S.mic&&S.mic.testing)call('micTest','false');if(page==='giro')Giro.leave();if(push)stack.push(page);page=id;
   $$('.screen').forEach(s=>s.classList.toggle('active',s.id===id));scrollTo(0,0);call('page',id);
   if(id==='licenze')loadLicences();if(id==='dashcam')openDvr();
 }
@@ -154,10 +154,9 @@ function render(){
   $('panelMore').hidden=!some;$('panelKm').textContent=pn.km||'0,0';$('panelAlways').hidden=pn.always!==false;
   $('panelWhy').textContent=pn.always===false?'Per contare i chilometri con il telefono in tasca serve la posizione «Sempre»: Plancia la usa solo con il TFT collegato'+(s.giro&&s.giro.on?'.':' e non registra il percorso.'):face==='piega'||face==='orizzonte'?'L\'inclinazione è una stima, dal GPS e dai sensori del telefono. Tieni sempre gli occhi sulla strada.':'Li conta il GPS del telefono: possono differire un po\' da quelli dello scooter. Dopo 4 ore di sosta ripartono da zero.';
   looks(pn,face);cellBoxes().forEach((b,i)=>{const v=(pn.cells||[])[i];if(v&&document.activeElement!==b)b.value=v});$('turnsOn').checked=!!pn.turns;
-  const gi=s.giro||{};$('giroCard').hidden=!s.saved;$('filmCard').hidden=!s.saved;$('giroOn').checked=!!gi.on;$('giroMore').hidden=!gi.on;$('giroShare').hidden=$('giroImg').hidden=!gi.ready;
-  $('giroText').textContent=!gi.on?'Il ricordo del giro, da condividere.':gi.ready?gi.km+' km fin qui.':'Si prepara da sola dopo il primo chilometro con il TFT collegato.';
-  if(gi.ready&&gi.mark!==giroMark){giroMark=gi.mark;setTimeout(()=>{const u=call('rideCardImage');if(u)$('giroImg').src=u;else $('giroImg').hidden=true},60)}
-  if(gi.open){call('rideCardSeen');show('home');setTimeout(()=>$('giroCard').scrollIntoView({block:'start',behavior:'smooth'}),350)}
+  const gi=s.giro||{};$('giroCard').hidden=!s.saved;$('filmCard').hidden=!s.saved;$('giroOn').checked=!!gi.on;$('giroOpen').hidden=!gi.on||!gi.ready&&!gi.past;if(!gi.on)$('giroSure').hidden=true;
+  $('giroText').textContent=!gi.on?'Il ricordo del giro, da condividere.':gi.ready?gi.km+' km fin qui.'+(gi.past?gi.past===1?' Ne hai un\'altra da rivedere.':' Ne hai altre '+gi.past+' da rivedere.':''):gi.past?'Hai '+(gi.past===1?'un giro':gi.past+' giri')+' da rivedere.':'Si prepara da sola dopo il primo chilometro con il TFT collegato.';
+  if(gi.open){call('rideCardSeen');card()}
   $('helloOn').checked=he.on!==false;$('helloShow').textContent=he.name||'RIDER';$('helloNow').disabled=!live||cam!=='aa';$('byeOn').checked=he.bye!==false;$('byeNow').disabled=!live;
   if(document.activeElement!==$('helloName'))$('helloName').value=he.name||'';
   $('srcBtn').hidden=!s.source;$('srcBtn').dataset.link=s.source||'';
@@ -237,7 +236,11 @@ function photo(fresh){
 $('sfOther').onclick=()=>call('lookPhoto');
 $('sfSave').onclick=()=>{const j=bg.canvas().toDataURL('image/jpeg',.92).split(',')[1];
   if(call('lookPhotoSave',j,JSON.stringify(bg.state()),bgNew)===false){$('sfErr').textContent='Non riesco a salvarlo. Controlla lo spazio libero sul telefono e riprova.';$('sfErr').hidden=false;return}back()};
-$('turnsOn').onchange=e=>call('turns',e.target.checked);$('giroOn').onchange=e=>call('rideCard',e.target.checked);$('giroShare').onclick=()=>call('rideCardShare');
+$('turnsOn').onchange=e=>call('turns',e.target.checked);$('giroOpen').onclick=()=>card();
+/* Switching it off throws the rides away: not with a single touch. */
+$('giroOn').onchange=e=>{const n=((S.giro||{}).past||0)+((S.giro||{}).ready?1:0);if(e.target.checked||!n)return call('rideCard',e.target.checked);e.target.checked=true;$('giroCount').textContent=n===1?'il giro conservato':'i '+n+' giri conservati';$('giroSure').hidden=false};
+$('giroNo').onclick=()=>{$('giroSure').hidden=true};$('giroYes').onclick=()=>{$('giroSure').hidden=true;call('rideCard',false)};
+function card(){const g=S.giro||{};let id='ora';if(!g.ready)try{id=JSON.parse(call('giroRides')||'[]')[0].id}catch(_){return}if(page!=='giro'){if(page!=='home')home();show('giro')}Giro.open(id)}
 $('helloOn').onchange=e=>call('hello',e.target.checked);$('helloNow').onclick=()=>call('helloNow');$('byeOn').onchange=e=>call('bye',e.target.checked);$('byeNow').onclick=()=>call('byeNow');
 $('helloForm').onsubmit=e=>{e.preventDefault();call('helloName',$('helloName').value);$('helloName').blur()};
 $('mirrorOn').onchange=e=>call('camMirror',e.target.checked);

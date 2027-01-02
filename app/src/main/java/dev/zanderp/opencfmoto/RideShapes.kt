@@ -45,22 +45,12 @@ internal object Sun {
 
 /** A ride as a line, for its card: lengths in metres, no Android and no map. */
 internal object Track {
-    class Pt(val lat: Double, val lon: Double, val alt: Float)
-
-    /** Around the start and the end nothing is drawn: that is where people live. */
-    const val HIDDEN_M = 500.0
+    /** [at]: seconds since 1970, 0 when it isn't known. */
+    class Pt(val lat: Double, val lon: Double, val alt: Float, val at: Long = 0L)
 
     fun metres(a: Pt, b: Pt): Double {
         val k = 111_195.0
         return hypot((b.lat - a.lat) * k, (b.lon - a.lon) * k * cos(Math.toRadians((a.lat + b.lat) / 2)))
-    }
-
-    fun trimmed(t: List<Pt>): List<Pt> {
-        if (t.size < 3) return emptyList()
-        val first = t.first(); val last = t.last()
-        val from = t.indexOfFirst { metres(first, it) >= HIDDEN_M }
-        val to = t.indexOfLast { metres(last, it) >= HIDDEN_M }
-        return if (from < 0 || to - from < 8) emptyList() else t.subList(from, to + 1).toList()
     }
 
     /** x to the right and y down, in metres from the middle of the ride. */

@@ -97,22 +97,34 @@ internal class TftLook(
          * shape of the TFT (assets/tft/sfondo.js) and gives the result to [savePhoto]. Nothing changes on the TFT until then.
          */
         fun openPhoto(ctx: Context, uri: Uri): Boolean = try {
-            val size = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-            ctx.contentResolver.openInputStream(uri).use { BitmapFactory.decodeStream(it, null, size) }
-            val o = BitmapFactory.Options().apply { inSampleSize = 1; while (maxOf(size.outWidth, size.outHeight) / (inSampleSize * 2) >= LARGE) inSampleSize *= 2 }
-            val all = ctx.contentResolver.openInputStream(uri).use { BitmapFactory.decodeStream(it, null, o) } ?: throw IllegalArgumentException("not a picture")
-            val m = Matrix()
-            try { ctx.contentResolver.openInputStream(uri)?.use {
-                when (android.media.ExifInterface(it).getAttributeInt(android.media.ExifInterface.TAG_ORIENTATION, 1)) {
-                    2 -> m.postScale(-1f, 1f); 3 -> m.postRotate(180f); 4 -> m.postScale(1f, -1f); 5 -> { m.postRotate(90f); m.postScale(-1f, 1f) }
-                    6 -> m.postRotate(90f); 7 -> { m.postRotate(270f); m.postScale(-1f, 1f) }; 8 -> m.postRotate(270f)
-                }
-            } } catch (_: Exception) {}
-            val k = minOf(1f, LARGE / maxOf(all.width, all.height).toFloat()); m.postScale(k, k)
-            val out = Bitmap.createBitmap(all, 0, 0, all.width, all.height, m, true)
+            val out = upright(ctx, uri, LARGE)
             keep(ctx, FRESH) { out.compress(Bitmap.CompressFormat.JPEG, 92, it) }
         } catch (e: Exception) { LogBus.log("[PANEL] picture not read: ${e.javaClass.simpleName}"); false }
         catch (e: OutOfMemoryError) { LogBus.log("[PANEL] picture too large"); false }
+
+        /** A picture from the gallery the way it was seen when it was taken, its long side no more than [large]. */
+        fun upright(ctx: Context, uri: Uri, large: Int): Bitmap {
+            val size = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            ctx.contentResolver.openInputStream(uri).use { BitmapFactory.decodeStream(it, null, size) }
+            val o = BitmapFactory.Options().apply { inSampleSize = 1; while (maxOf(size.outWidth, size.outHeight) / (inSampleSize * 2) >= large) inSampleSize *= 2 }
+            val all = ctx.contentResolver.openInputStream(uri).use { BitmapFactory.decodeStream(it, null, o) } ?: throw IllegalArgumentException("not a picture")
+            val m = Matrix()
+            when (exif(ctx, uri) { it.getAttributeInt(android.media.ExifInterface.TAG_ORIENTATION, 1) }) {
+                2 -> m.postScale(-1f, 1f); 3 -> m.postRotate(180f); 4 -> m.postScale(1f, -1f); 5 -> { m.postRotate(90f); m.postScale(-1f, 1f) }
+                6 -> m.postRotate(90f); 7 -> { m.postRotate(270f); m.postScale(-1f, 1f) }; 8 -> m.postRotate(270f)
+            }
+            val k = minOf(1f, large / maxOf(all.width, all.height).toFloat()); m.postScale(k, k)
+            return Bitmap.createBitmap(all, 0, 0, all.width, all.height, m, true)
+        }
+
+        /** When a picture was taken, in milliseconds by the phone's clock; 0 when it doesn't say. */
+        fun takenAt(ctx: Context, uri: Uri): Long {
+            val t = exif(ctx, uri) { it.getAttribute(android.media.ExifInterface.TAG_DATETIME_ORIGINAL) ?: it.getAttribute(android.media.ExifInterface.TAG_DATETIME) } ?: return 0L
+            return try { java.text.SimpleDateFormat("yyyy:MM:dd HH:mm:ss", java.util.Locale.ROOT).parse(t)?.time ?: 0L } catch (_: Exception) { 0L }
+        }
+
+        private fun <T> exif(ctx: Context, uri: Uri, read: (android.media.ExifInterface) -> T): T? =
+            try { ctx.contentResolver.openInputStream(uri)?.use { read(android.media.ExifInterface(it)) } } catch (_: Exception) { null }
 
         /** What the page shows while the picture is being placed: the one just chosen, or the one behind the background in use. */
         fun photoFile(ctx: Context, fresh: Boolean): File? =

@@ -202,7 +202,6 @@ pre.lic{white-space:pre-wrap;word-break:break-word;font:12px/1.5 ui-monospace,mo
 .cgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.cgrid label{min-width:0}.cgrid span{display:block;font-size:12.5px;color:var(--mu);margin:0 0 5px 2px}
 .cgrid select{width:100%;min-height:50px;padding:0 30px 0 12px;border-radius:14px;border:1.5px solid var(--line);background:var(--s2);color:var(--tx);font:600 14.5px/1.2 inherit;font-family:inherit;text-overflow:ellipsis;appearance:none;-webkit-appearance:none;background:var(--s2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%2396a49c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 13px center}
 .turnrow{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
-.giroimg{display:block;width:100%;max-width:320px;margin:16px auto 0;border-radius:18px;border:1px solid var(--line)}
 .faces b small{display:none}.faces button:last-child:nth-child(odd){grid-column:1/-1;display:flex;align-items:center;gap:16px;padding:6px;text-align:left}.faces button:last-child:nth-child(odd) img{width:calc(50% - 11px)}.faces button:last-child:nth-child(odd) b{margin:0}.faces button:last-child:nth-child(odd) small{display:block;margin-top:4px;font-size:12.5px;font-weight:500;color:var(--mu)}
 .faces .on{border-color:var(--ac);background:var(--ac-soft)}
 .kmrow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px;font-size:15px;color:var(--tx2)}
@@ -216,3 +215,10 @@ pre.lic{white-space:pre-wrap;word-break:break-word;font:12px/1.5 ui-monospace,mo
 .namef{display:flex;align-items:flex-end;gap:10px;margin-top:14px}
 .namef .field{flex:1;min-width:0}
 .namef .btn{min-height:50px}
+/* «Cartolina del giro» */
+canvas.giroimg{display:block;width:100%;height:auto;max-height:78vh;object-fit:contain;border-radius:20px;margin-top:0;background:var(--s1)}
+.tip{display:block;color:var(--mu);font-size:13.5px;line-height:1.4}
+.ask{margin-top:12px;padding:14px;border-radius:16px;background:var(--s2)}.ask p{margin-bottom:12px}
+.giros{display:grid;gap:8px;margin-top:12px}
+.giror{display:block;width:100%;min-height:58px;padding:10px 14px;border-radius:14px;border:1.5px solid var(--line2);background:var(--s2);color:var(--tx);text-align:left;cursor:pointer}
+.giror b{display:block;font-size:15.5px;line-height:1.25}.giror small{color:var(--mu);font-size:13px}.giror.on{border-color:var(--ac);background:var(--ac-soft)}

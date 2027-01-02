@@ -333,6 +333,13 @@ class TftHome(private val a: AppCompatActivity, private val actions: Actions) {
             if (request.url.host == HOST && (path == "foto-nuova.jpg" || path == "foto.jpg")) TftLook.photoFile(a, path == "foto-nuova.jpg")?.let {
                 try { return WebResourceResponse("image/jpeg", null, it.inputStream()) } catch (_: Exception) {}
             }
+            // «Cartolina del giro»: the map's sheets already fetched, and the rider's photos.
+            if (request.url.host == HOST && path.startsWith("mappa/")) RideMap.file(a, path.removePrefix("mappa/"))?.let {
+                try { return WebResourceResponse("application/octet-stream", null, it.inputStream()) } catch (_: Exception) {}
+            }
+            if (request.url.host == HOST && path.startsWith("giro/")) Regex("giro/([a-z0-9]+)-([0-9])\\.jpg").matchEntire(path)?.let { m ->
+                RideCard.photo(a, m.groupValues[1], m.groupValues[2].toInt())?.takeIf { it.isFile }?.let { try { return WebResourceResponse("image/jpeg", null, it.inputStream()) } catch (_: Exception) {} }
+            }
             if (request.url.host == HOST && !path.contains("..")) try {
                 val stream = a.assets.open("tft/$path")
                 val type = when (path.substringAfterLast('.')) {
@@ -485,8 +492,41 @@ class TftHome(private val a: AppCompatActivity, private val actions: Actions) {
         /** «Cartolina del giro»: keeps the route of the ride, only while it is on. */
         @JavascriptInterface fun rideCard(on: String) = ui { RideCard.setOn(a, on == "true"); push(); if (on == "true") askPosition() }
 
-        /** The card as it is now, small, for the page (not on the main thread). */
-        @JavascriptInterface fun rideCardImage(): String = RideCard.preview(a)
+        /** The rides that have a card, and one of them with its line (not on the main thread). */
+        @JavascriptInterface fun giroRides(): String = RideCard.rides(a).toString()
+        @JavascriptInterface fun giro(id: String): String = try { RideCard.data(a, id) } catch (e: Exception) { LogBus.log("[GIRO] $e"); "{}" }
+
+        /** The map's sheets, as a JSON list of «z/x/y»: the page is called back with how many are missing. */
+        @JavascriptInterface fun giroTiles(ask: String, keys: String) {
+            val list = try { org.json.JSONArray(keys).let { j -> (0 until j.length()).map { j.getString(it) } } } catch (_: Exception) { emptyList() }
+            val n = ask.toIntOrNull() ?: return
+            RideMap.fetch(a, list) { missing -> ui { js("Giro.sheets($n,$missing)") } }
+        }
+
+        /** The style and the shape of the last card: the next one starts from there. */
+        @JavascriptInterface fun giroStyle(): String = RideCard.style(a)
+        @JavascriptInterface fun giroSetStyle(json: String) = RideCard.setStyle(a, json)
+
+        @JavascriptInterface fun giroEdit(id: String, edit: String, mine: String) = RideCard.edit(a, id, edit, mine == "true")
+
+        @JavascriptInterface fun giroDelete(id: String) { if (id != RideCard.NOW) RideCard.delete(a, id); push() }
+
+        /** Up to three photos of the ride, from Android's own picker. */
+        @JavascriptInterface fun giroPhotos(id: String) = ui {
+            pickPhoto?.unregister()
+            pickPhoto = a.activityResultRegistry.register("giro-photo", ActivityResultContracts.PickMultipleVisualMedia(RideCard.PHOTOS)) { uris ->
+                if (uris.isNotEmpty()) Thread { val ok = RideCard.photos(a.applicationContext, id, uris); ui { if (!ok) toast("Non riesco a leggere una delle foto."); js("Giro.photos()") } }.start()
+            }.also { it.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
+        }
+        @JavascriptInterface fun giroNoPhotos(id: String) { RideCard.photos(a, id, emptyList()) }
+
+        /** The finished card, a JPEG in base64: to the friends, or («save») in the gallery. */
+        @JavascriptInterface fun giroOut(jpeg: String, how: String): Boolean {
+            val b = try { android.util.Base64.decode(jpeg, android.util.Base64.DEFAULT) } catch (_: IllegalArgumentException) { return false }
+            if (how == "save") return RideCard.toGallery(a, b)
+            ui { try { RideCard.share(a, b) } catch (e: Exception) { LogBus.log("[GIRO] not shared: $e"); toast("Non riesco a mandarla.") } }
+            return true
+        }
 
         /** The notification has done its job: the page is showing the card. */
         @JavascriptInterface fun rideCardSeen() = ui { a.intent?.removeExtra(RideCard.EXTRA_OPEN) }
@@ -496,8 +536,6 @@ class TftHome(private val a: AppCompatActivity, private val actions: Actions) {
 
         /** «Il film del giro» is made in Plancia's own page, where the dashcam's archive is. */
         @JavascriptInterface fun film() = ui { TftLink.toPocket(a, "film") }
-
-        @JavascriptInterface fun rideCardShare() = ui { RideCard.share(a) }
 
         @JavascriptInterface fun panelAlways() = ui { BackgroundLocationAsk.ask(a) }
 

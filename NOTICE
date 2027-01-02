@@ -142,6 +142,8 @@ Third-party dependencies (fetched at build time, not vendored)
 OpenStreetMap data used for Map / GPX (and via OpenFreeMap / OSRM / Overpass /
 Nominatim / Valhalla when online) is © OpenStreetMap contributors, available under the
 Open Database License (ODbL). OpenFreeMap styles/tiles: see openfreemap.org terms.
+«Cartolina del giro» draws its own map from OpenFreeMap tiles in the OpenMapTiles schema
+(© OpenMapTiles, openmaptiles.org); the credit is printed on every card.
 Valhalla routing (avoid highways/tolls fallback): public instance at
 valhalla1.openstreetmap.de — please be polite with request volume.
 
