@@ -470,7 +470,7 @@ class TftHome(private val a: AppCompatActivity, private val actions: Actions) {
         @JavascriptInterface fun lookPhoto() = ui {
             pickPhoto?.unregister()
             pickPhoto = a.activityResultRegistry.register("tft-photo", ActivityResultContracts.PickVisualMedia()) { uri ->
-                if (uri != null) Thread { val ok = TftLook.openPhoto(a.applicationContext, uri); ui { if (ok) js("TftApp.photo(true)") else toast("Non riesco a leggere questa foto.") } }.start()
+                if (uri != null) Thread { val faces = TftLook.openPhoto(a.applicationContext, uri); ui { if (faces != null) js("TftApp.photo(true,$faces)") else toast("Non riesco a leggere questa foto.") } }.start()
             }.also { it.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
         }
 

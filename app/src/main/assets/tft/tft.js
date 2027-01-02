@@ -226,11 +226,11 @@ $$('#backSeg button').forEach(b=>b.onclick=()=>b.dataset.back==='foto'&&!S.panel
 
 /* ---------- «Il tuo sfondo» ---------- */
 let bg=null,bgNew=false;
-function photo(fresh){
+function photo(fresh,faces){
   const l=S.panel?.look||{},t=Sfondo.theme(l.theme,l.frame,l.tint),im=new Image();let keep=null;if(!fresh&&l.edit)try{keep=JSON.parse(l.edit)}catch(_){}
   bgNew=!!fresh;if(!bg)bg=Sfondo.editor($('sfBox'),{theme:t});else bg.theme(t);
   $('sfErr').hidden=true;$('sfSave').disabled=true;
-  im.onload=()=>{bg.load(im,keep);$('sfSave').disabled=false};im.onerror=()=>{$('sfErr').textContent='Non riesco ad aprire questa foto. Provane un\'altra.';$('sfErr').hidden=false};
+  im.onload=()=>{bg.load(im,keep,faces);$('sfSave').disabled=false};im.onerror=()=>{$('sfErr').textContent='Non riesco ad aprire questa foto. Provane un\'altra.';$('sfErr').hidden=false};
   im.src=(fresh?'foto-nuova.jpg?':'foto.jpg?')+Date.now();show('sfondo');scrollTo(0,0);
 }
 $('sfOther').onclick=()=>call('lookPhoto');

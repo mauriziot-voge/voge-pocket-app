@@ -27,8 +27,8 @@ android {
         manifestPlaceholders["appIconRound"] = if (official) "@mipmap/ic_launcher_round" else "@mipmap/ic_prova_round"
         minSdk = 29
         targetSdk = 36
-        versionCode = 29
-        versionName = if (official) "4.2" else "4.2 prova 3"
+        versionCode = 30
+        versionName = if (official) "4.2" else "4.2 prova 4"
 
         // Default OpenRouteService key used when the rider hasn't entered their own. Supply it via
         // `-PorsApiKey=...`, an `orsApiKey` in gradle.properties, or the ORS_API_KEY env var so the

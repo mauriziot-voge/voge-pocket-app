@@ -95,12 +95,22 @@ internal class TftLook(
         /**
          * A picture from the gallery, upright and no larger than a phone can move under a finger: the page cuts it to the
          * shape of the TFT (assets/tft/sfondo.js) and gives the result to [savePhoto]. Nothing changes on the TFT until then.
+         * Answers with the faces in it, so that the page doesn't cut them off; null when the picture can't be read.
          */
-        fun openPhoto(ctx: Context, uri: Uri): Boolean = try {
+        fun openPhoto(ctx: Context, uri: Uri): String? = try {
             val out = upright(ctx, uri, LARGE)
-            keep(ctx, FRESH) { out.compress(Bitmap.CompressFormat.JPEG, 92, it) }
-        } catch (e: Exception) { LogBus.log("[PANEL] picture not read: ${e.javaClass.simpleName}"); false }
-        catch (e: OutOfMemoryError) { LogBus.log("[PANEL] picture too large"); false }
+            if (keep(ctx, FRESH) { out.compress(Bitmap.CompressFormat.JPEG, 92, it) }) faces(out) else null
+        } catch (e: Exception) { LogBus.log("[PANEL] picture not read: ${e.javaClass.simpleName}"); null }
+        catch (e: OutOfMemoryError) { LogBus.log("[PANEL] picture too large"); null }
+
+        /** Where the faces are, by Android itself and on the phone: [[x, y, distance between the eyes], …], as fractions. Not who. */
+        private fun faces(b: Bitmap): String = try {
+            val k = 640f / maxOf(b.width, b.height); val w = maxOf(2, (b.width * k).toInt() and 1.inv()); val h = maxOf(2, (b.height * k).toInt() and 1.inv())
+            val small = Bitmap.createScaledBitmap(b, w, h, true).copy(Bitmap.Config.RGB_565, false)
+            val found = arrayOfNulls<android.media.FaceDetector.Face>(6); val n = android.media.FaceDetector(w, h, found.size).findFaces(small, found)
+            val at = android.graphics.PointF()
+            found.take(n).filterNotNull().filter { it.confidence() >= 0.45f && it.eyesDistance() > w * 0.02f }.joinToString(",", "[", "]") { it.getMidPoint(at); "[${at.x / w},${at.y / h},${it.eyesDistance() / w}]" }
+        } catch (_: Exception) { "[]" } catch (_: OutOfMemoryError) { "[]" }
 
         /** A picture from the gallery the way it was seen when it was taken, its long side no more than [large]. */
         fun upright(ctx: Context, uri: Uri, large: Int): Bitmap {

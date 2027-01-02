@@ -2,7 +2,7 @@
 .sf-stage{border-radius:18px;overflow:hidden;background:#000;line-height:0;box-shadow:0 0 0 1px var(--line2)}
 .sf-stage canvas{width:100%;height:auto;aspect-ratio:1024/464;touch-action:none;cursor:grab;display:block;outline-offset:-3px}.sf-stage canvas:active{cursor:grabbing}
 .sf-hint{margin:10px 2px 14px;font-size:14px;color:var(--mu)}
-.sf-row{display:flex;gap:8px;margin-bottom:10px}
+.sf-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
 .sf-row button{flex:1 1 0;min-height:46px;padding:0 8px;display:flex;align-items:center;justify-content:center;gap:7px;border-radius:14px;border:1.5px solid var(--line2);background:var(--s2);color:var(--tx);font:inherit;font-weight:700;font-size:14.5px;cursor:pointer}
 .sf-row svg{width:18px;height:18px;flex:none}
 .sf-row .on,.sf-tones .on{border-color:var(--ac);background:var(--ac-soft)}
