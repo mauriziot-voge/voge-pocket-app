@@ -329,6 +329,10 @@ class TftHome(private val a: AppCompatActivity, private val actions: Actions) {
     private inner class Client : WebViewClient() {
         override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse {
             val path = request.url.path.orEmpty().trimStart('/').ifEmpty { "index.html" }
+            // The rider's own picture, for the page that places it: it never leaves the phone.
+            if (request.url.host == HOST && (path == "foto-nuova.jpg" || path == "foto.jpg")) TftLook.photoFile(a, path == "foto-nuova.jpg")?.let {
+                try { return WebResourceResponse("image/jpeg", null, it.inputStream()) } catch (_: Exception) {}
+            }
             if (request.url.host == HOST && !path.contains("..")) try {
                 val stream = a.assets.open("tft/$path")
                 val type = when (path.substringAfterLast('.')) {
@@ -459,8 +463,15 @@ class TftHome(private val a: AppCompatActivity, private val actions: Actions) {
         @JavascriptInterface fun lookPhoto() = ui {
             pickPhoto?.unregister()
             pickPhoto = a.activityResultRegistry.register("tft-photo", ActivityResultContracts.PickVisualMedia()) { uri ->
-                if (uri != null) Thread { val ok = TftLook.takePhoto(a.applicationContext, uri); ui { if (!ok) toast("Non riesco a leggere questa foto."); push() } }.start()
+                if (uri != null) Thread { val ok = TftLook.openPhoto(a.applicationContext, uri); ui { if (ok) js("TftApp.photo(true)") else toast("Non riesco a leggere questa foto.") } }.start()
             }.also { it.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
+        }
+
+        /** The background as the page has cut it: a JPEG in base64, and how it was placed. False: it couldn't be saved. */
+        @JavascriptInterface fun lookPhotoSave(jpeg: String, edit: String, fresh: String): Boolean {
+            val ok = try { TftLook.savePhoto(a.applicationContext, android.util.Base64.decode(jpeg, android.util.Base64.DEFAULT), edit, fresh == "true") } catch (_: IllegalArgumentException) { false }
+            push()
+            return ok
         }
 
         /** «Svolta grande»: Android Auto says the next turn only to who asks for it when it connects, so it starts again for a few seconds. */

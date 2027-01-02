@@ -47,7 +47,7 @@ async function join(edit){
       if(edit||!w.saved||note){if(!await askWifi(w,note))return false;edit=false;w=await P.invoke('dcCameraWifi')}
       say('Entro nel Wi‑Fi della dashcam. Se Android chiede conferma, accetta.'+(window.TftUI?.state()?.live?' Il TFT può spegnersi per 10–15 secondi.':''));
       try{await P.invoke('dcJoin');say('');renderStatus();if(st.connected)P.toast('Dashcam collegata');return true}
-      catch(e){if(e.why!=='pwd'){say(e.message);return false}say('');note='La password manca o è sbagliata. Riscrivila.'}}
+      catch(e){if(e.why!=='pwd'&&e.why!=='wrong'){say(e.message);return false}say('');note=e.why==='wrong'?'Questa non è la rete della dashcam: lì la dashcam non c\'è. Scegline un\'altra.':'La password manca o è sbagliata. Riscrivila.'}}
     return false}catch(e){say(e.message);return false}finally{joining=false}}
 $('dcWifi').onclick=()=>join();$('dcEdit').onclick=()=>join(true);$('dcPhoneWifi').onclick=()=>P.call('dcOpenWifi');
 $('dcOff').onclick=()=>{closeLive();P.call('dcLeave');P.toast('Dashcam scollegata')};

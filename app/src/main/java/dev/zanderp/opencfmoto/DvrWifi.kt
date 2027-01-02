@@ -76,14 +76,21 @@ object DvrWifi {
             .sortedByDescending { s -> listOf("voge", "dvr", "cam", "carcam", "loncin").any { s.contains(it, ignoreCase = true) } }.take(12)
     } catch (_: Exception) { emptyList() }
 
-    /** The phone was joined by hand: remember the name, so only the password is missing next time. */
+    /**
+     * The phone was joined to the dashcam by hand: its name is the right one. Kept when there was none, so that only the
+     * password is missing, and when the one that was saved has never led to a dashcam (2 Jan 2027: a rider had written his
+     * home's, and went on being told that the dashcam wasn't there).
+     */
     @Suppress("DEPRECATION")
     fun learnName(ctx: Context) {
-        if (ssid(ctx).isNotEmpty()) return
+        val had = ssid(ctx)
+        if (had.isNotEmpty() && prefs(ctx).getString("good", null) == had) return
         try {
             val wm = ctx.applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager
             val s = wm.connectionInfo?.ssid?.trim('"')
-            if (!s.isNullOrBlank() && s != "<unknown ssid>" && !s.startsWith("DIRECT-")) prefs(ctx).edit().putString("ssid", s).apply()
+            if (s.isNullOrBlank() || s == "<unknown ssid>" || s.startsWith("DIRECT-") || s == had) return
+            prefs(ctx).edit().putString("ssid", s).apply()
+            if (had.isNotEmpty()) { why = ""; LogBus.log("[CAM] the phone is in the dashcam's Wi-Fi under another name than the one saved: corrected") }
         } catch (_: Exception) {}
     }
 
@@ -177,10 +184,33 @@ object DvrWifi {
         } catch (e: Exception) { LogBus.log("[CAM] dashcam Wi-Fi: $e"); null } finally { AndroidAutoService.easeWifi(false) }
         if (n == null) { release(ctx); state = State.FAILED; return false }
         // The address arrives a moment after the association.
-        for (k in 0 until 20) { if (DvrLive.findNetwork(ctx, host, quiet = true) != null) break; Thread.sleep(150) }
+        var there: Boolean? = null
+        for (k in 0 until 20) { there = dashcamOn(ctx, n); if (there != null) break; Thread.sleep(150) }
+        if (there == false && !answers(n)) {
+            // The name and the password are right, and so the phone goes in: but it is somebody's router, not the dashcam.
+            why = "wrong"; LogBus.log("[CAM] this isn't the dashcam's Wi-Fi: the dashcam isn't on it")
+            release(ctx); state = State.FAILED
+            return false
+        }
+        if (there == true) prefs(ctx).edit().putString("good", ssid(ctx)).apply()
         state = State.READY
         return true
     }
+
+    /** The name or the password has to be looked at by the rider: asking again leads nowhere. */
+    val needsRider: Boolean get() = why == "pwd" || why == "refused" || why == "wrong"
+
+    /** Whether [n] gives addresses next to the dashcam's own. Null: it hasn't given any yet. */
+    private fun dashcamOn(ctx: Context, n: Network): Boolean? = try {
+        val own = ctx.getSystemService(ConnectivityManager::class.java)?.getLinkProperties(n)?.linkAddresses.orEmpty().filter { it.address is java.net.Inet4Address }
+        val dvr = java.net.InetAddress.getByName(DvrLive.DEFAULT_HOST) as java.net.Inet4Address
+        if (own.isEmpty()) null else own.any { DvrLive.sameSubnet(it.address as java.net.Inet4Address, dvr, it.prefixLength) }
+    } catch (_: Exception) { null }
+
+    /** The last word before saying that a network is the wrong one. */
+    private fun answers(n: Network): Boolean = try {
+        n.socketFactory.createSocket().use { it.connect(java.net.InetSocketAddress(DvrLive.DEFAULT_HOST, 80), 2_500); true }
+    } catch (_: Exception) { false }
 
     /**
      * The phone was joined by hand and lost its Internet to the dashcam's Wi-Fi: ask for the same network for this app
@@ -287,10 +317,10 @@ object DvrWifi {
         val app = ctx.applicationContext
         val cm = app.getSystemService(ConnectivityManager::class.java) ?: return
         val cb = object : ConnectivityManager.NetworkCallback() {
-            override fun onCapabilitiesChanged(n: Network, c: NetworkCapabilities) = note(
+            override fun onCapabilitiesChanged(n: Network, c: NetworkCapabilities) { if (stealsInternet(app)) learnName(app); note(
                 (if (c.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)) "Wi-Fi" else if (c.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR)) "mobile data" else "other") +
                     (if (c.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)) ", works" else ", NOT working") +
-                    if (stealsInternet(app)) " — it is the dashcam's Wi-Fi: no Assistant, no map data" else "")
+                    if (stealsInternet(app)) " — it is the dashcam's Wi-Fi: no Assistant, no map data" else "") }
             override fun onLost(n: Network) = note("none")
         }
         try { cm.registerDefaultNetworkCallback(cb); watcher = cb } catch (e: Exception) { LogBus.log("[NET] can't watch the phone's Internet: $e") }

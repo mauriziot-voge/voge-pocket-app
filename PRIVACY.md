@@ -13,7 +13,7 @@ Plancia è una versione modificata di RidePasca, RideScreen AA e OpenCfMoto. Il 
   altitudine, non la posizione, in un file escluso dai backup che si cancella con il giro successivo, con «Azzera» o spegnendo il film.
   Quando lo chiedi tu, copia dalla dashcam pochi secondi per scena e monta il video sul telefono. Nel video non ci sono la velocità né i
   primi e gli ultimi 500 metri. Il video resta in Download/Plancia/Film e parte solo se lo mandi tu.
-- **La tua foto come sfondo**: la scegli tu dalla galleria; l'app ne tiene una copia ritagliata nella sua memoria.
+- **La tua foto come sfondo**: la scegli tu dalla galleria; l'app ne tiene nella sua memoria la copia ritagliata e quella intera, per poterla sistemare di nuovo, e non la invia a nessuno.
 - **Svolta grande** (spenta finché non la accendi): l'app legge da Android Auto la prossima svolta e il nome della via, li mostra sul
   TFT e non li conserva.
 - **Meteo** (schermate che mostrano temperatura, pioggia o cielo, e saluto alla partenza): l'app lo chiede a Open-Meteo mandando la posizione

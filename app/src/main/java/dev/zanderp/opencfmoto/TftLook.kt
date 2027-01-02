@@ -5,10 +5,8 @@ package dev.zanderp.opencfmoto
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
-import android.graphics.Canvas
 import android.graphics.Color
-import android.graphics.Paint
-import android.graphics.RectF
+import android.graphics.Matrix
 import android.net.Uri
 import org.json.JSONObject
 import java.io.File
@@ -85,6 +83,7 @@ internal class TftLook(
         fun json(ctx: Context): JSONObject = JSONObject().put("theme", if (prefs(ctx).getString("theme", null) == OWN) OWN else now(ctx).id)
             .put("tint", String.format("#%06X", prefs(ctx).getInt("tint", FIRST_TINT) and 0xFFFFFF))
             .put("frame", frame(ctx).id).put("back", back(ctx).id).put("photo", file(ctx).isFile)
+            .put("edit", if (File(ctx.filesDir, WHOLE).isFile) prefs(ctx).getString("edit", "") else "")
 
         // ---------- the rider's own picture, behind «Solo strumenti» ----------
 
@@ -93,26 +92,50 @@ internal class TftLook(
         fun photoMark(ctx: Context): Long = if (back(ctx) == Back.PHOTO) file(ctx).lastModified() else 0L
         fun photo(ctx: Context): Bitmap? = try { BitmapFactory.decodeFile(file(ctx).path) } catch (_: Exception) { null }
 
-        /** Takes a picture from the gallery: cut to the shape of the TFT around its middle, and kept in the app only. */
-        fun takePhoto(ctx: Context, uri: Uri): Boolean = try {
+        /**
+         * A picture from the gallery, upright and no larger than a phone can move under a finger: the page cuts it to the
+         * shape of the TFT (assets/tft/sfondo.js) and gives the result to [savePhoto]. Nothing changes on the TFT until then.
+         */
+        fun openPhoto(ctx: Context, uri: Uri): Boolean = try {
             val size = BitmapFactory.Options().apply { inJustDecodeBounds = true }
             ctx.contentResolver.openInputStream(uri).use { BitmapFactory.decodeStream(it, null, size) }
-            val o = BitmapFactory.Options().apply { inSampleSize = 1; while (minOf(size.outWidth, size.outHeight) / (inSampleSize * 2) >= W) inSampleSize *= 2 }
+            val o = BitmapFactory.Options().apply { inSampleSize = 1; while (maxOf(size.outWidth, size.outHeight) / (inSampleSize * 2) >= LARGE) inSampleSize *= 2 }
             val all = ctx.contentResolver.openInputStream(uri).use { BitmapFactory.decodeStream(it, null, o) } ?: throw IllegalArgumentException("not a picture")
-            val turn = try { ctx.contentResolver.openInputStream(uri)?.use {
-                when (android.media.ExifInterface(it).getAttributeInt(android.media.ExifInterface.TAG_ORIENTATION, 1)) { 3, 4 -> 180; 5, 6 -> 90; 7, 8 -> 270; else -> 0 }
-            } ?: 0 } catch (_: Exception) { 0 }
-            val flat = turn % 180 == 0; val iw = if (flat) all.width else all.height; val ih = if (flat) all.height else all.width
-            val out = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888); val c = Canvas(out)
-            val k = maxOf(W / iw.toFloat(), H / ih.toFloat())
-            c.translate(W / 2f, H / 2f); c.rotate(turn.toFloat()); c.scale(k, k)
-            c.drawBitmap(all, null, RectF(-all.width / 2f, -all.height / 2f, all.width / 2f, all.height / 2f), Paint(Paint.FILTER_BITMAP_FLAG))
-            val part = File(ctx.filesDir, "$PHOTO.part")
-            part.outputStream().use { out.compress(Bitmap.CompressFormat.JPEG, 88, it) }
-            all.recycle(); out.recycle()
-            part.renameTo(file(ctx)) && set(ctx, "back", Back.PHOTO.id)
-        } catch (e: Exception) { LogBus.log("[PANEL] picture not taken: ${e.javaClass.simpleName}"); false }
+            val m = Matrix()
+            try { ctx.contentResolver.openInputStream(uri)?.use {
+                when (android.media.ExifInterface(it).getAttributeInt(android.media.ExifInterface.TAG_ORIENTATION, 1)) {
+                    2 -> m.postScale(-1f, 1f); 3 -> m.postRotate(180f); 4 -> m.postScale(1f, -1f); 5 -> { m.postRotate(90f); m.postScale(-1f, 1f) }
+                    6 -> m.postRotate(90f); 7 -> { m.postRotate(270f); m.postScale(-1f, 1f) }; 8 -> m.postRotate(270f)
+                }
+            } } catch (_: Exception) {}
+            val k = minOf(1f, LARGE / maxOf(all.width, all.height).toFloat()); m.postScale(k, k)
+            val out = Bitmap.createBitmap(all, 0, 0, all.width, all.height, m, true)
+            keep(ctx, FRESH) { out.compress(Bitmap.CompressFormat.JPEG, 92, it) }
+        } catch (e: Exception) { LogBus.log("[PANEL] picture not read: ${e.javaClass.simpleName}"); false }
+        catch (e: OutOfMemoryError) { LogBus.log("[PANEL] picture too large"); false }
 
+        /** What the page shows while the picture is being placed: the one just chosen, or the one behind the background in use. */
+        fun photoFile(ctx: Context, fresh: Boolean): File? =
+            (if (fresh) listOf(FRESH) else listOf(WHOLE, PHOTO)).map { File(ctx.filesDir, it) }.firstOrNull { it.isFile }
+
+        /** The finished background, [W] × [H], and how it was made ([edit]: the page's own words, to go on from there). */
+        fun savePhoto(ctx: Context, jpeg: ByteArray, edit: String, fresh: Boolean): Boolean = try {
+            val size = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            BitmapFactory.decodeByteArray(jpeg, 0, jpeg.size, size)
+            require(size.outWidth == W && size.outHeight == H) { "${size.outWidth}x${size.outHeight}" }
+            if (fresh) File(ctx.filesDir, FRESH).renameTo(File(ctx.filesDir, WHOLE))
+            prefs(ctx).edit().putString("edit", JSONObject(edit).toString()).apply()
+            keep(ctx, PHOTO) { it.write(jpeg); true } && set(ctx, "back", Back.PHOTO.id)
+        } catch (e: Exception) { LogBus.log("[PANEL] background not saved: $e"); false }
+
+        private fun keep(ctx: Context, name: String, write: (java.io.OutputStream) -> Boolean): Boolean {
+            val part = File(ctx.filesDir, "$name.part")
+            return part.outputStream().use(write) && part.renameTo(File(ctx.filesDir, name))
+        }
+
+        private const val WHOLE = "tft_sfondo_intera.jpg"
+        private const val FRESH = "tft_sfondo_nuova.jpg"
+        private const val LARGE = 2600
         private const val W = 1024
         private const val H = 464
     }

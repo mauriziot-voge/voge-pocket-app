@@ -72,7 +72,7 @@ class TftLink(private val app: Context) : Tft.Link {
                     while (!DvrWifi.fresh(app) && SystemClock.elapsedRealtime() - asked < 6_000L) Thread.sleep(250)
                 } finally { AndroidAutoService.easeWifi(false) }
                 if (DvrWifi.fresh(app) && DvrWifi.join(app)) return ""
-                if (DvrWifi.why == "pwd") return "pwd"
+                if (DvrWifi.why == "pwd" || DvrWifi.why == "wrong") return DvrWifi.why
             }
             // Not in sight while the TFT is connected: the TFT is left alone for a moment, as when the dashcam is switched on.
             val done = CountDownLatch(1); var ok = false

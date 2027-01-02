@@ -193,7 +193,7 @@ function draw(){const r=run,o=ride(false),has=(o.count||0)>=60&&(o.km||0)>=1.5;
 
 $('fmOn').onchange=async e=>{const on=e.target.checked;if(!on&&(ride(false).count||0)>0&&!await P.ask({title:'Spegnere il film del giro?',text:'Cancello i momenti dell\'ultimo giro. I film già fatti restano sul telefono.',ok:'Spegni'})){e.target.checked=true;return}P.call('filmSet',on);setTimeout(draw,250)};
 $('fmGo').onclick=()=>go(false);$('fmStop').onclick=()=>{const r=run;if(!r)return;r.stop=true;P.call('dcCancel');r.retry?.();note('stopped by the rider')};
-$('fmWifi').onclick=async()=>{const r=run;if(await window.DashcamUI.join(r?.why==='setup'||r?.why==='pwd')&&r===run)r?.retry?.()};$('fmRetry').onclick=()=>run?.retry?.();
+$('fmWifi').onclick=async()=>{const r=run;if(await window.DashcamUI.join(['setup','pwd','wrong'].includes(r?.why))&&r===run)r?.retry?.()};$('fmRetry').onclick=()=>run?.retry?.();
 $('fmShare').onclick=()=>made?.uri?P.call('shareUri',made.uri,'video/mp4'):made&&P.toast('Il video è già nei download.');$('fmOther').onclick=()=>go(true);
 $('fmStudio').onclick=()=>{if(P.native&&made?.uri)P.call('armChooser',JSON.stringify([made.uri]));location.href='studio/index.html'+(P.native&&made?.uri?'?filmato=1':'')};
 P.on('dcNetwork',()=>{if(run?.problem&&P.call('dcStatus')?.connected)run.retry?.()});

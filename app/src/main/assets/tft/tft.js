@@ -49,7 +49,7 @@ function looks(pn,face){
   $('cells').hidden=!names;
   if(names&&cellsOf!==face){cellsOf=face;const g=$('cells').querySelector('.cgrid');g.textContent='';
     names.forEach((n,i)=>{const e=document.createElement('label'),t=document.createElement('span'),b=document.createElement('select');t.textContent=n;CELLS.forEach(([v,x])=>b.add(new Option(x,v)));if(face==='basso'&&i===3)b.add(new Option('Niente','niente'));b.onchange=()=>call('panelCell',i,b.value);e.append(t,b);g.append(e)})}
-  $('backs').hidden=face!=='strumenti';$$('#backSeg button').forEach(b=>b.classList.toggle('on',b.dataset.back===l.back));$('backPick').hidden=l.back!=='foto';
+  $('backs').hidden=face!=='strumenti';$$('#backSeg button').forEach(b=>b.classList.toggle('on',b.dataset.back===l.back));$('backRow').hidden=l.back!=='foto';
   $('looks').hidden=!some;$('toLooks').hidden=!some;$('toLooks').textContent=names?'Caselle e colori':'Colori';$$('#lookGrid button').forEach(b=>{const on=b.dataset.look===l.theme;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);if(b.dataset.look==='tuo'&&l.tint)b.firstChild.style.setProperty('--c',l.tint)});
   $('tints').hidden=l.theme!=='tuo';$$('#tints button').forEach(b=>b.classList.toggle('on',b.dataset.tint===l.tint));
   $('frames').hidden=!['basso','strumenti'].includes(face);$$('#frameSeg button').forEach(b=>b.classList.toggle('on',b.dataset.frame===l.frame))}
@@ -131,8 +131,8 @@ function render(){
   $('camOn').hidden=con;$('camOn').disabled=!live;$('cams').hidden=!con;$('camOff').hidden=!con;
   $('camSub').textContent=con?'Scegli cosa vedere sul TFT.':live?'Ora sul TFT c\'è solo Android Auto.':'Prima collega il TFT.';
   $$('#cams button').forEach(b=>{b.classList.toggle('on',live&&b.dataset.cam===cam);b.disabled=!live});
-  $('camWhy').textContent=dv.trying?'Provo se la dashcam può mandare le due telecamere insieme. Resta fermo: può volerci un minuto, una volta sola.':moving?'Cerco la dashcam. Il TFT può spegnersi per 10–15 secondi, poi torna con la mappa e la telecamera.':dv.problem==='lost'?'La dashcam non risponde'+(dv.ssid?': il telefono non vede «'+dv.ssid+'»':'')+'. Non devi fare niente: la mappa resta sul TFT, io la cerco e la telecamera torna da sola.':dv.problem==='wifi'?(dv.why==='pwd'?'La password della dashcam manca o è sbagliata. Riscrivila in «Wi‑Fi della dashcam».':(dv.why==='notfound'?'Il telefono non vede il Wi‑Fi della dashcam'+(dv.ssid?' «'+dv.ssid+'»':'')+'. Se hai appena acceso il quadro, aspetta mezzo minuto e riprova.':dv.why==='refused'?'Android non ha avuto la tua conferma per il Wi‑Fi della dashcam.':'Non riesco a entrare nel Wi‑Fi della dashcam'+(dv.ssid?' «'+dv.ssid+'»':'')+'.')+' Puoi anche entrarci tu qui sotto: la telecamera parte da sola.'):dv.wifi==='JOINING'?'Entro nel Wi‑Fi della dashcam. Se Android lo chiede, conferma la rete.':live&&!con?'Attivala da fermo: mentre il telefono entra nella dashcam il TFT può spegnersi per 10–15 secondi.':'';
-  $('camHand').hidden=!(live&&dv.problem==='wifi'&&dv.why!=='pwd');
+  $('camWhy').textContent=dv.trying?'Provo se la dashcam può mandare le due telecamere insieme. Resta fermo: può volerci un minuto, una volta sola.':moving?'Cerco la dashcam. Il TFT può spegnersi per 10–15 secondi, poi torna con la mappa e la telecamera.':dv.problem==='lost'?'La dashcam non risponde'+(dv.ssid?': il telefono non vede «'+dv.ssid+'»':'')+'. Se questo nome è giusto non devi fare niente: la mappa resta sul TFT, io la cerco e la telecamera torna da sola.':dv.problem==='wifi'?(dv.why==='pwd'?'La password della dashcam manca o è sbagliata. Riscrivila in «Wi‑Fi della dashcam».':dv.why==='wrong'?'«'+dv.ssid+'» non è la rete della dashcam: il telefono ci entra, ma la dashcam lì non c\'è. Scegli quella giusta in «Wi‑Fi della dashcam».':(dv.why==='notfound'?'Il telefono non vede il Wi‑Fi della dashcam'+(dv.ssid?' «'+dv.ssid+'»':'')+'. Se hai appena acceso il quadro, aspetta mezzo minuto e riprova. Se continua, controlla il nome salvato: di solito inizia con «wifi_camera_».':dv.why==='refused'?'Android non ha avuto la tua conferma per il Wi‑Fi della dashcam.':'Non riesco a entrare nel Wi‑Fi della dashcam'+(dv.ssid?' «'+dv.ssid+'»':'')+'.')+' Puoi anche entrarci tu qui sotto: la telecamera parte da sola.'):dv.wifi==='JOINING'?'Entro nel Wi‑Fi della dashcam. Se Android lo chiede, conferma la rete.':live&&!con?'Attivala da fermo: mentre il telefono entra nella dashcam il TFT può spegnersi per 10–15 secondi.':'';
+  $('camHand').hidden=!(live&&dv.problem==='wifi'&&dv.why!=='pwd'&&dv.why!=='wrong');
   $('camWhy').className='why'+(dv.problem==='wifi'?' bad':'');
   $('bothText').textContent=dv.trying?'Prova in corso: guarda il TFT e aspetta, può volerci un minuto.':dv.both==='yes'?'La tua dashcam le manda nello stesso momento: con «Tutte e due» le vedi in diretta, una accanto all\'altra.':'Con «Tutte e due» si alternano ogni 2 secondi: quella ferma è più scura e dice da quanto.'+(dv.both==='no'?' Ho già provato a tenerle in diretta insieme: la tua dashcam ne manda una per volta.':' Se vuoi, l\'app prova una volta a tenerle in diretta insieme. Fallo da fermo: la dashcam potrebbe bloccarsi per qualche secondo.');
   $('bothRetry').hidden=!!dv.trying||!live;
@@ -223,7 +223,20 @@ const CELLS=[['ora','Ora'],['km','Km parziali'],['sella','In sella'],['media','M
 LOOKS.forEach(([id,n,g,c])=>{const b=document.createElement('button'),i=document.createElement('i');b.type='button';b.dataset.look=id;i.style.background=g;i.style.setProperty('--c',c);b.append(i,n);b.onclick=()=>call('look','theme',id);$('lookGrid').append(b)});
 TINTS.forEach((c,n)=>{const b=document.createElement('button');b.type='button';b.dataset.tint=c;b.style.setProperty('--c',c);b.setAttribute('aria-label','Colore '+(n+1));b.onclick=()=>call('look','tint',c);$('tints').append(b)});
 $$('#frameSeg button').forEach(b=>b.onclick=()=>call('look','frame',b.dataset.frame));
-$$('#backSeg button').forEach(b=>b.onclick=()=>b.dataset.back==='foto'&&!S.panel?.look?.photo?call('lookPhoto'):call('look','back',b.dataset.back));$('backPick').onclick=()=>call('lookPhoto');
+$$('#backSeg button').forEach(b=>b.onclick=()=>b.dataset.back==='foto'&&!S.panel?.look?.photo?call('lookPhoto'):call('look','back',b.dataset.back));$('backPick').onclick=()=>call('lookPhoto');$('backEdit').onclick=()=>photo(false);
+
+/* ---------- «Il tuo sfondo» ---------- */
+let bg=null,bgNew=false;
+function photo(fresh){
+  const l=S.panel?.look||{},t=Sfondo.theme(l.theme,l.frame,l.tint),im=new Image();let keep=null;if(!fresh&&l.edit)try{keep=JSON.parse(l.edit)}catch(_){}
+  bgNew=!!fresh;if(!bg)bg=Sfondo.editor($('sfBox'),{theme:t});else bg.theme(t);
+  $('sfErr').hidden=true;$('sfSave').disabled=true;
+  im.onload=()=>{bg.load(im,keep);$('sfSave').disabled=false};im.onerror=()=>{$('sfErr').textContent='Non riesco ad aprire questa foto. Provane un\'altra.';$('sfErr').hidden=false};
+  im.src=(fresh?'foto-nuova.jpg?':'foto.jpg?')+Date.now();show('sfondo');scrollTo(0,0);
+}
+$('sfOther').onclick=()=>call('lookPhoto');
+$('sfSave').onclick=()=>{const j=bg.canvas().toDataURL('image/jpeg',.92).split(',')[1];
+  if(call('lookPhotoSave',j,JSON.stringify(bg.state()),bgNew)===false){$('sfErr').textContent='Non riesco a salvarlo. Controlla lo spazio libero sul telefono e riprova.';$('sfErr').hidden=false;return}back()};
 $('turnsOn').onchange=e=>call('turns',e.target.checked);$('giroOn').onchange=e=>call('rideCard',e.target.checked);$('giroShare').onclick=()=>call('rideCardShare');
 $('helloOn').onchange=e=>call('hello',e.target.checked);$('helloNow').onclick=()=>call('helloNow');$('byeOn').onchange=e=>call('bye',e.target.checked);$('byeNow').onclick=()=>call('byeNow');
 $('helloForm').onsubmit=e=>{e.preventDefault();call('helloName',$('helloName').value);$('helloName').blur()};
@@ -249,7 +262,7 @@ $('takeOver').onclick=()=>call('dvrTakeOver');
 $('bothRetry').onclick=()=>warned(()=>call('dvrRetry'));
 $('testBtn').onclick=()=>call('micTest',String(!(S.mic&&S.mic.testing)));
 
-window.TftApp={back,state(j){try{S=JSON.parse(j)}catch(_){return}render()},go:show};
+window.TftApp={back,photo,state(j){try{S=JSON.parse(j)}catch(_){return}render()},go:show};
 try{S=JSON.parse(call('get')||'{}')}catch(_){}
 render();
 if(location.hash==='#avvio-prepara'){stack=['home'];page='home';show('prepara',false);stack=[]}

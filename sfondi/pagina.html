@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Sfondi per Plancia</title>
+<meta name="claude:search" content="Crea lo sfondo per il TFT del Voge SR450X: scegli una foto dalla galleria, la pagina la adatta alla forma dello schermo (1024 × 464) con gli strumenti di Plancia sopra, e la salvi sul telefono. Ritaglio, luce, sfocatura ed effetti. La foto resta sul dispositivo.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0e0d">
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later · Plancia, community «Possessori Voge Sfida SR450X Italia» -->
+<style>
+/*FONTS*/
+:root{--bg:#0a0e0d;--s1:#141b19;--s2:#1a2320;--s3:#222d29;--line2:rgba(255,255,255,.14);--tx:#eef3ef;--mu:#98a79f;--ac:#c4f03b;--ac-ink:#11180a;--ac-soft:rgba(196,240,59,.13);--rd:#ff8279;--bez:#050706;--bez2:#2a3330;color-scheme:dark}
+@media (prefers-color-scheme:light){:root:not([data-theme=dark]){--bg:#eff2ec;--s1:#fff;--s2:#f3f6ef;--s3:#e4e9df;--line2:rgba(16,28,20,.17);--tx:#111814;--mu:#53615a;--ac:#96c40f;--ac-soft:rgba(120,170,0,.15);--rd:#c02a20;--bez:#151a18;--bez2:#46504b;color-scheme:light}}
+:root[data-theme=light]{--bg:#eff2ec;--s1:#fff;--s2:#f3f6ef;--s3:#e4e9df;--line2:rgba(16,28,20,.17);--tx:#111814;--mu:#53615a;--ac:#96c40f;--ac-soft:rgba(120,170,0,.15);--rd:#c02a20;--bez:#151a18;--bez2:#46504b;color-scheme:light}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--tx);font:400 16px/1.5 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+main{max-width:1120px;margin:0 auto;padding:22px 16px 40px}
+h1{margin:0;font:italic 800 clamp(38px,10.5vw,64px)/.92 Barlow,"Arial Narrow",sans-serif;letter-spacing:-.01em;text-wrap:balance}
+.lead{margin:12px 0 20px;max-width:46ch;color:var(--mu)}
+.tool{display:grid;gap:18px}
+/* the scooter's screen: the photo is seen where it will be */
+.sf-stage{position:relative;border-radius:20px;padding:10px;background:linear-gradient(160deg,var(--bez2),var(--bez) 34%);box-shadow:0 18px 40px rgba(0,0,0,.34);line-height:0}
+.sf-stage canvas{border-radius:11px}
+/*EDITOR*/
+.sf-stage{overflow:visible;background:linear-gradient(160deg,var(--bez2),var(--bez) 34%)}
+@media (max-width:899px){.sf-stage{top:12px;box-shadow:0 0 0 14px var(--bg)}}
+.panel{background:var(--s1);border:1px solid var(--line2);border-radius:22px;padding:16px}
+.btns{display:flex;flex-wrap:wrap;gap:10px}#colBox+.btns:not(:first-child){margin-top:16px}#colBox[hidden]+.btns{margin-top:0!important}
+.b{flex:1 1 auto;min-height:54px;padding:0 20px;border-radius:17px;border:1.5px solid var(--line2);background:transparent;font-weight:700;font-size:16px}
+.b.pri{background:#c4f03b;border-color:#c4f03b;color:#11180a}
+.b[disabled]{opacity:.5}
+.cols{display:flex;gap:9px;flex-wrap:wrap}.cols button{width:46px;height:46px;border-radius:50%;border:3px solid var(--s1);background:var(--c);box-shadow:0 0 0 1.5px var(--line2)}.cols .on{box-shadow:0 0 0 3px var(--tx)}
+.msg{margin:14px 0 0;color:var(--mu);font-size:15px}.msg.bad{color:var(--rd)}
+.done{margin-top:16px;padding-top:16px;border-top:1px solid var(--line2)}.done b{display:block;margin-bottom:4px}.done p{margin:0 0 12px;color:var(--mu);font-size:15px}.done img{display:block;width:100%;height:auto;border-radius:12px;-webkit-touch-callout:default}
+.how{margin-top:28px}.how h2{margin:0 0 10px;font:italic 800 30px/1 Barlow,"Arial Narrow",sans-serif}
+.how ol{margin:0;padding-left:22px;max-width:60ch}.how li{margin:0 0 9px;padding-left:4px}.how li::marker{font-weight:700}
+.foot{margin-top:24px;color:var(--mu);font-size:13.5px;max-width:66ch}
+.demo .sf-hint,.demo .sf-row,.demo .sf-range,.demo .sf-h,.demo .sf-tones,.demo .sf-show{display:none}
+.demo canvas{cursor:default;touch-action:auto}
+@media (min-width:900px){main{padding:44px 28px 60px}
+  #ed:not(.demo){display:grid;grid-template-columns:minmax(0,1.75fr) minmax(300px,1fr);column-gap:30px;grid-auto-rows:min-content}
+  #ed:not(.demo) .sf-stage{grid-column:1;grid-row:1/span 7;align-self:start;position:sticky;top:24px}#ed:not(.demo)>*:not(.sf-stage){grid-column:2}
+  .low{display:grid;grid-template-columns:1fr 1fr;gap:30px;align-items:start}.how{margin-top:10px}.sf-stage{padding:14px;border-radius:28px}.sf-stage canvas{border-radius:16px}}
+@media (prefers-reduced-motion:no-preference){.b{transition:transform .12s}.b:active{transform:scale(.98)}}
+</style>
+</head>
+<body>
+<main>
+  <h1>La tua foto sul TFT</h1>
+  <p class="lead">Scegli una foto: qui prende la forma dello schermo del Voge SR450X e la vedi con gli strumenti di Plancia sopra.</p>
+  <div class="tool" id="drop">
+    <div id="ed" class="demo"></div>
+    <div class="low">
+      <div class="panel">
+        <div id="colBox" hidden><p class="sf-h" style="margin-top:0">Colori che usi in Plancia</p><div class="cols" id="cols"></div></div>
+        <div class="btns" id="btns"><button class="b" type="button" id="other" hidden>Altra foto</button><button class="b pri" type="button" id="main">Scegli la foto</button></div>
+        <input type="file" id="file" accept="image/*" hidden>
+        <p class="msg" id="msg" role="status">La foto non viene inviata a nessuno: resta sul tuo dispositivo.</p>
+        <div class="done" id="done" hidden><b id="dTitle"></b><p id="dText"></p><img id="out" alt="Lo sfondo finito, 1024 per 464 punti" width="1024" height="464"><div class="btns" id="shareBox" hidden><button class="b" type="button" id="share">Condividi</button></div></div>
+      </div>
+      <section class="how"><h2>Mettila su Plancia</h2><ol>
+        <li>Apri Plancia e vai in <b>Il tuo quadro</b>.</li>
+        <li>Scegli <b>Solo strumenti</b>, poi <b>Sfondo</b> e <b>La tua foto</b>.</li>
+        <li>Prendi l'immagine dalla galleria: è già della misura giusta. Premi <b>Usa questo sfondo</b>.</li></ol>
+        <p class="foot">Serve Plancia 4.2 o successiva. Plancia è un'app indipendente della community, non affiliata a Voge.</p></section>
+    </div>
+  </div>
+</main>
+<script>/*SFONDO*/</script>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id),{W,H,THEMES,theme}=Sfondo,NAMES={plancia:'Plancia',mare:'Mare',corsa:'Corsa',tramonto:'Tramonto',giorno:'Giorno'};
+const ed=Sfondo.editor($('ed'),{theme:theme('plancia'),onchange:()=>{$('done').hidden=true}});let mine=false,saver=null,blob=null,url='';
+
+/* Before the rider's own photo: a road at sunset, drawn here. */
+(()=>{const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,0,H);[['#14193f',0],['#6d3566',.38],['#e8743b',.66],['#ffd27a',.86]].forEach(([v,a])=>g.addColorStop(a,v));x.fillStyle=g;x.fillRect(0,0,W,H);
+  const s=x.createRadialGradient(660,300,10,660,300,230);s.addColorStop(0,'rgba(255,236,170,.95)');s.addColorStop(.16,'rgba(255,206,110,.7)');s.addColorStop(1,'rgba(255,170,80,0)');x.fillStyle=s;x.fillRect(0,0,W,H);
+  const hill=(col,base,amp,f,p)=>{x.fillStyle=col;x.beginPath();x.moveTo(0,H);for(let i=0;i<=W;i+=8)x.lineTo(i,base-amp*(Math.sin(i*f+p)+.45*Math.sin(i*f*2.7+p*2)));x.lineTo(W,H);x.fill()};
+  hill('#7d3f5c',318,24,.0082,1.2);hill('#4d2a4e',350,26,.0064,3.1);hill('#2a1836',392,22,.0073,5);hill('#150d20',436,12,.009,1);
+  x.fillStyle='#3a3040';x.beginPath();x.moveTo(430,H);x.bezierCurveTo(500,424,604,416,584,392);x.bezierCurveTo(576,380,612,372,640,366);x.bezierCurveTo(622,376,606,384,616,394);x.bezierCurveTo(652,420,588,432,640,H);x.fill();
+  ed.load(c)})();
+
+const say=(t,bad)=>{$('msg').textContent=t;$('msg').classList.toggle('bad',!!bad)};
+Object.entries(NAMES).forEach(([id,n])=>{const b=document.createElement('button');b.type='button';b.style.setProperty('--c',THEMES[id][0]);b.title=n;b.setAttribute('aria-label','Colori '+n);b.classList.toggle('on',id==='plancia');b.onclick=()=>{[...$('cols').children].forEach(x=>x.classList.toggle('on',x===b));ed.theme(theme(id));$('done').hidden=true};$('cols').append(b)});
+
+function take(f){if(!f)return;const u=URL.createObjectURL(f),im=new Image();say('Apro la foto…');
+  im.onload=()=>{mine=true;$('ed').classList.remove('demo');ed.load(im);URL.revokeObjectURL(u);$('colBox').hidden=$('other').hidden=false;$('main').textContent=matchMedia('(pointer:coarse)').matches?'Salva in galleria':'Salva lo sfondo';$('done').hidden=true;say('La foto non viene inviata a nessuno: resta sul tuo dispositivo.');$('ed').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
+  im.onerror=()=>{URL.revokeObjectURL(u);say('Non riesco ad aprire questa foto. Prova con una in formato JPG o PNG.',true)};im.src=u}
+const pick=()=>{$('file').value='';$('file').click()};
+$('file').onchange=e=>take(e.target.files[0]);$('other').onclick=pick;
+$('drop').ondragover=e=>e.preventDefault();$('drop').ondrop=e=>{e.preventDefault();take([...e.dataTransfer.files].find(f=>f.type.startsWith('image/')))};
+
+/* Inside Claude a page saves through the app; anywhere else, as any page does. */
+const framed=!!window.claude?.use;if(framed)window.claude.use('downloads').then(d=>{saver=d},()=>{});
+const two=n=>String(n).padStart(2,'0'),fileName=()=>{const d=new Date();return`Sfondo_Plancia_${d.getFullYear()}${two(d.getMonth()+1)}${two(d.getDate())}_${two(d.getHours())}${two(d.getMinutes())}${two(d.getSeconds())}.jpg`};
+const apple=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const asFile=()=>new File([blob],fileName(),{type:'image/jpeg'}),canShare=()=>{try{return!framed&&!!navigator.canShare?.({files:[asFile()]})}catch(_){return false}};
+async function share(){try{await navigator.share({files:[asFile()]});return true}catch(e){return e.name==='AbortError'}}
+function ready(title,text){$('dTitle').textContent=title;$('dText').textContent=text;$('shareBox').hidden=!canShare();$('done').hidden=false;$('done').scrollIntoView({block:'nearest'})}
+const HOLD='Tieni premuto sull\'immagine qui sotto e scegli «Scarica immagine».';
+async function save(){
+  blob=await new Promise(r=>ed.canvas().toBlob(r,'image/jpeg',.94));if(!blob)return say('Non riesco a creare l\'immagine su questo dispositivo.',true);
+  const rd=new FileReader();await new Promise(r=>{rd.onload=r;rd.readAsDataURL(blob)});$('out').src=rd.result;
+  if(framed){if(!saver)return ready('Lo sfondo è pronto',HOLD);
+    try{await saver.save({filename:fileName(),data:blob});return ready('Sfondo salvato','Lo trovi nella galleria, tra le immagini scaricate.')}catch(e){return e?.code==='declined'?say('Non l\'ho salvato. Premi di nuovo quando vuoi.'):ready('Lo sfondo è pronto',HOLD)}}
+  if(apple&&canShare()&&await share())return ready('Lo sfondo è pronto','Se non l\'hai salvato, tieni premuto sull\'immagine qui sotto e scegli «Salva in Foto».');
+  if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=fileName();document.body.append(a);a.click();a.remove();
+  ready('Sfondo salvato','Lo trovi nella galleria, tra le immagini scaricate. Se non c\'è, tieni premuto sull\'immagine qui sotto e scegli «Scarica immagine».')}
+$('main').onclick=async()=>{if(!mine)return pick();$('main').disabled=true;try{await save()}catch(e){say('Qualcosa non ha funzionato. Riprova.',true)}finally{$('main').disabled=false}};
+$('share').onclick=share;
+})();
+</script>
+</body>
+</html>

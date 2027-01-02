@@ -368,8 +368,9 @@ final class Dashcam {
             switch (why) {
                 case "setup": text = "Manca il Wi-Fi della dashcam. Premi «Collega la dashcam» e scrivilo: si fa una volta sola."; break;
                 case "pwd": text = "La password salvata per la dashcam non va bene. Premi «Collega la dashcam» e riscrivila."; break;
+                case "wrong": text = "Il Wi-Fi salvato non è quello della dashcam. Premi «Collega la dashcam» e scegli la rete giusta: di solito inizia con «wifi_camera_»."; break;
                 case "busy": text = "Il Wi-Fi del telefono è occupato dal TFT. Scollega il TFT e riprova."; break;
-                case "notfound": text = "Il telefono non vede la dashcam. Accendi il quadro, aspetta mezzo minuto e riprova."; break;
+                case "notfound": text = "Il telefono non vede la dashcam. Accendi il quadro, aspetta mezzo minuto e riprova. Se continua, controlla il nome della rete salvata: di solito inizia con «wifi_camera_»."; break;
                 default: text = "Non riesco a entrare nel Wi-Fi della dashcam. Controlla che il quadro sia acceso, poi riprova.";
             }
             try { activity.reply(callback, new JSONObject().put("ok", false).put("why", why).put("error", text).toString()); }

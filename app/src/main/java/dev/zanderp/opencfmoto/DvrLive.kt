@@ -132,7 +132,7 @@ object DvrLive {
             if (!wanted()) return@post
             DirectLink.fetchDashcam(app) { ok ->
                 if (ok || !wanted()) return@fetchDashcam
-                if (DvrWifi.why == "pwd" || DvrWifi.why == "refused") { waiting = null; problem = "wifi"; onChange?.invoke(); waitForHand(app, name) }
+                if (DvrWifi.needsRider) { waiting = null; problem = "wifi"; onChange?.invoke(); waitForHand(app, name) }
                 else patient = true          // back to the map, and there it goes on being looked for
             }
         }
@@ -302,7 +302,7 @@ object DvrLive {
                 val t0 = SystemClock.elapsedRealtime()
                 try {
                     val net = try { DvrWifi.ensure(ctx, host) { cam != null } } catch (e: IllegalStateException) {
-                        if (cam != null && host == DEFAULT_HOST && DvrWifi.configured(ctx) && (seenOnce || DvrWifi.why == "notfound")) { patient = true; continue }
+                        if (cam != null && host == DEFAULT_HOST && DvrWifi.configured(ctx) && DvrWifi.why != "wrong" && (seenOnce || DvrWifi.why == "notfound")) { patient = true; continue }
                         // Asking again would only show Android's network window over and over: back to the map, and say why.
                         log("[CAM] ${e.message} — back to Android Auto")
                         if (cam != null) { problem = "wifi"; waitForHand(ctx, nameOf(chosen, view)) }
@@ -410,7 +410,7 @@ object DvrLive {
                     val ok = DvrWifi.join(ctx) { wanted() }
                     tried = SystemClock.elapsedRealtime()
                     if (ok) break
-                    if (DvrWifi.why == "pwd" || DvrWifi.why == "refused") { problem = "wifi"; cam = null; onChange?.invoke(); return false }
+                    if (DvrWifi.needsRider) { problem = "wifi"; cam = null; onChange?.invoke(); return false }
                     AndroidAutoService.easeWifi(true)      // the attempt had put it back
                 } else if (looked == 0L || now - looked > (if (now - t0 < 180_000L) 31_000L else 60_000L)) {
                     looked = now; looks++; DvrWifi.look(ctx)
