@@ -233,7 +233,7 @@ class TftHome(private val a: AppCompatActivity, private val actions: Actions) {
                 .put("why", DvrWifi.why).put("problem", DvrLive.problem).put("both", DvrBoth.known(a)).put("trying", DvrBoth.trying).put("on", DvrLive.enabled).put("top", DvrLive.insetTop(a)).put("mirror", DvrLive.rearMirror(a)).put("ask", !DvrLive.noticeOff(a)))
             .put("size", TftSize.get(a).id)
             .put("map", JSONObject().put("full", TftMap.fullFirst(a)).put("theme", NightPrefs.theme(a).name.lowercase()).put("dark", NightPrefs.isNightNow(a)))
-            .put("panel", TftPanel.json(a)).put("hello", TftWelcome.json(a).put("bye", TftGoodbye.on(a))).put("giro", RideCard.json(a).put("open", a.intent?.getBooleanExtra(RideCard.EXTRA_OPEN, false) == true))
+            .put("panel", TftPanel.json(a)).put("hello", TftWelcome.json(a).put("bye", TftGoodbye.on(a)).put("voice", TftVoice.on(a))).put("arrived", a.intent?.getBooleanExtra(TftTheme.EXTRA_IN, false) == true).put("giro", RideCard.json(a).put("open", a.intent?.getBooleanExtra(RideCard.EXTRA_OPEN, false) == true))
             .put("wedged", AaVideoBridge.husWedged && !AaVideoBridge.aaDecoding)
             .put("noNet", DvrWifi.stealsInternet(a))
             .put("dashSilent", BikeLink.prober?.dashSilent == true)
@@ -324,6 +324,12 @@ class TftHome(private val a: AppCompatActivity, private val actions: Actions) {
         }
     }
 
+    /** A theme opens its own page; any other picture becomes the background, as if it had been chosen from the gallery. */
+    private fun arrived(uri: android.net.Uri) = TftTheme.read(a, uri, { t -> ui { js("TftApp.theme($t)") } }) {
+        val faces = TftLook.openPhoto(a.applicationContext, uri)
+        ui { if (faces != null) js("TftApp.photo(true,$faces)") else toast("Non riesco a leggere questa immagine.") }
+    }
+
     // ---------- page ----------
 
     private inner class Client : WebViewClient() {
@@ -331,6 +337,10 @@ class TftHome(private val a: AppCompatActivity, private val actions: Actions) {
             val path = request.url.path.orEmpty().trimStart('/').ifEmpty { "index.html" }
             // The rider's own picture, for the page that places it: it never leaves the phone.
             if (request.url.host == HOST && (path == "foto-nuova.jpg" || path == "foto.jpg")) TftLook.photoFile(a, path == "foto-nuova.jpg")?.let {
+                try { return WebResourceResponse("image/jpeg", null, it.inputStream()) } catch (_: Exception) {}
+            }
+            // «Temi da scambiare»: the background in use, without instruments, and the one that has arrived.
+            if (request.url.host == HOST && (path == "sfondo.jpg" || path == "tema.jpg")) (if (path == "sfondo.jpg") TftLook.finished(a) else TftTheme.photo(a).takeIf { it.isFile })?.let {
                 try { return WebResourceResponse("image/jpeg", null, it.inputStream()) } catch (_: Exception) {}
             }
             // «Cartolina del giro»: the map's sheets already fetched, and the rider's photos.
@@ -480,6 +490,31 @@ class TftHome(private val a: AppCompatActivity, private val actions: Actions) {
             push()
             return ok
         }
+
+        /** «Temi da scambiare»: the theme in use, for the page that draws its picture; then the picture, to the group or («save») in the gallery. */
+        @JavascriptInterface fun themeOwn(): String = TftTheme.own(a).toString()
+        @JavascriptInterface fun themeOut(jpeg: String, how: String): Boolean {
+            val b = try { android.util.Base64.decode(jpeg, android.util.Base64.DEFAULT) } catch (_: IllegalArgumentException) { return false }
+            if (how == "save") return RideCard.toGallery(a, b, "tema")
+            ui { try { RideCard.share(a, b, "Plancia_tema", "Manda il tema") } catch (e: Exception) { LogBus.log("[TEMA] not shared: $e"); toast("Non riesco a mandarlo.") } }
+            return true
+        }
+
+        /** What another app has shared to Plancia: a theme, or a photo for the background. */
+        @JavascriptInterface fun arrivedOpen() = ui { a.intent?.removeExtra(TftTheme.EXTRA_IN); val f = TftTheme.inbox(a); if (f.isFile) arrived(android.net.Uri.fromFile(f)) }
+        /** The same, from Android's picker. */
+        @JavascriptInterface fun themePick() = ui {
+            pickPhoto?.unregister()
+            pickPhoto = a.activityResultRegistry.register("tft-theme", ActivityResultContracts.PickVisualMedia()) { uri -> if (uri != null) arrived(uri) }
+                .also { it.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
+        }
+        @JavascriptInterface fun themeUse(json: String): Boolean { val ok = try { TftTheme.use(a.applicationContext, JSONObject(json)) } catch (e: Exception) { LogBus.log("[TEMA] $e"); false }; push(); return ok }
+        @JavascriptInterface fun themeUndo() = ui { TftTheme.undo(a); push() }
+        @JavascriptInterface fun themeSettled() = ui { TftTheme.settled(a); push() }
+
+        /** «Plancia ti parla». */
+        @JavascriptInterface fun voice(on: String) = ui { TftVoice.setOn(a, on == "true"); push() }
+        @JavascriptInterface fun voiceNow(end: String) = ui { TftVoice.listen(a, end == "true") { problem -> ui { if (problem != null) toast(problem); js("TftApp.said()") } } }
 
         /** «Svolta grande»: Android Auto says the next turn only to who asks for it when it connects, so it starts again for a few seconds. */
         @JavascriptInterface fun turns(on: String) = ui {

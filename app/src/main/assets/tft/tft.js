@@ -157,7 +157,9 @@ function render(){
   const gi=s.giro||{};$('giroCard').hidden=!s.saved;$('filmCard').hidden=!s.saved;$('giroOn').checked=!!gi.on;$('giroOpen').hidden=!gi.on||!gi.ready&&!gi.past;if(!gi.on)$('giroSure').hidden=true;
   $('giroText').textContent=!gi.on?'Il ricordo del giro, da condividere.':gi.ready?gi.km+' km fin qui.'+(gi.past?gi.past===1?' Ne hai un\'altra da rivedere.':' Ne hai altre '+gi.past+' da rivedere.':''):gi.past?'Hai '+(gi.past===1?'un giro':gi.past+' giri')+' da rivedere.':'Si prepara da sola dopo il primo chilometro con il TFT collegato.';
   if(gi.open){call('rideCardSeen');card()}
-  $('helloOn').checked=he.on!==false;$('helloShow').textContent=he.name||'RIDER';$('helloNow').disabled=!live||cam!=='aa';$('byeOn').checked=he.bye!==false;$('byeNow').disabled=!live;
+  $('helloOn').checked=he.on!==false;$('helloShow').textContent=he.name||'RIDER';$('helloNow').disabled=!live||cam!=='aa';$('byeOn').checked=he.bye!==false;$('byeNow').disabled=!live;$('voiceOn').checked=!!he.voice;
+  $('themeCard').hidden=$('panelCard').hidden;$('themeBack').hidden=!pn.look?.undo;
+  if(S.arrived&&!arrived){arrived=true;call('arrivedOpen')}else if(!S.arrived)arrived=false;
   if(document.activeElement!==$('helloName'))$('helloName').value=he.name||'';
   $('srcBtn').hidden=!s.source;$('srcBtn').dataset.link=s.source||'';
 
@@ -242,6 +244,14 @@ $('giroOn').onchange=e=>{const n=((S.giro||{}).past||0)+((S.giro||{}).ready?1:0)
 $('giroNo').onclick=()=>{$('giroSure').hidden=true};$('giroYes').onclick=()=>{$('giroSure').hidden=true;call('rideCard',false)};
 function card(){const g=S.giro||{};let id='ora';if(!g.ready)try{id=JSON.parse(call('giroRides')||'[]')[0].id}catch(_){return}if(page!=='giro'){if(page!=='home')home();show('giro')}Giro.open(id)}
 $('helloOn').onchange=e=>call('hello',e.target.checked);$('helloNow').onclick=()=>call('helloNow');$('byeOn').onchange=e=>call('bye',e.target.checked);$('byeNow').onclick=()=>call('byeNow');
+$('voiceOn').onchange=e=>call('voice',e.target.checked);for(const[id,end]of[['voiceA',false],['voiceB',true]])$(id).onclick=()=>{$('voiceA').disabled=$('voiceB').disabled=true;call('voiceNow',end);setTimeout(said,25000)};
+function said(){$('voiceA').disabled=$('voiceB').disabled=false}
+
+/* ---------- «Temi da scambiare» ---------- */
+let arrived=false;
+$('themeMine').onclick=()=>{if(Tema.make()){show('tema');scrollTo(0,0)}};$('themePick').onclick=()=>call('themePick');$('themeUndo').onclick=()=>call('themeUndo');$('themeKeep').onclick=()=>call('themeSettled');
+function received(t){Tema.show(t);show('temain');scrollTo(0,0)}
+$('rNo').onclick=()=>back();$('rUse').onclick=()=>{if(Tema.use()){home();setTimeout(()=>$('panelCard').scrollIntoView({block:'start',behavior:'smooth'}),350)}};
 $('helloForm').onsubmit=e=>{e.preventDefault();call('helloName',$('helloName').value);$('helloName').blur()};
 $('mirrorOn').onchange=e=>call('camMirror',e.target.checked);
 function view(v){if(v==='aa'||v==='off')call('camera',v);else warned(()=>{if(call('camera',v)===false){want=v;show('dashcam')}})}
@@ -265,7 +275,7 @@ $('takeOver').onclick=()=>call('dvrTakeOver');
 $('bothRetry').onclick=()=>warned(()=>call('dvrRetry'));
 $('testBtn').onclick=()=>call('micTest',String(!(S.mic&&S.mic.testing)));
 
-window.TftApp={back,photo,state(j){try{S=JSON.parse(j)}catch(_){return}render()},go:show};
+window.TftApp={back,photo,said,theme:received,state(j){try{S=JSON.parse(j)}catch(_){return}render()},go:show};
 try{S=JSON.parse(call('get')||'{}')}catch(_){}
 render();
 if(location.hash==='#avvio-prepara'){stack=['home'];page='home';show('prepara',false);stack=[]}

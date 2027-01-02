@@ -26,6 +26,10 @@ Plancia è una versione modificata di RidePasca, RideScreen AA e OpenCfMoto. Il 
 - **Km dello scooter** (spento finché non lo accendi nel Garage): l'app aggiunge ai km che hai scritto quelli contati con il GPS mentre
   è collegata al TFT, per ricordarti il tagliando. Conserva sul telefono solo il totale e la data degli ultimi giri, non i luoghi.
 - **Il tuo nome sul TFT** resta sul telefono.
+- **Temi da scambiare**: l'immagine del tema contiene colori, riquadri, caselle scelte, il nome che scrivi e la tua foto di sfondo. Parte solo se la
+  mandi tu. Le immagini che condividi con Plancia da altre app vengono lette sul telefono, per cercare il tema o per farne lo sfondo.
+- **Plancia ti parla** (spenta finché non la accendi): le frasi le compone l'app e le pronuncia la voce del telefono. Per il tempo usa la stessa
+  richiesta a Open-Meteo descritta qui sopra.
 
 ---
 

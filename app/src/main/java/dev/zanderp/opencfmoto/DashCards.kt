@@ -65,6 +65,7 @@ object DashCards {
     fun farewell(ctx: Context, then: () -> Unit) {
         pendingStop?.let { main.removeCallbacks(it); pendingStop = null; then(); return }   // second tap = stop now
         val vp = AaVideoBridge.pipeline
+        if (ConnectionState.phase == Phase.STREAMING) TftVoice.onGoodbye(ctx)
         if (!TftGoodbye.on(ctx) || vp == null || ConnectionState.phase != Phase.STREAMING) { then(); return }
         val ms = TftGoodbye.play(ctx, vp)
         LogBus.log("[CARD] goodbye, stopping in $ms ms (tap Stop again to skip)")

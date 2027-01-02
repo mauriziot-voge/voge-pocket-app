@@ -108,6 +108,9 @@ object RideCard {
         }
     }
 
+    /** The bends of the ride under way, null when its line isn't kept. */
+    fun bends(ctx: Context): Int? = if (!on(ctx)) null else synchronized(this) { load(ctx); Track.bends(ArrayList(line)) }
+
     @Synchronized
     fun save(ctx: Context) {
         if (!loaded || saved == line.size) return
@@ -233,19 +236,19 @@ object RideCard {
     // ---------- the picture ----------
 
     /** The finished card, from the page: to the friends. */
-    fun share(ctx: Context, jpeg: ByteArray) {
+    fun share(ctx: Context, jpeg: ByteArray, name: String = "Plancia_giro", title: String = "Manda la cartolina") {
         val dir = File(ctx.cacheDir, "share").apply { mkdirs() }
-        val f = File(dir, "Plancia_giro.jpg").apply { writeBytes(jpeg) }
+        val f = File(dir, "$name.jpg").apply { writeBytes(jpeg) }
         val uri = FileProvider.getUriForFile(ctx, "${ctx.packageName}.fileprovider", f)
         val send = Intent(Intent.ACTION_SEND).setType("image/jpeg").putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         send.clipData = android.content.ClipData.newRawUri("", uri)
-        ctx.startActivity(Intent.createChooser(send, "Manda la cartolina"))
-        LogBus.log("[GIRO] card shared")
+        ctx.startActivity(Intent.createChooser(send, title))
+        LogBus.log("[GIRO] $name shared")
     }
 
     /** The finished card, in the phone's gallery: Pictures/Plancia. */
-    fun toGallery(ctx: Context, jpeg: ByteArray): Boolean {
-        val name = "Plancia_giro_${java.text.SimpleDateFormat("yyyyMMdd_HHmmss", Locale.ROOT).format(java.util.Date())}.jpg"
+    fun toGallery(ctx: Context, jpeg: ByteArray, kind: String = "giro"): Boolean {
+        val name = "Plancia_${kind}_${java.text.SimpleDateFormat("yyyyMMdd_HHmmss", Locale.ROOT).format(java.util.Date())}.jpg"
         val cr = ctx.contentResolver; var uri: android.net.Uri? = null
         return try {
             val v = ContentValues().apply { put(MediaStore.Images.Media.DISPLAY_NAME, name); put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg"); put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/Plancia"); put(MediaStore.Images.Media.IS_PENDING, 1) }

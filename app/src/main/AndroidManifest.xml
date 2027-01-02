@@ -104,6 +104,18 @@
             android:configChanges="orientation|screenSize|keyboardHidden|smallestScreenSize|screenLayout|density|uiMode"
             android:exported="false"
             android:launchMode="singleTop" />
+        <!-- «Condividi → Plancia»: a theme of the group, or a photo for the background of the TFT. -->
+        <activity
+            android:name=".ShareInActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="image/*" />
+            </intent-filter>
+        </activity>
         <!-- The app opens on it.vogepocket.app.MainActivity (module :pocket); this is its TFT section. -->
         <!-- 2.6 · imported designs (.rsdash): "Open with" / "Share" from chat apps and file managers. They rarely know
              the type, so zip and octet-stream files are taken and the import itself checks the content. -->

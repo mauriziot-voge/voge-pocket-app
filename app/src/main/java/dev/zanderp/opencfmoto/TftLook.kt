@@ -83,6 +83,7 @@ internal class TftLook(
         fun json(ctx: Context): JSONObject = JSONObject().put("theme", if (prefs(ctx).getString("theme", null) == OWN) OWN else now(ctx).id)
             .put("tint", String.format("#%06X", prefs(ctx).getInt("tint", FIRST_TINT) and 0xFFFFFF))
             .put("frame", frame(ctx).id).put("back", back(ctx).id).put("photo", file(ctx).isFile)
+            .put("undo", TftTheme.canUndo(ctx))
             .put("edit", if (File(ctx.filesDir, WHOLE).isFile) prefs(ctx).getString("edit", "") else "")
 
         // ---------- the rider's own picture, behind «Solo strumenti» ----------
@@ -149,6 +150,34 @@ internal class TftLook(
             prefs(ctx).edit().putString("edit", JSONObject(edit).toString()).apply()
             keep(ctx, PHOTO) { it.write(jpeg); true } && set(ctx, "back", Back.PHOTO.id)
         } catch (e: Exception) { LogBus.log("[PANEL] background not saved: $e"); false }
+
+        // ---------- «Temi da scambiare» ----------
+
+        private val KEYS = listOf("theme", "frame", "back", "edit")
+        private fun aside(ctx: Context, name: String) = File(ctx.filesDir, "$name.prima")
+
+        /** The look as it is now, its pictures included: [restore] gives it back. */
+        fun keep(ctx: Context): JSONObject {
+            for (n in listOf(PHOTO, WHOLE)) { val f = File(ctx.filesDir, n); if (f.isFile) f.copyTo(aside(ctx, n), overwrite = true) else aside(ctx, n).delete() }
+            val o = JSONObject().put("tint", prefs(ctx).getInt("tint", FIRST_TINT)); for (k in KEYS) prefs(ctx).getString(k, null)?.let { o.put(k, it) }
+            return o
+        }
+
+        fun restore(ctx: Context, o: JSONObject) {
+            for (n in listOf(PHOTO, WHOLE)) { val f = File(ctx.filesDir, n); f.delete(); aside(ctx, n).let { if (it.isFile && it.renameTo(f)) f.setLastModified(System.currentTimeMillis()) } }
+            val e = prefs(ctx).edit().putInt("tint", o.optInt("tint", FIRST_TINT)); for (k in KEYS) if (o.has(k)) e.putString(k, o.getString(k)) else e.remove(k)
+            e.apply(); LogBus.log("[PANEL] the look of before is back")
+        }
+
+        fun forgetKept(ctx: Context) { for (n in listOf(PHOTO, WHOLE)) aside(ctx, n).delete() }
+
+        /** A background already in the right shape, from a theme. */
+        fun takePhoto(ctx: Context, from: File): Boolean = try {
+            from.copyTo(File(ctx.filesDir, PHOTO), overwrite = true); File(ctx.filesDir, WHOLE).delete(); prefs(ctx).edit().remove("edit").apply(); true
+        } catch (e: Exception) { LogBus.log("[PANEL] theme's photo not taken: $e"); false }
+
+        /** The background as it goes on the TFT, without the instruments. */
+        fun finished(ctx: Context): File? = file(ctx).takeIf { it.isFile }
 
         private fun keep(ctx: Context, name: String, write: (java.io.OutputStream) -> Boolean): Boolean {
             val part = File(ctx.filesDir, "$name.part")

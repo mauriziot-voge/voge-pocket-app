@@ -95,6 +95,10 @@ object TftPanel {
 
     private fun cellsKey(f: Face) = if (f == Face.CUSTOM) "cells" else "cells:${f.id}"
 
+    /** The boxes as the rider has written them, null when he has never touched them. */
+    fun savedCells(ctx: Context, f: Face): String? = prefs(ctx).getString(cellsKey(f), null)
+    fun saveCells(ctx: Context, f: Face, ids: String?) = prefs(ctx).edit().apply { if (ids == null) remove(cellsKey(f)) else putString(cellsKey(f), ids) }.apply()
+
     fun cells(ctx: Context, f: Face = face(ctx)): List<Cell> {
         val saved = prefs(ctx).getString(cellsKey(f), null)?.split(',').orEmpty()
         return firstCells(ctx, f).mapIndexed { i, d -> Cell.entries.firstOrNull { it.id == saved.getOrNull(i) } ?: d }
@@ -128,6 +132,7 @@ object TftPanel {
             Phase.STREAMING -> apply(ctx, openMap = false)          // [TftMap.onPhase] opens the map in a moment
             in OFF_PHASES -> {
                 val app = ctx.applicationContext
+                TftVoice.onOff(app, still = (RideMeter.speedKmh ?: 0) < 7)
                 worker.execute { RideMeter.stop() }
                 main.removeCallbacks(over); overIn = app; main.postDelayed(over, OVER_MS)
             }
@@ -156,7 +161,7 @@ object TftPanel {
                 val f = face(app)
                 if (pipe == null || ConnectionState.phase != Phase.STREAMING) return@execute
                 val leaning = f == Face.LEAN || f == Face.RACE || f == Face.HORIZON || Cell.LEAN in cells(app, f)
-                if (f != Face.OFF || RideCard.on(app) || RideTrace.on(app) || Odometer.on(app) || TftGoodbye.on(app)) RideMeter.start(app, lean = leaning || RideTrace.on(app)) else RideMeter.stop()
+                if (f != Face.OFF || RideCard.on(app) || RideTrace.on(app) || Odometer.on(app) || TftGoodbye.on(app) || TftVoice.on(app)) RideMeter.start(app, lean = leaning || RideTrace.on(app)) else RideMeter.stop()
                 pipe.setInfo({ w, h -> info(app, f, w, h) }, { readInfo(app, f) }, if (leaning) 250L else 500L)
                 if (!f.scene) pipe.setScene(null, 0)
                 if (f == Face.OFF || f.scene) pipe.setPanel(null, null, 0)

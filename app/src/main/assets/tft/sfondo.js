@@ -81,13 +81,24 @@ function auto(p,t,faces=[]){
   return s}
 
 /* ---------- what Plancia draws over it: the same shapes and places as TftScenes.kt ---------- */
-function over(c,t){
+/* What each box can say, for the preview: title, value, unit, in the theme's colour or not. As in TftPanel.kt. */
+const SAY={ora:['ORA','15:30'],km:['KM PARZIALI','48,6','km',1],sella:['IN SELLA','1:12'],media:['MEDIA KM/H','44'],velocita:['KM/H DAL GPS','72'],batteria:['TELEFONO','82','%'],fuori:['FUORI','18°'],pioggia:['PIOGGIA 3 ORE','10','%'],tramonto:['TRAMONTO TRA','1:45'],altitudine:['ALTITUDINE M','118'],direzione:['DIREZIONE','NE'],piega:['PIEGA DESTRA','21°'],totali:['KM TOTALI','3.240'],tagliando:['TAGLIANDO TRA','760','km'],niente:['','']};
+/* Behind the instruments when there is no photo: the theme's colour, or the evening. */
+function deep(t){const n=parseInt(t.tile.slice(1),16),k=.6;return`rgb(${Math.round((n>>16)*k)},${Math.round((n>>8&255)*k)},${Math.round((n&255)*k)})`}
+function ground(c,t,back){
+  c.fillStyle=t.light?'#dde3da':deep(t);c.fillRect(0,0,W,H);
+  if(back==='tinta'){const g=c.createRadialGradient(512,236,0,512,236,520);g.addColorStop(0,rgba(t.accent,.20));g.addColorStop(.5,rgba(t.accent,.06));g.addColorStop(1,rgba(t.accent,0));c.fillStyle=g;c.fillRect(0,0,W,H);return}
+  const g=c.createLinearGradient(0,0,0,H);[['#1b2350',0],['#8b3f5e',.45],['#f08a3c',.72],['#ffd27a',1]].forEach(([v,a])=>g.addColorStop(a,v));c.fillStyle=g;c.fillRect(0,0,W,H);
+  c.fillStyle='#3b2140';c.beginPath();c.moveTo(0,330);c.bezierCurveTo(140,270,260,300,380,326);c.bezierCurveTo(500,352,620,372,760,322);c.bezierCurveTo(900,272,950,290,1024,312);c.lineTo(1024,464);c.lineTo(0,464);c.fill();
+  c.fillStyle='#1d1226';c.beginPath();c.moveTo(0,392);c.bezierCurveTo(180,340,330,380,520,388);c.bezierCurveTo(710,396,850,350,1024,384);c.lineTo(1024,464);c.lineTo(0,464);c.fill();
+  c.fillStyle='#6d5a63';c.beginPath();c.moveTo(470,464);c.bezierCurveTo(500,420,560,404,540,388);c.lineTo(556,387);c.bezierCurveTo(592,404,580,430,600,464);c.fill()}
+function over(c,t,veil=[.55,.30]){
   const big=s=>`italic 800 ${s}px Barlow,"Barlow Condensed","Arial Narrow",sans-serif`,txt=s=>`700 ${s}px Inter,system-ui,sans-serif`,put=(v,x,y,f,col,al='left')=>{c.font=f;c.fillStyle=col;c.textAlign=al;c.textBaseline='alphabetic';c.fillText(v,x,y)};
-  const dark=t.light?'#ffffff':'#000000',g=c.createRadialGradient(512,210,0,512,210,620);g.addColorStop(0,rgba(dark,.55));g.addColorStop(1,rgba(dark,.30));c.fillStyle=g;c.fillRect(0,0,W,H);
+  const dark=t.light?'#ffffff':'#000000',g=c.createRadialGradient(512,210,0,512,210,620);if(veil){g.addColorStop(0,rgba(dark,veil[0]));g.addColorStop(1,rgba(dark,veil[1]));c.fillStyle=g;c.fillRect(0,0,W,H)}
   const a0=150*Math.PI/180,sw=240*Math.PI/180;c.lineWidth=22;c.lineCap='butt';c.strokeStyle=t.track;c.beginPath();c.arc(512,236,186,a0,a0+sw);c.stroke();c.strokeStyle=t.accent;c.beginPath();c.arc(512,236,186,a0,a0+sw*72/160);c.stroke();
   c.lineWidth=3;c.strokeStyle=t.light?t.tile:'#0b0b0b';for(let i=0;i<9;i++){const a=(150+30*i)*Math.PI/180;c.beginPath();c.moveTo(512+Math.cos(a)*174,236+Math.sin(a)*174);c.lineTo(512+Math.cos(a)*198,236+Math.sin(a)*198);c.stroke()}
   put('72',508,301,big(210),t.ink,'center');put('KM/H',512,347,txt(24),t.accent,'center');put('DAL GPS',512,372,txt(16),t.ink,'center');
-  [['ORA','15:30',t.ink,''],['KM PARZIALI','48,6',t.accent,'km'],['PIEGA DESTRA','21°',t.ink,''],['FUORI','18°',t.ink,'']].forEach(([n,v,col,u],i)=>{const x=i%2?744:18,y=i<2?60:252,w=262,h=150,k=16;
+  (t.cells||['ora','km','piega','fuori']).slice(0,4).forEach((id,i)=>{if(id==='niente')return;const[n,v,u,lit]=SAY[id]||SAY.ora,col=lit?t.accent:t.ink;const x=i%2?744:18,y=i<2?60:252,w=262,h=150,k=16;
     const shape=()=>{c.beginPath();if(t.frame==='tecnico'){c.moveTo(x+k,y+1);c.lineTo(x+w-1,y+1);c.lineTo(x+w-1,y+h-k);c.lineTo(x+w-k,y+h-1);c.lineTo(x+1,y+h-1);c.lineTo(x+1,y+k);c.closePath()}else if(t.frame==='tondo'&&c.roundRect)c.roundRect(x+1,y+1,w-2,h-2,18);else c.rect(x,y,w,h)};
     c.fillStyle=rgba(t.tile,.8);shape();c.fill();
     if(t.frame==='linea'){c.fillStyle=t.accent;c.fillRect(x,y,w,3)}else{c.lineWidth=2;c.strokeStyle=t.rule;shape();c.stroke()}
@@ -142,4 +153,4 @@ function editor(box,opt={}){
   return{load,theme(n){t=n;redraw()},state:()=>({...s}),redraw,
     /* the finished background, without the instruments: Plancia draws them */
     canvas(){const o=paper(W,H);if(pic)paint(o.getContext('2d'),pic,{...s},t.accent);return o}}}
-return{W,H,editor,theme,THEMES,auto}})();
+return{W,H,editor,theme,THEMES,auto,over,ground,deep}})();

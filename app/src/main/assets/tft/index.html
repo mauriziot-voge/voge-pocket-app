@@ -110,6 +110,13 @@
       </div>
     </div>
 
+    <div class="card" id="themeCard" hidden>
+      <div class="chead"><div class="cico"><svg><use href="#i-share"/></svg></div><div class="grow"><h2>Temi da scambiare</h2><p>Manda al gruppo il tuo «Solo strumenti», con colori e foto, o usa quello di un altro.</p></div></div>
+      <div class="ask" id="themeBack" hidden><p>Stai usando un tema ricevuto.</p><div class="btn-row"><button class="btn soft" type="button" id="themeUndo">Rimetti il mio</button><button class="btn ghost" type="button" id="themeKeep">Tieni questo</button></div></div>
+      <div class="btn-row" style="margin-top:14px"><button class="btn ghost" type="button" id="themePick">Apri un tema</button><button class="btn soft" type="button" id="themeMine">Manda il mio</button></div>
+      <p class="why">Se il tema è in una chat, apri l'immagine, premi Condividi e scegli Plancia. Funziona anche con una foto qualsiasi: diventa lo sfondo.</p>
+    </div>
+
     <div class="card" id="giroCard" hidden>
       <div class="chead"><div class="cico"><svg><use href="#i-map"/></svg></div><div class="grow"><h2>Cartolina del giro</h2><p id="giroText"></p></div></div>
       <label class="toggle" style="margin-top:14px"><input type="checkbox" id="giroOn"><span><b>Prepara la cartolina</b><br><small>Il percorso sulla mappa, con i paesi, le soste, le quote e le tue foto.</small></span></label>
@@ -129,6 +136,9 @@
       <label class="toggle" style="margin-top:14px"><input type="checkbox" id="byeOn"><span><b>Arrivederci alla fine</b><br><small>I km percorsi, il saluto e il TFT che si spegne come una vecchia TV. Prima di girare la chiave premi «Scollega», qui o nella notifica: a chiave spenta il TFT non ha più corrente.</small></span></label>
       <form id="helloForm" class="namef"><label class="field"><span>Il tuo nome sul TFT</span><input type="text" id="helloName" maxlength="24" autocomplete="off" autocapitalize="words" enterkeyhint="done"></label><button class="btn soft" type="submit">Salva</button></form>
       <div class="btn-grid" style="margin-top:12px"><button class="btn ghost" type="button" id="helloNow">Vedi la partenza</button><button class="btn ghost" type="button" id="byeNow">Vedi l'arrivo</button></div>
+      <label class="toggle" style="margin-top:18px"><input type="checkbox" id="voiceOn"><span><b>Plancia ti parla</b><br><small>Nel casco, due frasi: alla partenza il saluto con il tempo e il tramonto, all'arrivo i chilometri fatti. In mezzo sta zitta.</small></span></label>
+      <div class="btn-grid" style="margin-top:12px"><button class="btn ghost" type="button" id="voiceA">Prova partenza</button><button class="btn ghost" type="button" id="voiceB">Prova arrivo</button></div>
+      <p class="why">Parla solo se il suono va a un interfono o a un altro dispositivo Bluetooth. Le prove qui sopra si sentono anche dal telefono.</p>
     </div>
 
     <div class="card" id="mapCard" hidden>
@@ -319,6 +329,32 @@
   </div>
 </section>
 
+<section class="screen" id="tema">
+  <div class="sub"><button class="iconbtn" type="button" data-back aria-label="Indietro"><svg><use href="#i-back"/></svg></button><h1>Manda il tuo tema</h1></div>
+  <div class="stack">
+    <canvas class="giroimg" id="tCard" width="1080" height="1350" role="img" aria-label="L'immagine del tuo tema"></canvas>
+    <p class="why" id="tSay" role="status" hidden></p>
+    <div class="card" style="margin-top:14px">
+      <label class="field"><span>Come si chiama</span><input type="text" id="tName" maxlength="34" autocomplete="off" autocapitalize="sentences" enterkeyhint="done"></label>
+      <label class="field"><span>Chi l'ha fatto</span><input type="text" id="tBy" maxlength="24" autocomplete="off" autocapitalize="words" enterkeyhint="done"></label>
+    </div>
+    <div class="btn-row" style="margin-top:14px"><button class="btn soft" type="button" id="tSave">Salva in galleria</button><button class="btn pri" type="button" id="tSend">Manda</button></div>
+    <p class="why" id="tPhotoNote" hidden>Nell'immagine c'è la tua foto: prima di mandarla controlla che non si leggano targhe e non ci siano visi di altri.</p>
+    <p class="why">Chi la riceve la apre, preme Condividi e sceglie Plancia. Serve Plancia 4.2 o successiva.</p>
+  </div>
+</section>
+
+<section class="screen" id="temain">
+  <div class="sub"><button class="iconbtn" type="button" data-back aria-label="Indietro"><svg><use href="#i-back"/></svg></button><h1>Tema ricevuto</h1></div>
+  <div class="stack">
+    <canvas class="giroimg" id="rCard" width="1024" height="464" role="img" aria-label="Come sarà il TFT"></canvas>
+    <p class="why" id="rLost" hidden>L'immagine è tagliata e la foto non si recupera: avrai colori e riquadri, senza la foto.</p>
+    <p class="why" id="rErr" hidden>Non riesco a metterlo. Controlla lo spazio libero sul telefono e riprova.</p>
+    <div class="btn-row" style="margin-top:14px"><button class="btn ghost" type="button" id="rNo">Annulla</button><button class="btn pri" type="button" id="rUse">Usa questo tema</button></div>
+    <p class="why">Sul TFT passa a «Solo strumenti». Il quadro che hai adesso resta da parte: puoi rimetterlo con un tocco.</p>
+  </div>
+</section>
+
 <section class="screen" id="sfondo">
   <div class="sub"><button class="iconbtn" type="button" data-back aria-label="Indietro"><svg><use href="#i-back"/></svg></button><h1>Il tuo sfondo</h1></div>
   <div class="stack">
@@ -353,6 +389,7 @@ In marcia distrae dalla strada e può causare incidenti. Chi la usa mentre guida
   <div class="btn-row"><button class="btn ghost" type="button" id="nNo">Annulla</button><button class="btn pri" type="button" id="nYes">Ho capito, mostrala</button></div>
 </div>
 <script src="sfondo.js"></script>
+<script src="tema.js"></script>
 <script src="cartolina.js"></script>
 <script src="giro.js"></script>
 <script src="tft.js"></script>

@@ -8,7 +8,7 @@ import java.util.Locale
 import java.util.concurrent.Executors
 
 /**
- * The next hours for «Il tuo quadro»: one question to Open-Meteo every twenty minutes, and only while a screen that shows the
+ * The next hours for «Il tuo quadro» and for [TftVoice]: one question to Open-Meteo every twenty minutes, and only while a screen that shows the
  * weather is chosen, with the position rounded to about a kilometre. Sunrise and sunset are worked out here ([Sun]).
  */
 object TftSky {

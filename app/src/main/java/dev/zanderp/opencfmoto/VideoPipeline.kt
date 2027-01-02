@@ -384,6 +384,7 @@ class VideoPipeline(
                 "usable ${usableW}x$usableH (margins ${margins.marginW}x${margins.marginH}) → " +
                 "fit=$fit power=${power.fps}fps")
             try { TftWelcome.onDashReady(context, this) } catch (e: Exception) { log("[CARD] welcome failed: $e") }
+            try { TftVoice.onDashReady(context) } catch (e: Exception) { log("[VOCE] $e") }
             try { DashboardMode.onDashReady(context, this) } catch (e: Exception) { log("[DASHBOARD] start failed: $e") }
         }
     }
