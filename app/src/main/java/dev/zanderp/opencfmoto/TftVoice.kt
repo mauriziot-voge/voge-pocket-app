@@ -12,6 +12,7 @@ import android.os.Looper
 import android.os.SystemClock
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
+import it.vogepocket.app.Odometer
 import java.util.Calendar
 import java.util.Locale
 
