@@ -23,7 +23,10 @@ parts:
     the design editor left out of the menus; «Il tuo quadro», the screens beside
     the map with their kilometre counter, the next hours and the big turn
     (TftPanel.kt, RideMeter.kt, TftSky.kt); the card of the ride (RideCard.kt,
-    RideShapes.kt); the greeting
+    RideShapes.kt); the screens around the map and their colours
+    (TftScenes.kt, TftLook.kt, DashScene.kt); «Il film del giro»
+    (RideTrace.kt, film.js, its music), which uses Mediabunny (MPL 2.0) as
+    the Studio does; the greeting
     with the rider's name (TftWelcome.kt); damaged dashcam pictures left out and
     a camera that starts again when its picture stands still.
 

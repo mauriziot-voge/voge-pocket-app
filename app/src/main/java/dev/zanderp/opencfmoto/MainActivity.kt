@@ -172,7 +172,7 @@ class MainActivity : AppCompatActivity() {
         AaVideoBridge.scrollSink = null
         AaVideoBridge.previewTouchSink = null
         AaVideoBridge.nightSink = null
-        AaVideoBridge.rightMarginSink = null
+        AaVideoBridge.marginSink = null
         try { AndroidAutoService.stop(this) } catch (e: Exception) { log("AA stop: $e") }
         try { BikeLink.prober?.stop() } catch (e: Exception) { log("prober stop: $e") }
         try {

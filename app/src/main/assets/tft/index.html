@@ -63,8 +63,22 @@
 
     <div class="card" id="panelCard" hidden>
       <div class="chead"><div class="cico"><svg><use href="#i-tft"/></svg></div><div class="grow"><h2>Il tuo quadro</h2><p id="panelText"></p></div></div>
-      <div class="faces" id="faces">
-        <button type="button" data-face="off"><img src="art/quadro-off.webp" alt=""><b>Solo mappa</b></button>
+      <button class="btn soft block" type="button" id="toLooks" style="margin-top:14px" hidden>Caselle e colori</button>
+      <div id="faces">
+      <h3 class="fh">Nuove, con la mappa grande</h3>
+      <div class="faces">
+        <button type="button" data-face="orizzonte"><img src="art/quadro-orizzonte.webp" alt=""><b>Orizzonte<small>Si inclina con te e il sole ci corre sopra</small></b></button>
+        <button type="button" data-face="nastro"><img src="art/quadro-nastro.webp" alt=""><b>Nastro<small>La strada fatta, adesso, le prossime ore</small></b></button>
+        <button type="button" data-face="bordo"><img src="art/quadro-bordo.webp" alt=""><b>Bordo vivo<small>Ogni lato dello schermo dice una cosa: velocità, luce del giorno, prossima svolta</small></b></button>
+      </div>
+      <h3 class="fh">Intorno alla mappa</h3>
+      <div class="faces">
+        <button type="button" data-face="basso"><img src="art/quadro-basso.webp" alt=""><b>In basso<small>Tre riquadri e il meteo</small></b></button>
+        <button type="button" data-face="lati"><img src="art/quadro-lati.webp" alt=""><b>Ai lati<small>Velocità e sei dati</small></b></button>
+        <button type="button" data-face="strumenti"><img src="art/quadro-strumenti.webp" alt=""><b>Solo strumenti<small>Senza mappa, anche con una tua foto come sfondo</small></b></button>
+      </div>
+      <h3 class="fh">A destra della mappa</h3>
+      <div class="faces">
         <button type="button" data-face="essenziale"><img src="art/quadro-essenziale.webp" alt=""><b>Essenziale</b></button>
         <button type="button" data-face="viaggio"><img src="art/quadro-viaggio.webp" alt=""><b>Viaggio</b></button>
         <button type="button" data-face="piega"><img src="art/quadro-piega.webp" alt=""><b>Piega</b></button>
@@ -72,8 +86,20 @@
         <button type="button" data-face="cielo"><img src="art/quadro-cielo.webp" alt=""><b>Cielo</b></button>
         <button type="button" data-face="su-misura"><img src="art/quadro-misura.webp" alt=""><b>Su misura<small>Quattro dati a tua scelta</small></b></button>
       </div>
+      <h3 class="fh">Nessun quadro</h3>
+      <div class="faces">
+        <button type="button" data-face="off"><img src="art/quadro-off.webp" alt=""><b>Solo mappa<small>Android Auto a tutto schermo</small></b></button>
+      </div>
+      </div>
       <p class="why" id="raceNote" hidden>La velocità è quella del GPS del telefono: può essere un po' diversa dallo strumento dello scooter, che resta quello da guardare. I giri motore non ci sono perché lo scooter non li comunica al telefono.</p>
-      <div class="cells" id="cells" hidden><p>Scegli cosa vuoi in ogni casella.</p><div class="cgrid"><label><span>In alto a sinistra</span><select></select></label><label><span>In alto a destra</span><select></select></label><label><span>In basso a sinistra</span><select></select></label><label><span>In basso a destra</span><select></select></label></div></div>
+      <p class="why" id="edgeNote" hidden>Per vedere la svolta sul bordo accendi «Svolta grande» qui sotto.</p>
+      <div class="cells" id="cells" hidden><p>Scegli cosa vuoi in ogni casella.</p><div class="cgrid"></div></div>
+      <div class="cells" id="backs" hidden><p>Sfondo</p><div class="seg" id="backSeg"><button type="button" data-back="tramonto">Tramonto</button><button type="button" data-back="tinta">Tinta</button><button type="button" data-back="foto">La tua foto</button></div><button class="linkbtn" type="button" id="backPick" hidden>Cambia foto</button></div>
+      <div class="cells" id="looks" hidden><p>Colori</p>
+        <div class="looks" id="lookGrid"></div>
+        <div class="tints" id="tints" hidden></div>
+        <div id="frames" hidden><p style="margin-top:18px">Riquadri</p><div class="seg" id="frameSeg"><button type="button" data-frame="tecnico">Tecnici</button><button type="button" data-frame="tondo">Tondi</button><button type="button" data-frame="linea">Linea</button></div></div>
+      </div>
       <div id="panelMore" hidden>
         <div class="kmrow"><span>Km parziali: <b id="panelKm">0,0</b></span><button class="btn soft sm" type="button" id="kmZero">Azzera</button></div>
         <button class="linkrow" type="button" id="serviceLink"><svg><use href="#i-bell"/></svg><span><b>Avviso del tagliando in base ai km</b><small>Si imposta in Deadline</small></span><svg class="chev"><use href="#i-chev"/></svg></button>
@@ -91,6 +117,11 @@
         <button class="btn pri block" type="button" id="giroShare" style="margin-top:14px" hidden>Manda la cartolina</button>
         <p class="why">Il percorso resta solo sul telefono e si cancella con il giro dopo o spegnendo la cartolina. Nel disegno non ci sono mappa e strade, e mancano i 500 metri intorno a partenza e arrivo.</p>
       </div>
+    </div>
+
+    <div class="card" id="filmCard" hidden>
+      <div class="chead"><div class="cico"><svg><use href="#i-cam"/></svg></div><div class="grow"><h2>Il film del giro</h2><p>I momenti migliori ripresi dalla dashcam, già montati con musica, chilometri e piega. Mezzo minuto, pronto da mandare.</p></div></div>
+      <button class="btn soft block" type="button" id="filmGo" style="margin-top:14px">Apri il film del giro</button>
     </div>
 
     <div class="card" id="helloCard" hidden>
@@ -176,6 +207,7 @@
   <div class="st" id="v-bt" style="margin-top:14px"><div class="n"><span>1</span><svg><use href="#i-check"/></svg></div><div class="b"><h2>Interfono con il telefono</h2><p id="vBt"></p><button class="btn ghost sm" type="button" data-open="bluetooth">Apri Bluetooth</button></div></div>
   <div class="st"><div class="n"><span>2</span></div><div class="b"><h2>Interfono con lo scooter</h2><p>Se lo colleghi anche al TFT, usa il secondo canale dell'interfono, quello per GPS o TFT. Il primo canale resta al telefono.</p></div></div>
   <div class="st"><div class="n"><span>3</span></div><div class="b"><h2>Assistente a telefono bloccato</h2><p>Nelle impostazioni dell'Assistente Google consenti l'uso con le cuffie Bluetooth e a schermo bloccato.</p></div></div>
+  <div class="st"><div class="n"><span>4</span></div><div class="b"><h2>Se la prova va bene ma «Ehi Google» no</h2><p>Non tutti gli interfoni lo riconoscono da soli. Scollega il TFT, lascia il telefono lontano e con lo schermo spento, e di' «Ehi Google» nell'interfono: se non risponde neanche così, usa il tasto dell'interfono che chiama l'assistente.</p></div></div>
 </section>
 
 <section class="screen" id="dashcam">

@@ -25,7 +25,7 @@ function demoEvents(){const d=new Date();d.setHours(18,15,30,0);return[{path:'/S
 
 /* ---------- connection ---------- */
 function status(){if(DEMO)return{connected:true,network:'wifi',dualSupported:true};return P.call('dcStatus')||{connected:false,dualSupported:false,unsupported:!P.native}}
-function renderStatus(){if(window.ProofUI?.busy())return;const s=status();st.connected=!!s.connected;$('dcDot').classList.toggle('on',st.connected);
+function renderStatus(){if(window.ProofUI?.busy()||window.FilmUI?.busy())return;const s=status();st.connected=!!s.connected;$('dcDot').classList.toggle('on',st.connected);
   $('dcState').textContent=st.connected?'Dashcam collegata':'Dashcam non collegata';
   $('dcStateSub').textContent=st.connected?(s.network==='tft'?'Ci è entrata solo Plancia: Internet resta sui dati mobili.':s.network==='dual'?'Collegamento rapido attivo: il Wi-Fi di casa resta acceso.':'Il telefono è entrato nel Wi‑Fi della dashcam.'):(P.native?'La collega Plancia: tu resti sui dati mobili.':'Il collegamento funziona nell\'app Android installata.');
   $('dcHelp').hidden=st.connected;$('dcHand').hidden=!(st.connected&&s.network==='wifi'&&P.native);$('dcOff').hidden=!(st.connected&&s.network==='tft'&&!window.TftUI?.state()?.live);$('dcEdit').hidden=!P.native;

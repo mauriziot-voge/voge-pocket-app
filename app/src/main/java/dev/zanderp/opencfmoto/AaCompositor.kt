@@ -206,6 +206,95 @@ class AaCompositor(private val log: (String) -> Unit) {
     /** Android Auto shares the dash with a column on its right, the camera's or the readings'. */
     private fun columnOn() = splitOn() || panelOn()
 
+    // The other screens of «Il tuo quadro» ([DashScene]): pieces laid over Android Auto, wherever they are.
+    private var scene: DashScene? = null
+    private var sceneEvery = 250L
+    private class Layer { var tex = 0; var w = 0; var h = 0; var shown: Any? = null }
+    private val layers = ArrayList<Layer>()
+    private fun sceneOn() = scene != null && !camOn && liveBuild == null
+
+    /** Null: none. Every [every] ms the scene is asked what it would show, and only the pieces that have changed are drawn. */
+    fun setScene(s: DashScene?, every: Long) {
+        handler.post {
+            val was = scene != null
+            handler.removeCallbacks(sceneTick)
+            scene = s; sceneEvery = every.coerceAtLeast(80L)
+            for (l in layers) if (l.tex != 0) try { GLES20.glDeleteTextures(1, intArrayOf(l.tex), 0) } catch (_: Exception) {}
+            layers.clear()
+            if (s != null) { repeat(s.areas.size) { layers.add(Layer()) }; log("[PANEL] scene on, ${s.areas.size} pieces"); sceneTick.run() }
+            else if (was) { log("[PANEL] scene off"); if (windowSurface != EGL14.EGL_NO_SURFACE) drawFrame() }
+        }
+    }
+
+    private val sceneTick = object : Runnable {
+        override fun run() {
+            val s = scene ?: return
+            if (sceneOn() && !linkIdle && canvasW > 0 && windowSurface != EGL14.EGL_NO_SURFACE) {
+                val now = android.os.SystemClock.uptimeMillis()
+                if (paintScene(s) && cardUntil <= now && (s.covers || now - lastDrawMs > 2 * frameInterval())) drawFrame()
+            }
+            handler.postDelayed(this, sceneEvery)
+        }
+    }
+
+    /** True when something has changed. */
+    private fun paintScene(s: DashScene): Boolean {
+        val want = try { s.look() } catch (e: Exception) { log("[PANEL] scene not read: $e"); return false }
+        var changed = false
+        s.areas.forEachIndexed { i, a ->
+            val l = layers.getOrNull(i) ?: return@forEachIndexed
+            val r = sceneBox(a); val w = r[2]; val h = r[3]
+            if (w < 2 || h < 2 || (l.tex != 0 && l.w == w && l.h == h && l.shown != null && l.shown == want.getOrNull(i))) return@forEachIndexed
+            val b = try { s.paint(i, w, h) } catch (e: Exception) { log("[PANEL] scene not drawn: $e"); null } ?: return@forEachIndexed
+            if (l.tex == 0) l.tex = upload(b) else {
+                GLES20.glActiveTexture(GLES20.GL_TEXTURE0)
+                GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, l.tex)
+                if (w == l.w && h == l.h) GLUtils.texSubImage2D(GLES20.GL_TEXTURE_2D, 0, 0, 0, b) else GLUtils.texImage2D(GLES20.GL_TEXTURE_2D, 0, b, 0)
+            }
+            l.w = w; l.h = h; l.shown = want.getOrNull(i); changed = true
+        }
+        return changed
+    }
+
+    /** From the sheet the scenes are drawn on to the pixels of this dash: x, y from the top left, width, height. */
+    private fun sceneBox(a: DashScene.Area): IntArray {
+        val v = visible()
+        fun x(u: Int) = v[0] + Math.round(u * v[2] / DashScene.W.toFloat())
+        fun y(u: Int) = v[1] + Math.round(u * v[3] / DashScene.H.toFloat())
+        return intArrayOf(x(a.x), y(a.y), x(a.x + a.w) - x(a.x), y(a.y + a.h) - y(a.y))
+    }
+
+    private fun drawScene() {
+        val s = scene ?: return
+        if (layers.any { it.tex == 0 }) paintScene(s)
+        s.areas.forEachIndexed { i, a ->
+            val l = layers.getOrNull(i) ?: return@forEachIndexed
+            if (l.tex != 0) { val r = sceneBox(a); drawTex(l.tex, r[0], r[1], r[2], r[3], blend = !a.opaque, fromGl = false) }
+        }
+    }
+
+    /**
+     * What Android Auto has to leave empty around its picture (left, top, right, bottom, in its own pixels) so that its whole
+     * layout fits in what the camera's column, or «Il tuo quadro», leaves free.
+     */
+    fun marginsPx(): IntArray {
+        val right = splitRightPx()
+        if (right > 0) return intArrayOf(0, 0, right, 0)
+        val out = IntArray(4)
+        onGl {
+            val s = scene
+            if (s != null && sceneOn() && !s.covers && vpW > 0 && vpH > 0 && srcW > 0 && srcH > 0 && canvasW > 0) {
+                val v = visible(); val n = s.insets
+                fun px(edge: Float, src: Int, vp: Int) = (edge * src / vp).toInt().coerceIn(0, src / 2) and 1.inv()
+                if (n[0] > 0) out[0] = px(v[0] + n[0] * v[2] / DashScene.W.toFloat() - vpX, srcW, vpW)
+                if (n[1] > 0) out[1] = px(v[1] + n[1] * v[3] / DashScene.H.toFloat() - vpY, srcH, vpH)
+                if (n[2] > 0) out[2] = px(vpX + vpW - (v[0] + v[2] - n[2] * v[2] / DashScene.W.toFloat()), srcW, vpW)
+                if (n[3] > 0) out[3] = px(vpY + vpH - (v[1] + v[3] - n[3] * v[3] / DashScene.H.toFloat()), srcH, vpH)
+            }
+        }
+        return out
+    }
+
     /** [build] draws the column ([every] ms it is asked whether [sig] has changed), on the GL thread. Null: no column. */
     fun setPanel(build: ((Int, Int) -> Bitmap?)?, sig: (() -> Any?)?, every: Long) {
         handler.post {
@@ -1377,6 +1466,7 @@ class AaCompositor(private val log: (String) -> Unit) {
         }
         hasContent = true
         if (camCovers()) return   // camera layer on the dash: Android Auto keeps decoding behind it
+        if (sceneOn() && scene?.covers == true && previewSurface == EGL14.EGL_NO_SURFACE && cardUntil <= android.os.SystemClock.uptimeMillis()) return   // «Solo strumenti»: the map isn't seen
         // Custom dashboard on the dash: the frame stays latched (decoder keeps flowing) but isn't drawn,
         // unless the dashboard has an Android Auto window (then it is drawn at the usual frame cap).
         if (liveBuild != null && cardUntil <= android.os.SystemClock.uptimeMillis() && !windowOn()) return
@@ -1508,7 +1598,7 @@ class AaCompositor(private val log: (String) -> Unit) {
         GLES20.glDisableVertexAttribArray(aPosition)
         GLES20.glDisableVertexAttribArray(aTexCoord)
         GLES20.glDisable(GLES20.GL_SCISSOR_TEST)
-        if (split) if (splitOn()) drawSplit() else drawPanelColumn()
+        if (split) { if (splitOn()) drawSplit() else drawPanelColumn() } else if (target === windowSurface && sceneOn()) drawScene()
         if (calibrating && target === windowSurface) drawCalibrationFrame()
 
         // Monotonic presentation time so repeated (keep-alive) frames aren't dropped as duplicate PTS.

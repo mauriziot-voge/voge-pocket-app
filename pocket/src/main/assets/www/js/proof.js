@@ -140,5 +140,5 @@ P.on('dcProgress',d=>{if(!run||run.step!==2)return;const p=d.expected>0?d.copied
 /* He has just entered the dashcam's Wi-Fi by hand: it goes on by itself. */
 P.on('dcNetwork',()=>{if(run?.problem&&P.call('dcStatus')?.connected)run.retry?.()});
 P.onShow('proof',draw);draw();
-window.ProofUI={busy:()=>!!run};
+window.ProofUI={busy:()=>!!run,clipTime};
 })();

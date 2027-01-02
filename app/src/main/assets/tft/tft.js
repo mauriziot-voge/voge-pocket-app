@@ -6,6 +6,10 @@ const call=(m,...a)=>{try{return N&&N[m]?N[m](...a.map(String)):null}catch(e){co
 const store={get(k){try{return localStorage.getItem('tft.'+k)}catch(_){return null}},set(k,v){try{localStorage.setItem('tft.'+k,v)}catch(_){}}};
 let S={},page='home',stack=[],ask=null,giroMark='';
 const cellBoxes=()=>$$('#cells select');
+/* the boxes of each screen, in the order the app keeps them */
+const QUAD=['In alto a sinistra','In alto a destra','In basso a sinistra','In basso a destra'],BOXES={'su-misura':QUAD,strumenti:QUAD,basso:['In basso, a sinistra','In basso, al centro','In basso, a destra','In alto a destra'],lati:['A sinistra, al centro','A sinistra, in basso','A destra, in cima','A destra, secondo','A destra, terzo','A destra, in basso'],orizzonte:['Primo a sinistra','Secondo a sinistra','Primo a destra','Secondo a destra']};
+const LOOKS=[['plancia','Plancia','#0C120E','#C4F03B'],['mare','Mare','#06121B','#3CD3F2'],['corsa','Corsa','#120A0A','#FF5545'],['tramonto','Tramonto','#140E08','#FFB340'],['giorno','Giorno','#DDE3DA','#1B7F3B'],['tuo','Il tuo','#12161A','#4DA3FF']],TINTS=['#4DA3FF','#A98BFF','#FF6FB5','#FF8A3D','#E8C468','#35D07F','#2EE6C5','#F2F5F3'];
+let cellsOf='';
 
 /* ---------- navigation ---------- */
 function show(id,push=true){
@@ -37,6 +41,18 @@ function todo(){
   if(!S.saved)t.push('abbinamento del TFT');
   return t;
 }
+
+/* ---------- «Il tuo quadro»: boxes, colours, background ---------- */
+function looks(pn,face){
+  const l=pn.look||{},names=BOXES[face],some=face!=='off';
+  $('raceNote').hidden=!['race','basso','lati','strumenti','orizzonte','nastro','bordo'].includes(face);$('edgeNote').hidden=face!=='bordo'||!!pn.turns;
+  $('cells').hidden=!names;
+  if(names&&cellsOf!==face){cellsOf=face;const g=$('cells').querySelector('.cgrid');g.textContent='';
+    names.forEach((n,i)=>{const e=document.createElement('label'),t=document.createElement('span'),b=document.createElement('select');t.textContent=n;CELLS.forEach(([v,x])=>b.add(new Option(x,v)));if(face==='basso'&&i===3)b.add(new Option('Niente','niente'));b.onchange=()=>call('panelCell',i,b.value);e.append(t,b);g.append(e)})}
+  $('backs').hidden=face!=='strumenti';$$('#backSeg button').forEach(b=>b.classList.toggle('on',b.dataset.back===l.back));$('backPick').hidden=l.back!=='foto';
+  $('looks').hidden=!some;$('toLooks').hidden=!some;$('toLooks').textContent=names?'Caselle e colori':'Colori';$$('#lookGrid button').forEach(b=>{const on=b.dataset.look===l.theme;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);if(b.dataset.look==='tuo'&&l.tint)b.firstChild.style.setProperty('--c',l.tint)});
+  $('tints').hidden=l.theme!=='tuo';$$('#tints button').forEach(b=>b.classList.toggle('on',b.dataset.tint===l.tint));
+  $('frames').hidden=!['basso','strumenti'].includes(face);$$('#frameSeg button').forEach(b=>b.classList.toggle('on',b.dataset.frame===l.frame))}
 
 /* ---------- render ---------- */
 const CAMS={front:'Dashcam anteriore',rear:'Dashcam posteriore',both:'Tutte e due le dashcam','inset-front':'Mappa e dashcam anteriore','inset-rear':'Mappa e dashcam posteriore'};
@@ -134,11 +150,11 @@ function render(){
   const pn=s.panel||{face:'off'},he=s.hello||{},face=pn.face||'off',some=face!=='off';
   $('panelCard').hidden=!s.saved;$('helloCard').hidden=!s.saved;
   $$('#faces button').forEach(b=>{const on=b.dataset.face===face;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
-  $('panelText').textContent=cam!=='aa'&&live&&some?'Torna intero sul TFT quando spegni la dashcam.':'Cosa vedere accanto alla mappa. Con la dashcam accesa i dati principali restano sopra l\'immagine.';
+  $('panelText').textContent=cam!=='aa'&&live&&some?'Torna intero sul TFT quando spegni la dashcam.':'Cosa vedere insieme alla mappa. Con la dashcam accesa i dati principali restano sopra l\'immagine.';
   $('panelMore').hidden=!some;$('panelKm').textContent=pn.km||'0,0';$('panelAlways').hidden=pn.always!==false;
-  $('panelWhy').textContent=pn.always===false?'Per contare i chilometri con il telefono in tasca serve la posizione «Sempre»: Plancia la usa solo con il TFT collegato'+(s.giro&&s.giro.on?'.':' e non registra il percorso.'):face==='piega'?'L\'inclinazione è una stima, dal GPS e dai sensori del telefono. Tieni sempre gli occhi sulla strada.':'Li conta il GPS del telefono: possono differire un po\' da quelli dello scooter. Dopo 4 ore di sosta ripartono da zero.';
-  $('raceNote').hidden=face!=='race';$('cells').hidden=face!=='su-misura';cellBoxes().forEach((b,i)=>{const v=(pn.cells||[])[i];if(v&&document.activeElement!==b)b.value=v});$('turnsOn').checked=!!pn.turns;
-  const gi=s.giro||{};$('giroCard').hidden=!s.saved;$('giroOn').checked=!!gi.on;$('giroMore').hidden=!gi.on;$('giroShare').hidden=$('giroImg').hidden=!gi.ready;
+  $('panelWhy').textContent=pn.always===false?'Per contare i chilometri con il telefono in tasca serve la posizione «Sempre»: Plancia la usa solo con il TFT collegato'+(s.giro&&s.giro.on?'.':' e non registra il percorso.'):face==='piega'||face==='orizzonte'?'L\'inclinazione è una stima, dal GPS e dai sensori del telefono. Tieni sempre gli occhi sulla strada.':'Li conta il GPS del telefono: possono differire un po\' da quelli dello scooter. Dopo 4 ore di sosta ripartono da zero.';
+  looks(pn,face);cellBoxes().forEach((b,i)=>{const v=(pn.cells||[])[i];if(v&&document.activeElement!==b)b.value=v});$('turnsOn').checked=!!pn.turns;
+  const gi=s.giro||{};$('giroCard').hidden=!s.saved;$('filmCard').hidden=!s.saved;$('giroOn').checked=!!gi.on;$('giroMore').hidden=!gi.on;$('giroShare').hidden=$('giroImg').hidden=!gi.ready;
   $('giroText').textContent=!gi.on?'Il ricordo del giro, da condividere.':gi.ready?gi.km+' km fin qui.':'Si prepara da sola dopo il primo chilometro con il TFT collegato.';
   if(gi.ready&&gi.mark!==giroMark){giroMark=gi.mark;setTimeout(()=>{const u=call('rideCardImage');if(u)$('giroImg').src=u;else $('giroImg').hidden=true},60)}
   if(gi.open){call('rideCardSeen');show('home');setTimeout(()=>$('giroCard').scrollIntoView({block:'start',behavior:'smooth'}),350)}
@@ -202,9 +218,12 @@ $('nYes').onclick=()=>{const go=ask;call('camNotice',$('nNever').checked);notice
 $('nNo').onclick=$('nScrim').onclick=()=>notice(null);
 $('askOn').onchange=e=>call('camAsk',e.target.checked);
 $$('#mapSeg button').forEach(b=>b.onclick=()=>call('mapTheme',b.dataset.theme));$('mapFull').onchange=e=>call('mapFull',e.target.checked);$('mapNow').onclick=()=>call('mapNow');
-$$('#faces button').forEach(b=>b.onclick=()=>call('panel',b.dataset.face));$('kmZero').onclick=()=>call('panelZero');$('serviceLink').onclick=()=>call('service');$('panelAlways').onclick=()=>call('panelAlways');
-const CELLS=[['ora','Ora'],['km','Km parziali'],['sella','In sella'],['media','Media km/h'],['velocita','Km/h GPS'],['batteria','Batteria'],['fuori','Temperatura'],['pioggia','Pioggia'],['tramonto','Tramonto'],['altitudine','Altitudine'],['direzione','Direzione']];
-cellBoxes().forEach((b,i)=>{CELLS.forEach(([v,t])=>b.add(new Option(t,v)));b.onchange=()=>call('panelCell',i,b.value)});
+$$('#faces button').forEach(b=>b.onclick=()=>call('panel',b.dataset.face));$('toLooks').onclick=()=>$([...$$('#cells,#backs,#looks')].find(e=>!e.hidden)?.id||'looks').scrollIntoView({block:'center',behavior:'smooth'});$('filmGo').onclick=()=>call('film');$('kmZero').onclick=()=>call('panelZero');$('serviceLink').onclick=()=>call('service');$('panelAlways').onclick=()=>call('panelAlways');
+const CELLS=[['ora','Ora'],['km','Km parziali'],['sella','In sella'],['media','Media km/h'],['velocita','Km/h GPS'],['batteria','Batteria'],['fuori','Temperatura'],['pioggia','Pioggia'],['tramonto','Tramonto'],['altitudine','Altitudine'],['direzione','Direzione'],['piega','Piega'],['totali','Km totali'],['tagliando','Tagliando tra']];
+LOOKS.forEach(([id,n,g,c])=>{const b=document.createElement('button'),i=document.createElement('i');b.type='button';b.dataset.look=id;i.style.background=g;i.style.setProperty('--c',c);b.append(i,n);b.onclick=()=>call('look','theme',id);$('lookGrid').append(b)});
+TINTS.forEach((c,n)=>{const b=document.createElement('button');b.type='button';b.dataset.tint=c;b.style.setProperty('--c',c);b.setAttribute('aria-label','Colore '+(n+1));b.onclick=()=>call('look','tint',c);$('tints').append(b)});
+$$('#frameSeg button').forEach(b=>b.onclick=()=>call('look','frame',b.dataset.frame));
+$$('#backSeg button').forEach(b=>b.onclick=()=>b.dataset.back==='foto'&&!S.panel?.look?.photo?call('lookPhoto'):call('look','back',b.dataset.back));$('backPick').onclick=()=>call('lookPhoto');
 $('turnsOn').onchange=e=>call('turns',e.target.checked);$('giroOn').onchange=e=>call('rideCard',e.target.checked);$('giroShare').onclick=()=>call('rideCardShare');
 $('helloOn').onchange=e=>call('hello',e.target.checked);$('helloNow').onclick=()=>call('helloNow');$('byeOn').onchange=e=>call('bye',e.target.checked);$('byeNow').onclick=()=>call('byeNow');
 $('helloForm').onsubmit=e=>{e.preventDefault();call('helloName',$('helloName').value);$('helloName').blur()};

@@ -39,6 +39,9 @@ public final class Tft {
         /** The position also with the phone locked, needed when the scooter starts the app by itself. */
         boolean alwaysPosition();
         void askAlways(Activity from);
+        /** JSON of the last ride for «Il film del giro», without its positions; [full]: second by second. */
+        String film(boolean full);
+        void setFilm(boolean on);
     }
 
     public static volatile Link link;

@@ -113,6 +113,6 @@ object AaVideoBridge {
      */
     @Volatile var nightSink: ((isNight: Boolean) -> Unit)? = null
 
-    /** Pixels Android Auto must leave empty on the right of its picture, for the dashcam's column (0: none). */
-    @Volatile var rightMarginSink: ((px: Int) -> Unit)? = null
+    /** Pixels Android Auto must leave empty around its picture, for the dashcam's column or for «Il tuo quadro» (0: none). */
+    @Volatile var marginSink: ((left: Int, top: Int, right: Int, bottom: Int) -> Unit)? = null
 }

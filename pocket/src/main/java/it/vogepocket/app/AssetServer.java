@@ -42,6 +42,7 @@ final class AssetServer {
         if (path == null || path.isEmpty() || path.equals("/")) path = "/index.html";
         try {
             if (path.startsWith("/media/")) return media(path.substring(7), request.getRequestHeaders());
+            if (path.startsWith("/part/")) return part(path.substring(5), request.getUrl());
             if (path.startsWith("/dvr/")) return dvr(path.substring(4), request.getRequestHeaders());
             if (path.endsWith("/")) path += "index.html";
             if (path.contains("..")) return status(404, "Not found");
@@ -76,6 +77,7 @@ final class AssetServer {
         if (p.endsWith(".woff2")) return "font/woff2";
         if (p.endsWith(".txt")) return "text/plain";
         if (p.endsWith(".mp4")) return "video/mp4";
+        if (p.endsWith(".m4a")) return "audio/mp4";
         return "application/octet-stream";
     }
 
@@ -180,6 +182,41 @@ final class AssetServer {
         } catch (IOException e) {
             if (connection != null) connection.disconnect();
             return null;
+        }
+    }
+
+    // ---------- a few seconds of a clip, for «Il film del giro» ----------
+    /**
+     * /part/SD/….MP4?from=&to= : those bytes as a whole answer. Asked in the address and not with a Range header, because the
+     * WebView applies that header by itself to what the app answers, and would skip them twice. X-Total: the size of the clip.
+     */
+    private WebResourceResponse part(String path, Uri address) {
+        if (!DVR_PATH.matcher(path).matches()) return status(404, "Not found");
+        HttpURLConnection connection = null;
+        try {
+            long from = Long.parseLong(address.getQueryParameter("from")), to = Long.parseLong(address.getQueryParameter("to"));
+            if (from < 0 || to < from || to - from > 8L * 1024 * 1024) return status(400, "Bad Request");
+            connection = activity.dashcam.part(path, from, to);
+            int code = connection.getResponseCode();
+            if (code == 404) { connection.disconnect(); return status(404, "Not found"); }
+            if (code != 200 && code != 206) { connection.disconnect(); return status(502, "Bad Gateway"); }
+            InputStream body = connection.getInputStream();
+            long total = -1;
+            if (code == 206) {
+                String range = connection.getHeaderField("Content-Range");
+                int slash = range == null ? -1 : range.lastIndexOf('/');
+                if (slash > 0) try { total = Long.parseLong(range.substring(slash + 1).trim()); } catch (NumberFormatException ignored) { }
+            } else {
+                total = connection.getContentLengthLong();                          // it doesn't know how to give a part: skip to it
+                for (long left = from; left > 0; ) { long n = body.skip(left); if (n <= 0) break; left -= n; }
+            }
+            Map<String, String> out = new HashMap<>();
+            out.put("Cache-Control", "no-store");
+            out.put("X-Total", String.valueOf(total));
+            return new WebResourceResponse("application/octet-stream", null, 200, "OK", out, new Limited(body, to - from + 1));
+        } catch (IOException | RuntimeException e) {
+            if (connection != null) connection.disconnect();
+            return status(503, "Service Unavailable");
         }
     }
 

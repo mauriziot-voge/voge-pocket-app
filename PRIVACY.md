@@ -9,9 +9,14 @@ Plancia è una versione modificata di RidePasca, RideScreen AA e OpenCfMoto. Il 
 - **Cartolina del giro** (spenta finché non la accendi): solo in questo caso l'app conserva sul telefono il percorso del giro, in un
   file escluso dai backup. Si cancella con il giro successivo, con «Azzera» o spegnendo la cartolina. L'immagine non ha mappa né
   nomi di strade, non disegna i 500 metri intorno a partenza e arrivo, e parte solo se la mandi tu.
+- **Il film del giro** (spento finché non lo accendi): mentre sei collegato al TFT l'app segna ogni secondo chilometri, velocità, piega e
+  altitudine, non la posizione, in un file escluso dai backup che si cancella con il giro successivo, con «Azzera» o spegnendo il film.
+  Quando lo chiedi tu, copia dalla dashcam pochi secondi per scena e monta il video sul telefono. Nel video non ci sono la velocità né i
+  primi e gli ultimi 500 metri. Il video resta in Download/Plancia/Film e parte solo se lo mandi tu.
+- **La tua foto come sfondo**: la scegli tu dalla galleria; l'app ne tiene una copia ritagliata nella sua memoria.
 - **Svolta grande** (spenta finché non la accendi): l'app legge da Android Auto la prossima svolta e il nome della via, li mostra sul
   TFT e non li conserva.
-- **Meteo** (schermate Viaggio, Cielo e Su misura, e saluto alla partenza): l'app lo chiede a Open-Meteo mandando la posizione
+- **Meteo** (schermate che mostrano temperatura, pioggia o cielo, e saluto alla partenza): l'app lo chiede a Open-Meteo mandando la posizione
   arrotondata a circa 1 km, senza nome né altri dati. Alba e tramonto li calcola il telefono.
 - **Posizione «Sempre»** (facoltativa): serve solo a contare i chilometri quando lo scooter avvia l'app con il telefono bloccato.
   L'app la chiede quando scegli una di queste schermate; se rispondi di no, tutto il resto funziona lo stesso.

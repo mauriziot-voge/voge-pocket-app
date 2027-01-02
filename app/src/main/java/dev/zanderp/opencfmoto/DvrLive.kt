@@ -365,7 +365,7 @@ object DvrLive {
         } finally {
             val beside = column; column = false
             val panel = TftPanel.face(ctx) != TftPanel.Face.OFF           // «Il tuo quadro» takes the column back: the map stays as it is
-            if (!panel) try { AaVideoBridge.rightMarginSink?.invoke(0) } catch (_: Exception) {}
+            if (!panel) try { AaVideoBridge.marginSink?.invoke(0, 0, 0, 0) } catch (_: Exception) {}
             layerPipe?.closeCameraLayer()
             if (panel) TftPanel.afterCamera(ctx, beside)
             // Leave the DVR as we found it: its live view on the front camera.
@@ -382,7 +382,7 @@ object DvrLive {
     private fun fitMap(pipe: VideoPipeline) {
         try {
             val px = pipe.splitRightPx()
-            AaVideoBridge.rightMarginSink?.invoke(px)
+            AaVideoBridge.marginSink?.invoke(0, 0, px, 0)
             if (px > 0 && !column) BikeLink.context?.let { TftMap.onColumn(it) }
             column = px > 0
         } catch (e: Exception) { log("[SPLIT] $e") }

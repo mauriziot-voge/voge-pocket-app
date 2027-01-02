@@ -411,6 +411,10 @@ class VideoPipeline(
     fun splitRightPx(): Int = aaCompositor?.splitRightPx() ?: 0
     /** «Il tuo quadro»: see [AaCompositor.setPanel]. */
     fun setPanel(build: ((Int, Int) -> android.graphics.Bitmap?)?, sig: (() -> Any?)?, every: Long) { aaCompositor?.setPanel(build, sig, every) }
+    /** See [AaCompositor.setScene]. */
+    fun setScene(scene: DashScene?, every: Long) { aaCompositor?.setScene(scene, every) }
+    /** See [AaCompositor.marginsPx]. */
+    fun marginsPx(): IntArray = aaCompositor?.marginsPx() ?: IntArray(4)
     fun setInfo(build: ((Int, Int) -> android.graphics.Bitmap?)?, sig: (() -> Any?)?, every: Long) { aaCompositor?.setInfo(build, sig, every) }
     fun showMovingCard(ms: Long, frame: (Int, Int, Long) -> android.graphics.Bitmap?, done: () -> Unit = {}) { aaCompositor?.showMovingCard(ms, frame, done) ?: done() }
     fun setCameraFonts(big: android.graphics.Typeface?, text: android.graphics.Typeface?) { aaCompositor?.setFonts(big, text) }

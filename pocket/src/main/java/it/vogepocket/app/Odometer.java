@@ -48,8 +48,14 @@ public final class Odometer {
         p.edit().putFloat("extra", (float) (p.getFloat("extra", 0f) + metres)).apply();
     }
 
+    /** Kilometres to the nearest service, below zero when it is late; NaN when there is none or the scooter's own are unknown. */
+    public static double toService(Context c) {
+        double km = km(c);
+        return km < 0 ? Double.NaN : DeadlineAlarm.nearestKm(c) - km;
+    }
+
     /** Kilometres now; below zero when the rider has never written them. */
-    static double km(Context c) {
+    public static double km(Context c) {
         SharedPreferences p = prefs(c);
         float base = p.getFloat("base", -1f);
         return base < 0 ? -1 : base + p.getFloat("extra", 0f) / 1000.0;

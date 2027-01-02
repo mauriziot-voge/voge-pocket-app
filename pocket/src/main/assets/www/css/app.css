@@ -699,3 +699,5 @@ html[data-theme=light] .dl-item{background:var(--s1);box-shadow:var(--shadow);bo
 .odorow{margin-top:12px;padding:12px 14px;border-radius:16px;background:var(--s2);border:1px solid var(--line)}.odorow[hidden],.odoask[hidden]{display:none}
 .odostats{margin-top:12px}.odorow small{color:var(--tx2);line-height:1.4}.odorow .btn{margin-top:10px}
 .odoask{width:100%;text-align:left;align-items:center;margin-bottom:12px;color:var(--tx);font-family:inherit}.odoask span{flex:1}.odoask .chev{width:18px;height:18px}
+.fmv{display:block;width:100%;max-width:330px;aspect-ratio:9/16;margin:0 auto;border-radius:20px;background:#000}
+.fml{list-style:none;margin:18px 0 0;padding:0}.fml li{display:flex;gap:14px;padding:11px 0;border-top:1px solid var(--line)}.fml b{flex:none;width:46px;color:var(--ac-tx);font-variant-numeric:tabular-nums}.fml small{display:block;color:var(--mu);font-size:13.5px;margin-top:2px}

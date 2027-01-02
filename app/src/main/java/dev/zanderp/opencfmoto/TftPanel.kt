@@ -29,8 +29,9 @@ import java.util.concurrent.Executors
  * link, so what can't be known isn't shown.
  */
 object TftPanel {
-    enum class Face(val id: String, val needsPosition: Boolean) {
+    enum class Face(val id: String, val needsPosition: Boolean, val scene: Boolean = false) {
         OFF("off", false),
+        // ---- in the column on the right of the map
         /** Big clock, kilometres, phone battery. */
         ESSENTIAL("essenziale", true),
         /** Clock and battery, kilometres and riding time, average and temperature. */
@@ -43,15 +44,38 @@ object TftPanel {
         SKY("cielo", true),
         /** Four boxes, each with the reading the rider wants. */
         CUSTOM("su-misura", true),
+        // ---- around the map, or instead of it: [TftScenes]
+        /** Three boxes below the map and a small one in its corner. */
+        BOTTOM("basso", true, true),
+        /** A column on each side, the map in the middle. */
+        SIDES("lati", true, true),
+        /** No map: a large gauge on a picture, the rider's own if he likes. */
+        GAUGES("strumenti", true, true),
+        /** The rim of the world under the map: it leans with the scooter, and the sun runs along it. */
+        HORIZON("orizzonte", true, true),
+        /** A ribbon under the map: on the left the road done, in the middle now, on the right the next hours. */
+        RIBBON("nastro", true, true),
+        /** The whole dash to the map, and every side of its frame says one thing. */
+        EDGE("bordo", true, true),
     }
 
     /** What a box of «Su misura» can hold. */
     enum class Cell(val id: String, val title: String) {
         CLOCK("ora", "ORA"), KM("km", "KM PARZIALI"), RIDING("sella", "IN SELLA"), AVERAGE("media", "MEDIA KM/H"), SPEED("velocita", "KM/H DAL GPS"),
         BATTERY("batteria", "TELEFONO"), OUTSIDE("fuori", "FUORI"), RAIN("pioggia", "PIOGGIA 3 ORE"), SUN("tramonto", "TRAMONTO TRA"),
-        ALTITUDE("altitudine", "ALTITUDINE M"), HEADING("direzione", "DIREZIONE"),
+        ALTITUDE("altitudine", "ALTITUDINE M"), HEADING("direzione", "DIREZIONE"), LEAN("piega", "PIEGA"), TOTAL("totali", "KM TOTALI"),
+        SERVICE("tagliando", "TAGLIANDO TRA"), NONE("niente", ""),
     }
-    private val FIRST_CELLS = listOf(Cell.CLOCK, Cell.KM, Cell.ALTITUDE, Cell.SUN)
+
+    /** What the boxes of each screen show until the rider changes them. */
+    private fun firstCells(ctx: Context, f: Face): List<Cell> = when (f) {
+        Face.CUSTOM -> listOf(Cell.CLOCK, Cell.KM, Cell.ALTITUDE, Cell.SUN)
+        Face.BOTTOM -> listOf(Cell.SPEED, if (Odometer.km(ctx) >= 0) Cell.TOTAL else Cell.KM, Cell.CLOCK, Cell.OUTSIDE)
+        Face.SIDES -> listOf(Cell.LEAN, Cell.BATTERY, Cell.CLOCK, Cell.KM, Cell.OUTSIDE, Cell.SUN)
+        Face.GAUGES -> listOf(Cell.CLOCK, Cell.KM, Cell.LEAN, Cell.OUTSIDE)
+        Face.HORIZON -> listOf(Cell.LEAN, Cell.KM, Cell.OUTSIDE, Cell.SUN)
+        else -> emptyList()
+    }
 
     private const val PREFS = "tft_panel"
     private val main = Handler(Looper.getMainLooper())
@@ -66,21 +90,26 @@ object TftPanel {
         val before = face(ctx); if (f == before) return
         prefs(ctx).edit().putString("face", f.id).apply()
         LogBus.log("[PANEL] screen: ${f.id}")
-        apply(ctx, openMap = before == Face.OFF)                    // the column was there already: Android Auto stays as it is
+        apply(ctx, openMap = before == Face.OFF || before.scene != f.scene)   // the column was there already: Android Auto stays as it is
     }
 
-    fun cells(ctx: Context): List<Cell> {
-        val saved = prefs(ctx).getString("cells", null)?.split(',').orEmpty()
-        return FIRST_CELLS.mapIndexed { i, d -> Cell.entries.firstOrNull { it.id == saved.getOrNull(i) } ?: d }
+    private fun cellsKey(f: Face) = if (f == Face.CUSTOM) "cells" else "cells:${f.id}"
+
+    fun cells(ctx: Context, f: Face = face(ctx)): List<Cell> {
+        val saved = prefs(ctx).getString(cellsKey(f), null)?.split(',').orEmpty()
+        return firstCells(ctx, f).mapIndexed { i, d -> Cell.entries.firstOrNull { it.id == saved.getOrNull(i) } ?: d }
     }
 
-    /** The rider's choice for box [i], from 0 to 3; the panel notices by itself. */
+    /** The rider's choice for box [i] of the screen he is using; the panel notices by itself. */
     fun setCell(ctx: Context, i: Int, id: String) {
         val c = Cell.entries.firstOrNull { it.id == id } ?: return
-        val now = cells(ctx).toMutableList(); if (i !in now.indices) return
+        val f = face(ctx)
+        val now = cells(ctx, f).toMutableList(); if (i !in now.indices) return
+        val leaning = Cell.LEAN in now
         now[i] = c
-        prefs(ctx).edit().putString("cells", now.joinToString(",") { it.id }).apply()
+        prefs(ctx).edit().putString(cellsKey(f), now.joinToString(",") { it.id }).apply()
         LogBus.log("[PANEL] boxes: ${now.joinToString(" ") { it.id }}")
+        if (leaning != Cell.LEAN in now) refresh(ctx)               // the sensors are on only for who looks at them
     }
 
     /** Something that isn't the screen itself has changed: count, or stop counting. */
@@ -90,6 +119,7 @@ object TftPanel {
         JSONObject().put("face", f.id).put("km", kmText(RideMeter.savedKm(ctx)))
             .put("always", BackgroundLocationAsk.granted(ctx)).put("gps", RideMeter.gps)
             .put("cells", JSONArray(cells(ctx).map { it.id })).put("turns", NavFeed.arrowOn)
+            .put("look", TftLook.json(ctx))
     }
 
     /** Every change of [ConnectionState]. */
@@ -113,6 +143,7 @@ object TftPanel {
         val app = overIn ?: return@Runnable
         if (ConnectionState.phase in OFF_PHASES) worker.execute {
             try { RideCard.onRideOver(app) } catch (e: Exception) { LogBus.log("[GIRO] $e") }
+            try { RideTrace.onRideOver(app) } catch (e: Exception) { LogBus.log("[FILM] $e") }
             try { Odometer.rideOver(app) } catch (e: Exception) { LogBus.log("[METER] $e") }
         }
     }
@@ -124,10 +155,13 @@ object TftPanel {
                 val pipe = AaVideoBridge.pipeline
                 val f = face(app)
                 if (pipe == null || ConnectionState.phase != Phase.STREAMING) return@execute
-                if (f != Face.OFF || RideCard.on(app) || Odometer.on(app) || TftGoodbye.on(app)) RideMeter.start(app, lean = f == Face.LEAN || f == Face.RACE) else RideMeter.stop()
-                pipe.setInfo({ w, h -> info(app, f, w, h) }, { readInfo(app, f) }, if (f == Face.LEAN || f == Face.RACE) 250L else 500L)
-                if (f == Face.OFF) pipe.setPanel(null, null, 0)
-                else {
+                val leaning = f == Face.LEAN || f == Face.RACE || f == Face.HORIZON || Cell.LEAN in cells(app, f)
+                if (f != Face.OFF || RideCard.on(app) || RideTrace.on(app) || Odometer.on(app) || TftGoodbye.on(app)) RideMeter.start(app, lean = leaning || RideTrace.on(app)) else RideMeter.stop()
+                pipe.setInfo({ w, h -> info(app, f, w, h) }, { readInfo(app, f) }, if (leaning) 250L else 500L)
+                if (!f.scene) pipe.setScene(null, 0)
+                if (f == Face.OFF || f.scene) pipe.setPanel(null, null, 0)
+                if (f.scene) pipe.setScene(TftScenes.of(app, f), if (f == Face.HORIZON) 110L else 200L)
+                else if (f != Face.OFF) {
                     if (f == Face.TRIP) DashCards.refreshWeather(app)
                     pipe.setPanel({ w, h -> draw(app, f, w, h) }, { signature(app, f) }, when (f) { Face.LEAN -> 125L; Face.RACE -> 200L; else -> 500L })
                 }
@@ -146,9 +180,9 @@ object TftPanel {
     private fun fit(app: Context, openMap: Boolean) {
         if (DvrLive.cam != null) return                             // the dashcam has its own
         val pipe = AaVideoBridge.pipeline ?: return
-        val px = pipe.splitRightPx()
-        AaVideoBridge.rightMarginSink?.invoke(px)
-        if (openMap && px > 0) TftMap.onColumn(app)
+        val m = pipe.marginsPx()
+        AaVideoBridge.marginSink?.invoke(m[0], m[1], m[2], m[3])
+        if (openMap && m.any { it > 0 }) TftMap.onColumn(app)
     }
 
     // ---------- readings ----------
@@ -158,15 +192,21 @@ object TftPanel {
         val time: String, val day: String, val km: String, val moving: String, val battery: Int?,
         val average: String, val outside: String?, val altitude: String?, val lean: Int?, val gps: Boolean,
         val boxes: List<Box> = emptyList(), val sky: TftSky.Sky? = null, val next: List<TftSky.Hour> = emptyList(), val sun: Pair<String, Boolean>? = null,
-        val turn: Turn? = null, val speed: Int? = null, val push: Int = 0,
+        val turn: Turn? = null, val speed: Int? = null, val push: Int = 0, val colours: String = "",
     )
-    internal data class Box(val title: String, val value: String, val color: Int, val titleColor: Int)
+    /** [unit] and [icon] are for the screens that have room for them. */
+    internal data class Box(val title: String, val value: String, val color: Int, val titleColor: Int, val unit: String = "", val icon: TftSky.Icon? = null)
     internal data class Turn(val kind: TurnHaptics.Kind, val exit: Int, val far: String, val road: String)
+
+    /** The colours in use, on the thread that draws; the dashcam's card always keeps Plancia's own. */
+    private var look = TftLook.PLANCIA
+    internal fun wear(l: TftLook) { look = l }
 
     private val hm = SimpleDateFormat("HH:mm", Locale.ITALY)
     private val dayFmt = SimpleDateFormat("EEEE d MMMM", Locale.ITALY)
 
     private fun read(app: Context, f: Face): Shown {
+        look = TftLook.now(app)
         val now = Date()
         val ms = RideMeter.movingMs
         return Shown(
@@ -178,7 +218,7 @@ object TftPanel {
             altitude = if (f == Face.TRIP) RideMeter.altitudeM?.let { Math.round(it / 5) * 5 }?.toString() else null,
             lean = if (f == Face.LEAN || f == Face.RACE) RideMeter.leanDeg else null,
             gps = RideMeter.gps,
-            boxes = if (f == Face.CUSTOM) cells(app).map { box(app, it, now) } else emptyList(),
+            boxes = if (f == Face.CUSTOM) cells(app, f).map { box(app, it, now) } else emptyList(),
             sky = if (f == Face.SKY) TftSky.now(app)?.copy(asked = 0) else null,
             next = if (f == Face.SKY) TftSky.now(app)?.let { TftSky.next(it) }.orEmpty() else emptyList(),
             sun = if (f == Face.SKY) sun(app, now.time)?.let { (at, sets) -> hm.format(Date(at)) to sets } else null,
@@ -186,6 +226,7 @@ object TftPanel {
             speed = if (f == Face.RACE) RideMeter.speedKmh else null,
             // tenths of g: finer than this the GPS isn't
             push = if (f == Face.RACE) Math.round((RideMeter.accelG ?: 0f) * 10) else 0,
+            colours = look.id,
         )
     }
 
@@ -193,37 +234,37 @@ object TftPanel {
     internal data class Info(val boxes: List<Box>, val turn: Turn?)
 
     private fun readInfo(app: Context, f: Face): Info {
+        look = TftLook.PLANCIA
         val now = Date(); fun b(c: Cell) = box(app, c, now)
-        fun lean(): Box {
-            val a: Int? = RideMeter.leanDeg
-            val side = if (a == null || a == 0) "PIEGA" else if (a > 0) "PIEGA DESTRA" else "PIEGA SINISTRA"
-            return Box(side, if (a == null) "–" else "${kotlin.math.abs(a)}°", WHITE, MUTED)
-        }
         return Info(when (f) {
             Face.OFF -> listOf(b(Cell.CLOCK), b(Cell.BATTERY))
             Face.ESSENTIAL -> listOf(b(Cell.CLOCK), b(Cell.KM))
             Face.TRIP -> listOf(b(Cell.CLOCK), b(Cell.KM), b(Cell.AVERAGE), b(Cell.OUTSIDE))
-            Face.LEAN -> listOf(lean(), b(Cell.CLOCK))
-            Face.RACE -> listOf(b(Cell.SPEED).copy(title = "KM/H", color = LIME), lean())
+            Face.LEAN -> listOf(b(Cell.LEAN), b(Cell.CLOCK))
+            Face.RACE -> listOf(b(Cell.SPEED).copy(title = "KM/H", color = LIME), b(Cell.LEAN))
             Face.SKY -> listOf(b(Cell.OUTSIDE), b(Cell.RAIN), b(Cell.SUN), b(Cell.CLOCK))
-            Face.CUSTOM -> cells(app).map { b(it) }
+            Face.CUSTOM, Face.GAUGES, Face.HORIZON -> cells(app, f).map { b(it) }
+            Face.BOTTOM -> cells(app, f).let { l -> if (l[3] == Cell.NONE) l.take(2) else l }.map { b(it) }
+            Face.SIDES -> cells(app, f).let { l -> listOf(Cell.SPEED, l[0], l[2], l[3]) }.map { b(it) }
+            Face.RIBBON -> listOf(b(Cell.SPEED), b(Cell.KM), b(Cell.ALTITUDE), b(Cell.RAIN))
+            Face.EDGE -> listOf(b(Cell.SPEED), b(Cell.CLOCK), b(Cell.KM), b(Cell.SUN))
         }, turn())
     }
 
     private fun outside(app: Context): String? = (TftSky.now(app)?.temp ?: DashPhone.outsideC(app)?.let { Math.round(it).toInt() })?.let { "$it°" }
 
-    private fun sun(app: Context, now: Long): Pair<Long, Boolean>? = (RideMeter.here ?: RideExtras.lastLocation(app, 12 * 3_600_000L))?.let { Sun.next(it.latitude, it.longitude, now) }
+    internal fun sun(app: Context, now: Long): Pair<Long, Boolean>? = (RideMeter.here ?: RideExtras.lastLocation(app, 12 * 3_600_000L))?.let { Sun.next(it.latitude, it.longitude, now) }
 
-    private fun box(app: Context, c: Cell, now: Date): Box {
-        var title = c.title; var color = WHITE; var titleColor = MUTED
+    internal fun box(app: Context, c: Cell, now: Date): Box {
+        var title = c.title; var color = WHITE; var titleColor = MUTED; var unit = ""; var icon: TftSky.Icon? = null
         val v: String? = when (c) {
             Cell.CLOCK -> hm.format(now)
-            Cell.KM -> { color = LIME; if (!RideMeter.gps) { title = "CERCO IL GPS"; titleColor = AMBER }; kmText(RideMeter.km) }
+            Cell.KM -> { color = LIME; if (!RideMeter.gps) { title = "CERCO IL GPS"; titleColor = AMBER }; unit = "km"; kmText(RideMeter.km) }
             Cell.RIDING -> RideMeter.movingMs.let { "${it / 3_600_000L}:${String.format(Locale.ROOT, "%02d", it / 60_000L % 60)}" }
             Cell.AVERAGE -> RideMeter.averageKmh?.let { Math.round(it).toString() }
-            Cell.SPEED -> RideMeter.speedKmh?.toString()
+            Cell.SPEED -> { unit = "km/h"; RideMeter.speedKmh?.toString() }
             Cell.BATTERY -> DashPhone.battery(app)?.let { if (it <= 20) color = AMBER; "$it%" }
-            Cell.OUTSIDE -> outside(app)
+            Cell.OUTSIDE -> { icon = TftSky.now(app)?.icon; outside(app) }
             Cell.RAIN -> TftSky.now(app)?.let { TftSky.rainSoon(it) }?.let { if (it >= 50) color = BLUE; "$it%" }
             Cell.SUN -> sun(app, now.time)?.let { (at, sets) ->
                 val m = (at - now.time) / 60_000L
@@ -232,14 +273,20 @@ object TftPanel {
             }
             Cell.ALTITUDE -> RideMeter.altitudeM?.let { (Math.round(it / 5) * 5).toString() }
             Cell.HEADING -> RideMeter.bearing?.let { windRose(it) }
+            Cell.LEAN -> RideMeter.leanDeg?.let { if (it != 0) title = if (it > 0) "PIEGA DESTRA" else "PIEGA SINISTRA"; "${kotlin.math.abs(it)}°" }
+            Cell.TOTAL -> Odometer.km(app).takeIf { it >= 0 }?.let { color = LIME; unit = "km"; whole(it) }
+            Cell.SERVICE -> Odometer.toService(app).takeIf { !it.isNaN() }?.let { if (it < 500) color = AMBER; if (it < 0) title = "TAGLIANDO DA"; unit = "km"; whole(kotlin.math.abs(it)) }
+            Cell.NONE -> ""
         }
-        return Box(title, v ?: "–", color, titleColor)
+        return Box(title, v ?: "–", color, titleColor, if (v == null) "" else unit, icon)
     }
 
     // «Svolta grande»: which turn is on the panel now, so that it goes away with it and not when the distance trembles.
     private var turnKey: String? = null
 
-    private fun turn(): Turn? {
+    private fun whole(km: Double): String = String.format(Locale.ITALY, "%,d", Math.round(Math.floor(km)))
+
+    internal fun turn(): Turn? {
         val m = (if (NavFeed.arrowOn) NavFeed.current() else null) ?: run { turnKey = null; return null }
         val key = "${m.kind}|${m.exit}|${m.road}"
         // About fifteen seconds before, at any speed: a village street and a fast road need different distances.
@@ -256,24 +303,25 @@ object TftPanel {
 
     // ---------- drawing (GL thread) ----------
 
-    private const val LIME = 0xFFC4F03B.toInt()
-    private const val WHITE = 0xFFFFFFFF.toInt()
-    private const val MUTED = 0xFFAABAB0.toInt()
-    private const val GROUND = 0xFF0C120E.toInt()
-    private const val RULE = 0xFF2C3A30.toInt()
+    // Named after Plancia's own colours; each theme ([TftLook]) has its own.
+    internal val LIME get() = look.accent
+    internal val WHITE get() = look.ink
+    internal val MUTED get() = look.muted
+    internal val GROUND get() = look.ground
+    internal val RULE get() = look.rule
     /** Ground of the dashcam's card. */
     private const val CARD = 0xFF121917.toInt()
-    private const val AMBER = 0xFFFFC24B.toInt()
-    private const val BLUE = 0xFF60B2FF.toInt()
-    private const val CLOUD = 0xFFD6E0DA.toInt()
+    internal val AMBER get() = look.amber
+    internal val BLUE get() = look.blue
+    internal val CLOUD get() = look.cloud
 
     private var bmp: Bitmap? = null
     private var scooter: Bitmap? = null
-    private val p = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
-    private var big: Typeface? = null
-    private var text: Typeface? = null
+    internal val p = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+    internal var big: Typeface? = null
+    internal var text: Typeface? = null
 
-    private fun fonts(app: Context) {
+    internal fun fonts(app: Context) {
         if (big == null) big = try { Typeface.createFromAsset(app.assets, "fonts/barlow-condensed-800-italic.ttf") } catch (_: Exception) { Typeface.DEFAULT_BOLD }
         if (text == null) text = try { Typeface.createFromAsset(app.assets, "fonts/inter-700.ttf") } catch (_: Exception) { Typeface.DEFAULT_BOLD }
     }
@@ -282,7 +330,7 @@ object TftPanel {
 
     /** The readings above the dashcam's picture, on the same ground as its card: a sheet 388 wide, as high as there is room. */
     private fun info(app: Context, f: Face, w: Int, h: Int): Bitmap {
-        fonts(app)
+        fonts(app); look = TftLook.PLANCIA
         val b = infoBmp?.takeIf { it.width == w && it.height == h } ?: Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888).also { infoBmp?.recycle(); infoBmp = it }
         val c = Canvas(b); val k = w / 388f; val tall = h / k
         c.drawColor(CARD)
@@ -309,7 +357,7 @@ object TftPanel {
     }
 
     private fun draw(app: Context, f: Face, w: Int, h: Int): Bitmap {
-        fonts(app)
+        fonts(app); look = TftLook.now(app)
         val b = bmp?.takeIf { it.width == w && it.height == h } ?: Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888).also { bmp?.recycle(); bmp = it }
         // Drawn on a sheet of 410 × 464, the column of the SR450X, and scaled for any other.
         val c = Canvas(b); val k = minOf(w / 410f, h / 464f)
@@ -318,27 +366,27 @@ object TftPanel {
         c.save(); c.translate((w - 410 * k) / 2, (h - 464 * k) / 2); c.scale(k, k)
         val s = read(app, f)
         if (s.turn != null) turn(c, s.turn) else when (f) {
-            Face.ESSENTIAL -> essential(c, s); Face.TRIP -> trip(c, s); Face.LEAN -> lean(app, c, s); Face.RACE -> race(c, s); Face.SKY -> sky(c, s); Face.CUSTOM -> custom(c, s); Face.OFF -> {}
+            Face.ESSENTIAL -> essential(c, s); Face.TRIP -> trip(c, s); Face.LEAN -> lean(app, c, s); Face.RACE -> race(c, s); Face.SKY -> sky(c, s); Face.CUSTOM -> custom(c, s); else -> {}
         }
         c.restore()
         return b
     }
 
-    private fun fill(color: Int) { p.style = Paint.Style.FILL; p.color = color }
+    internal fun fill(color: Int) { p.style = Paint.Style.FILL; p.color = color }
 
     /** [y] is the middle of the figures, not their base: a number stays centred in its row whatever its size. */
-    private fun put(c: Canvas, t: String, x: Float, y: Float, size: Float, color: Int, face: Typeface?, align: Paint.Align = Paint.Align.LEFT, room: Float = 0f) {
+    internal fun put(c: Canvas, t: String, x: Float, y: Float, size: Float, color: Int, face: Typeface?, align: Paint.Align = Paint.Align.LEFT, room: Float = 0f) {
         fill(color); p.typeface = face; p.textSize = size; p.textAlign = align
         if (room > 0) { val m = p.measureText(t); if (m > room) p.textSize = size * room / m }
         val cap = p.textSize * (if (face === big) 0.70f else 0.727f)
         c.drawText(t, x, y + cap / 2, p)
     }
-    private fun label(c: Canvas, t: String, x: Float, y: Float, align: Paint.Align = Paint.Align.LEFT, size: Float = 19f, color: Int = MUTED) = put(c, t, x, y, size, color, text, align)
+    internal fun label(c: Canvas, t: String, x: Float, y: Float, align: Paint.Align = Paint.Align.LEFT, size: Float = 19f, color: Int = MUTED) = put(c, t, x, y, size, color, text, align)
     private fun rule(c: Canvas, y: Float) { fill(RULE); c.drawRect(30f, y - 1, 380f, y + 1, p) }
 
     private fun battery(c: Canvas, x: Float, y: Float, w: Float, h: Float, pct: Int) {
-        p.style = Paint.Style.STROKE; p.strokeWidth = 2.6f; p.color = 0xFF96A49C.toInt(); c.drawRoundRect(x, y - h / 2, x + w, y + h / 2, 4f, 4f, p)
-        fill(0xFF96A49C.toInt()); c.drawRect(x + w + 3, y - h / 6, x + w + 8, y + h / 6, p)
+        p.style = Paint.Style.STROKE; p.strokeWidth = 2.6f; p.color = MUTED; c.drawRoundRect(x, y - h / 2, x + w, y + h / 2, 4f, 4f, p)
+        fill(MUTED); c.drawRect(x + w + 3, y - h / 6, x + w + 8, y + h / 6, p)
         fill(if (pct <= 20) AMBER else LIME); c.drawRect(x + 5, y - h / 2 + 5, x + 5 + (w - 10) * pct / 100f, y + h / 2 - 5, p)
     }
 
@@ -394,7 +442,7 @@ object TftPanel {
     }
 
     /** About 60 wide, around [x], [y]. */
-    private fun icon(c: Canvas, k: TftSky.Icon, x: Float, y: Float) {
+    internal fun icon(c: Canvas, k: TftSky.Icon, x: Float, y: Float, ground: Int = GROUND) {
         fun rays(sx: Float, sy: Float) {
             p.style = Paint.Style.STROKE; p.strokeWidth = 4f; p.strokeCap = Paint.Cap.ROUND; p.color = AMBER
             for (i in 0 until 8) { val a = i * Math.PI / 4; val u = Math.cos(a).toFloat(); val v = Math.sin(a).toFloat(); c.drawLine(sx + u * 20, sy + v * 20, sx + u * 26, sy + v * 26, p) }
@@ -404,7 +452,7 @@ object TftPanel {
         fun strokes(color: Int, slant: Float, len: Float) { p.style = Paint.Style.STROKE; p.strokeWidth = 4f; p.strokeCap = Paint.Cap.ROUND; p.color = color; for (d in floatArrayOf(-10f, 2f, 14f)) c.drawLine(x + d, y + 24, x + d - slant, y + 24 + len, p); p.strokeCap = Paint.Cap.BUTT }
         when (k) {
             TftSky.Icon.SUN -> rays(x, y)
-            TftSky.Icon.MOON -> { fill(CLOUD); c.drawCircle(x, y, 18f, p); fill(GROUND); c.drawCircle(x + 9, y - 6, 15f, p) }
+            TftSky.Icon.MOON -> { fill(CLOUD); c.drawCircle(x, y, 18f, p); fill(ground); c.drawCircle(x + 9, y - 6, 15f, p) }
             TftSky.Icon.HALF -> { rays(x - 10, y - 10); cloud() }
             TftSky.Icon.CLOUD -> cloud()
             TftSky.Icon.FOG -> { p.style = Paint.Style.STROKE; p.strokeWidth = 5f; p.strokeCap = Paint.Cap.ROUND; p.color = CLOUD; for (i in 0..2) c.drawLine(x - 20 + 5 * (i % 2), y - 10 + 11 * i, x + 16 + 5 * (i % 2), y - 10 + 11 * i, p); p.strokeCap = Paint.Cap.BUTT }
@@ -415,7 +463,7 @@ object TftPanel {
     }
 
     // «Svolta grande»
-    private fun turnTitle(t: Turn) = when (t.kind) {
+    internal fun turnTitle(t: Turn) = when (t.kind) {
             TurnHaptics.Kind.DESTINATION -> "ARRIVO"
             TurnHaptics.Kind.UTURN -> "INVERSIONE"
             TurnHaptics.Kind.ROUNDABOUT -> if (t.exit > 0) "ROTONDA, USCITA ${t.exit}" else "ROTONDA"
@@ -424,7 +472,7 @@ object TftPanel {
             else -> "PROSSIMA SVOLTA"
         }
 
-    private fun short(road: String) = if (road.length > 34) road.take(33).trim() + "…" else road
+    internal fun short(road: String) = if (road.length > 34) road.take(33).trim() + "…" else road
 
     private fun turn(c: Canvas, t: Turn) {
         label(c, turnTitle(t), 205f, 34f, Paint.Align.CENTER)
@@ -434,15 +482,20 @@ object TftPanel {
     }
 
     /** The sign alone, from about 82 to 290 across and 60 to 275 down. */
-    private fun arrow(c: Canvas, t: Turn) {
+    /** The sign in another colour than the theme's, for who draws it on the theme's own. */
+    private var stamped: Int? = null
+    internal fun stamp(color: Int, draw: () -> Unit) { stamped = color; try { draw() } finally { stamped = null } }
+
+    internal fun arrow(c: Canvas, t: Turn, ground: Int = GROUND) {
+        val ink = stamped ?: LIME
         val k = t.kind
         val right = k == TurnHaptics.Kind.RIGHT || k == TurnHaptics.Kind.SLIGHT_RIGHT
         c.save(); if (right) c.scale(-1f, 1f, 205f, 0f)             // drawn for the left
-        p.style = Paint.Style.STROKE; p.strokeWidth = 34f; p.strokeCap = Paint.Cap.ROUND; p.strokeJoin = Paint.Join.ROUND; p.color = LIME
-        fun head(x: Float, y: Float, deg: Float) { c.save(); c.rotate(deg, x, y); fill(LIME); c.drawPath(Path().apply { moveTo(x - 76, y); lineTo(x, y - 66); lineTo(x, y + 66); close() }, p); c.restore() }
+        p.style = Paint.Style.STROKE; p.strokeWidth = 34f; p.strokeCap = Paint.Cap.ROUND; p.strokeJoin = Paint.Join.ROUND; p.color = ink
+        fun head(x: Float, y: Float, deg: Float) { c.save(); c.rotate(deg, x, y); fill(ink); c.drawPath(Path().apply { moveTo(x - 76, y); lineTo(x, y - 66); lineTo(x, y + 66); close() }, p); c.restore() }
         when (k) {
-            TurnHaptics.Kind.ROUNDABOUT -> { p.strokeWidth = 26f; c.drawCircle(205f, 160f, 84f, p); c.drawLine(205f, 244f, 205f, 268f, p); if (t.exit > 0) put(c, "${t.exit}", 203f, 160f, 118f, WHITE, big, Paint.Align.CENTER) }
-            TurnHaptics.Kind.DESTINATION -> { fill(LIME); c.drawPath(Path().apply { addCircle(205f, 142f, 70f, Path.Direction.CW); moveTo(143f, 172f); lineTo(267f, 172f); lineTo(205f, 272f); close() }, p); fill(GROUND); c.drawCircle(205f, 142f, 27f, p) }
+            TurnHaptics.Kind.ROUNDABOUT -> { p.strokeWidth = 26f; c.drawCircle(205f, 160f, 84f, p); c.drawLine(205f, 244f, 205f, 268f, p); if (t.exit > 0) put(c, "${t.exit}", 203f, 160f, 118f, stamped ?: WHITE, big, Paint.Align.CENTER) }
+            TurnHaptics.Kind.DESTINATION -> { fill(ink); c.drawPath(Path().apply { addCircle(205f, 142f, 70f, Path.Direction.CW); moveTo(143f, 172f); lineTo(267f, 172f); lineTo(205f, 272f); close() }, p); fill(ground); c.drawCircle(205f, 142f, 27f, p) }
             TurnHaptics.Kind.UTURN -> { c.drawPath(Path().apply { moveTo(276f, 262f); lineTo(276f, 150f); arcTo(RectF(152f, 88f, 276f, 212f), 0f, -180f); lineTo(152f, 176f) }, p); head(152f, 176f, -90f) }
             TurnHaptics.Kind.SLIGHT_LEFT, TurnHaptics.Kind.SLIGHT_RIGHT -> { c.drawPath(Path().apply { moveTo(258f, 262f); lineTo(258f, 206f); lineTo(196f, 144f) }, p); head(188f, 136f, 45f) }
             else -> { c.drawPath(Path().apply { moveTo(256f, 262f); lineTo(256f, 150f); lineTo(158f, 150f) }, p); head(158f, 150f, 0f) }
@@ -451,13 +504,13 @@ object TftPanel {
         c.restore()
     }
 
-    private const val GAUGE = 160f
+    internal const val GAUGE = 160f
 
     private fun race(c: Canvas, s: Shown) {
         val cx = 205f; val cy = 196f; val r = 166f; val box = RectF(cx - r, cy - r, cx + r, cy + r)
         val v = (s.speed ?: 0).toFloat(); val turn = 240f * (v / GAUGE).coerceIn(0f, 1f)
         p.style = Paint.Style.STROKE; p.strokeWidth = 20f; p.strokeCap = Paint.Cap.BUTT
-        p.color = 0xFF263029.toInt(); c.drawArc(box, 150f, 240f, false, p)
+        p.color = look.track; c.drawArc(box, 150f, 240f, false, p)
         if (turn > 0) { p.color = LIME; c.drawArc(box, 150f, turn, false, p) }
         // a notch every 20 km/h, a number every 40
         for (i in 0..8) {
@@ -482,7 +535,7 @@ object TftPanel {
         val a = (s.lean ?: 0).coerceIn(-45, 45)
         val cx = 205f; val cy = 251f; val r = 167f; val box = RectF(cx - r, cy - r, cx + r, cy + r)
         p.style = Paint.Style.STROKE; p.strokeWidth = 12f; p.strokeCap = Paint.Cap.ROUND
-        p.color = 0xFF303C34.toInt(); c.drawArc(box, -150f, 120f, false, p)
+        p.color = RULE; c.drawArc(box, -150f, 120f, false, p)
         val turn = a * 60f / 45f
         if (a != 0) { p.color = LIME; c.drawArc(box, -90f + minOf(0f, turn), kotlin.math.abs(turn), false, p) }
         p.strokeCap = Paint.Cap.BUTT

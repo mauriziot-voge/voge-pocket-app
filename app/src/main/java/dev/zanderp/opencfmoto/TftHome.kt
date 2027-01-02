@@ -25,6 +25,8 @@ import android.webkit.WebViewClient
 import android.widget.FrameLayout
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
@@ -53,6 +55,7 @@ class TftHome(private val a: AppCompatActivity, private val actions: Actions) {
     private var ready = false
     private val web = WebView(a)
     private val onCamera: () -> Unit = { push() }
+    private var pickPhoto: androidx.activity.result.ActivityResultLauncher<PickVisualMediaRequest>? = null
 
     /** The page being shown: from the first one, Back returns to Plancia. */
     @Volatile private var page = "home"
@@ -199,6 +202,7 @@ class TftHome(private val a: AppCompatActivity, private val actions: Actions) {
     fun destroy() {
         if (DvrLive.onChange === onCamera) DvrLive.onChange = null
         ready = false
+        pickPhoto?.unregister(); pickPhoto = null
         (web.parent as? ViewGroup)?.removeView(web)
         web.destroy()
     }
@@ -439,14 +443,25 @@ class TftHome(private val a: AppCompatActivity, private val actions: Actions) {
 
         @JavascriptInterface fun mapNow() = ui { if (!TftMap.open("the rider asked")) toast("Prima collega il TFT.") }
 
-        /** «Il tuo quadro»: off, essenziale, viaggio, piega, race, cielo, su-misura. */
+        /** «Il tuo quadro»: one of [TftPanel.Face]. */
         @JavascriptInterface fun panel(id: String) = ui {
             TftPanel.choose(a, id); push()
             if (TftPanel.face(a).needsPosition) askPosition()
         }
 
-        /** «Su misura»: box [i] (0–3) shows [id]. The page passes everything as text. */
+        /** Box [i] of the screen in use shows [id]. The page passes everything as text. */
         @JavascriptInterface fun panelCell(i: String, id: String) = ui { TftPanel.setCell(a, i.toIntOrNull() ?: return@ui, id); push() }
+
+        /** Colours, boxes and background: see [TftLook.set]. */
+        @JavascriptInterface fun look(what: String, value: String) = ui { TftLook.set(a, what, value); push() }
+
+        /** The rider's own picture behind «Solo strumenti», from Android's own picker: no permission needed. */
+        @JavascriptInterface fun lookPhoto() = ui {
+            pickPhoto?.unregister()
+            pickPhoto = a.activityResultRegistry.register("tft-photo", ActivityResultContracts.PickVisualMedia()) { uri ->
+                if (uri != null) Thread { val ok = TftLook.takePhoto(a.applicationContext, uri); ui { if (!ok) toast("Non riesco a leggere questa foto."); push() } }.start()
+            }.also { it.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
+        }
 
         /** «Svolta grande»: Android Auto says the next turn only to who asks for it when it connects, so it starts again for a few seconds. */
         @JavascriptInterface fun turns(on: String) = ui {
@@ -467,6 +482,9 @@ class TftHome(private val a: AppCompatActivity, private val actions: Actions) {
 
         /** The service reminder by kilometres is set in Plancia's own Deadline. */
         @JavascriptInterface fun service() = ui { TftLink.toPocket(a, "deadline") }
+
+        /** «Il film del giro» is made in Plancia's own page, where the dashcam's archive is. */
+        @JavascriptInterface fun film() = ui { TftLink.toPocket(a, "film") }
 
         @JavascriptInterface fun rideCardShare() = ui { RideCard.share(a) }
 

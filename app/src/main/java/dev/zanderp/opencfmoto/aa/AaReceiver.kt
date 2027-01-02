@@ -171,7 +171,7 @@ class AaReceiver(
         AaVideoBridge.scrollSink = null
         AaVideoBridge.previewTouchSink = null
         AaVideoBridge.nightSink = null
-        AaVideoBridge.rightMarginSink = null
+        AaVideoBridge.marginSink = null
         DashNight.onChange = null
         try { transport?.quit() } catch (_: Exception) {}
         transport = null
@@ -223,7 +223,7 @@ class AaReceiver(
             AaVideoBridge.scrollSink = null
             AaVideoBridge.previewTouchSink = null
             AaVideoBridge.nightSink = null
-            AaVideoBridge.rightMarginSink = null
+            AaVideoBridge.marginSink = null
             DashNight.onChange = null
             try { t.microphone?.stop("transport quit") } catch (_: Exception) {}
             transport = null
@@ -278,13 +278,14 @@ class AaReceiver(
         // The dashcam's column on the dash: Android Auto lays itself out in what is left.
         val coded = dev.zanderp.opencfmoto.BikeProfileHolder.aaVideo
         val base = dev.zanderp.opencfmoto.BikeProfileHolder.aaContentMargins
-        var rightNow = 0
-        AaVideoBridge.rightMarginSink = { px ->
-            if (px != rightNow) {
-                rightNow = px
+        var marginsNow = listOf(0, 0, 0, 0)
+        AaVideoBridge.marginSink = { left, top, right, bottom ->
+            val want = listOf(left, top, right, bottom)
+            if (want != marginsNow) {
+                marginsNow = want
                 val l = base.marginW / 2; val tp = base.marginH / 2
-                log("[SPLIT] Android Auto keeps ${coded.width - base.marginW - px}x${coded.height - base.marginH} of its picture (right margin +$px)")
-                try { t.send(UiMarginsUpdate(l, tp, base.marginW - l + px, base.marginH - tp)) } catch (e: Exception) { log("[SPLIT] not sent: $e") }
+                log("[SPLIT] Android Auto keeps ${coded.width - base.marginW - left - right}x${coded.height - base.marginH - top - bottom} of its picture (margins +$left +$top +$right +$bottom)")
+                try { t.send(UiMarginsUpdate(l + left, tp + top, base.marginW - l + right, base.marginH - tp + bottom)) } catch (e: Exception) { log("[SPLIT] not sent: $e") }
             }
         }
         // The dash (its own light sensor) can tell day/night after we started: follow it now, not at the next minute tick.

@@ -326,6 +326,21 @@ final class Dashcam {
         return simHost != null ? DvrNetwork.client(connections.getActiveNetwork(), simHost) : DvrNetwork.client(network());
     }
 
+    /** Some bytes of a clip, for who needs only a few seconds of it: the answer is open, and whoever asked closes it. */
+    java.net.HttpURLConnection part(String path, long from, long to) throws IOException {
+        String host = simHost;
+        Network network = host != null ? connections.getActiveNetwork() : network();
+        if (network == null) throw new IOException("Dashcam non raggiungibile.");
+        java.net.HttpURLConnection request = (java.net.HttpURLConnection) network.openConnection(new java.net.URL("http://" + (host != null ? host : CameraDvr.HOST) + path), java.net.Proxy.NO_PROXY);
+        request.setInstanceFollowRedirects(false);
+        request.setConnectTimeout(6000);
+        request.setReadTimeout(15000);
+        request.setRequestProperty("Connection", "close");
+        request.setRequestProperty("Accept-Encoding", "identity");
+        request.setRequestProperty("Range", "bytes=" + from + "-" + to);
+        return request;
+    }
+
     /** Into the dashcam's Wi-Fi, by itself if it can: {ok} or {ok:false, why, error}. */
     void proofConnect(String callback) { connect(callback, true); }
 
@@ -501,7 +516,7 @@ final class Dashcam {
                 if (!mime.startsWith("video/") && !mime.startsWith("image/")) continue;
                 String path = cursor.getString(5) == null ? "" : cursor.getString(5);
                 long id = cursor.getLong(0);
-                String kind = mime.startsWith("image/") ? "photo" : path.contains("/Studio") ? "studio" : "clip";
+                String kind = mime.startsWith("image/") ? "photo" : path.contains("/Studio") || path.contains("/Film") ? "studio" : "clip";
                 out.put(new JSONObject().put("id", String.valueOf(id)).put("name", cursor.getString(1)).put("size", cursor.getLong(2))
                         .put("date", cursor.getLong(3) * 1000).put("kind", kind).put("mime", mime)
                         .put("uri", ContentUris.withAppendedId(MediaStore.Downloads.EXTERNAL_CONTENT_URI, id).toString()));

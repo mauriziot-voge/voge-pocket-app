@@ -178,6 +178,7 @@
   </div></div>
   <div class="group"><h3>Dashcam</h3><div class="card list">
     <button class="row" data-go="dashcam" type="button"><span class="thumb"><img src="art/sunset.webp" alt="" style="object-position:50% 60%"></span><span class="txt"><strong>Dashcam SR450X</strong><small>Diretta, archivio, download e Studio video</small></span><svg class="chev"><use href="#i-chev"/></svg></button>
+    <button class="row" data-go="film" type="button"><span class="thumb icon"><svg><use href="#i-film"/></svg></span><span class="txt"><strong>Il film del giro</strong><small>Mezzo minuto con i momenti migliori, già montato</small></span><svg class="chev"><use href="#i-chev"/></svg></button>
     <button class="row" data-go="proof" type="button"><span class="thumb icon"><svg><use href="#i-shield"/></svg></span><span class="txt"><strong>Salva la prova</strong><small>Dopo un incidente: ultimi filmati, ora e luogo</small></span><svg class="chev"><use href="#i-chev"/></svg></button>
   </div></div>
   <div class="group"><h3>Prima di partire</h3><div class="card list">
@@ -238,6 +239,38 @@
   </div>
 </section>
 
+<!-- ============ IL FILM DEL GIRO ============ -->
+<section class="screen" id="film" data-title="Il film del giro">
+  <div class="sbar"><button class="iconbtn" data-back type="button" aria-label="Indietro"><svg><use href="#i-back"/></svg></button><span class="stitle">Il film del giro</span></div>
+  <div class="hero" style="--fp:50% 50%"><img src="art/trip.webp" alt=""><div class="hcopy"><div class="eyebrow">Dalle tue telecamere</div><h1>Il film del <b>giro</b></h1><p>I momenti migliori, davanti e dietro, montati da soli con musica, chilometri e piega.</p></div></div>
+  <div class="stack" style="margin-top:14px">
+    <div class="card" id="fmRide" hidden>
+      <div class="chead"><div class="cico"><svg><use href="#i-film"/></svg></div><div class="grow"><h2 id="fmRideT"></h2><p id="fmRideS"></p></div></div>
+      <button class="btn pri block" type="button" id="fmGo" style="margin-top:4px;min-height:60px;font-size:18px"><svg><use href="#i-film"/></svg>Crea il film</button>
+    </div>
+    <div class="card" id="fmRun" hidden>
+      <div class="chead"><div class="cico"><svg><use href="#i-film"/></svg></div><div class="grow"><h2>Preparo il film</h2><p>Lascia l'app aperta e, finché copio le scene, il quadro acceso.</p></div></div>
+      <ol class="pfs" id="fmSteps"></ol>
+      <p class="status" id="fmNow"></p>
+      <div class="progress" style="margin-top:12px"><i id="fmBar"></i></div>
+      <div class="btn-grid" id="fmFix" style="margin-top:14px" hidden><button class="btn pri" type="button" id="fmWifi"><svg><use href="#i-wifi"/></svg>Collega la dashcam</button><button class="btn soft" type="button" id="fmRetry"><svg><use href="#i-refresh"/></svg>Riprova</button></div>
+      <button class="btn ghost block" type="button" id="fmStop" style="margin-top:14px">Interrompi</button>
+    </div>
+    <div class="card" id="fmDone" hidden>
+      <video id="fmVideo" class="fmv" controls playsinline preload="metadata"></video>
+      <div class="btn-grid" style="margin-top:14px"><button class="btn pri" type="button" id="fmShare"><svg><use href="#i-share"/></svg>Manda</button><button class="btn soft" type="button" id="fmOther"><svg><use href="#i-refresh"/></svg>Altri momenti</button></div>
+      <div class="notice warn" style="margin-top:14px"><svg><use href="#i-warn"/></svg><span><b>Prima di pubblicarlo guardalo bene.</b> Se si leggono targhe o si riconoscono visi, coprili con lo Studio.</span></div>
+      <button class="btn ghost block" type="button" id="fmStudio" style="margin-top:10px"><svg><use href="#i-cut"/></svg>Apri nello Studio</button>
+      <ul class="fml" id="fmList"></ul>
+    </div>
+    <div class="card" id="fmSet">
+      <label class="toggle"><input type="checkbox" id="fmOn"><span><b>Ricorda i momenti del giro</b><br><small>Mentre guidi con il TFT collegato, Plancia segna chilometri, piega e altitudine, non la posizione. Le servono per sapere quali scene scegliere.</small></span></label>
+      <p class="hint" style="margin-top:12px">Resta tutto sul telefono e si cancella con il giro dopo. Nel film mancano i primi e gli ultimi 500 metri e la velocità non compare mai.</p>
+    </div>
+    <div class="notice info"><svg><use href="#i-info"/></svg><span>I film sono in <b>Download/Plancia/Film</b>. La dashcam tiene solo i filmati più recenti: fai il film il giorno stesso.</span></div>
+  </div>
+</section>
+
 <!-- ============ DASHCAM ============ -->
 <section class="screen" id="dashcam" data-title="Dashcam">
   <div class="sbar"><button class="iconbtn" data-back type="button" aria-label="Indietro"><svg><use href="#i-back"/></svg></button><span class="stitle">Dashcam</span></div>
@@ -269,7 +302,7 @@
       <button class="btn soft block" type="button" data-tft style="margin-top:14px"><svg><use href="#i-tft"/></svg>Android Auto sul TFT</button>
     </div>
 
-    <div class="card list"><button class="row" data-go="proof" type="button"><span class="thumb icon"><svg><use href="#i-shield"/></svg></span><span class="txt"><strong>Salva la prova</strong><small>Dopo un incidente: ultimi filmati, ora e luogo</small></span><svg class="chev"><use href="#i-chev"/></svg></button></div>
+    <div class="card list"><button class="row" data-go="film" type="button"><span class="thumb icon"><svg><use href="#i-film"/></svg></span><span class="txt"><strong>Il film del giro</strong><small>Mezzo minuto con i momenti migliori, già montato</small></span><svg class="chev"><use href="#i-chev"/></svg></button><button class="row" data-go="proof" type="button"><span class="thumb icon"><svg><use href="#i-shield"/></svg></span><span class="txt"><strong>Salva la prova</strong><small>Dopo un incidente: ultimi filmati, ora e luogo</small></span><svg class="chev"><use href="#i-chev"/></svg></button></div>
 
     <div class="card" id="dcArchiveCard">
       <div class="chead"><div class="cico"><svg><use href="#i-film"/></svg></div><div class="grow"><h2>Archivio della dashcam</h2><p>I filmati sulla microSD, raggruppati per viaggio.</p></div></div>
@@ -805,6 +838,7 @@
 <script src="js/tft.js"></script>
 <script src="js/dashcam.js"></script>
 <script src="js/proof.js"></script>
+<script src="js/film.js"></script>
 <script src="js/welcome.js"></script>
 </body>
 </html>

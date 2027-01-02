@@ -155,6 +155,18 @@ public final class DeadlineAlarm extends BroadcastReceiver {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString("km:" + item.optString("id"), item.optDouble("km", -1) + "/" + step).apply();
     }
 
+    /** The first service by kilometres; NaN when there is none. */
+    static double nearestKm(Context context) {
+        JSONArray items = list(context.getSharedPreferences(PREFS, Context.MODE_PRIVATE));
+        double first = Double.NaN;
+        for (int i = 0; i < items.length(); i++) {
+            JSONObject item = items.optJSONObject(i);
+            double target = item == null ? -1 : item.optDouble("km", -1);
+            if (target > 0 && (Double.isNaN(first) || target < first)) first = target;
+        }
+        return first;
+    }
+
     /** At the end of a ride: the services that are near by kilometres, each step once. */
     static void byDistance(Context context) {
         JSONArray items = list(context.getSharedPreferences(PREFS, Context.MODE_PRIVATE));

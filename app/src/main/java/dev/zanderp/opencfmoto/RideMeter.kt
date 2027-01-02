@@ -133,7 +133,7 @@ object RideMeter : LocationListener, SensorEventListener {
 
     private fun zero(why: String) {
         synchronized(sums) { sums.metres = 0.0; sums.movingMs = 0L }
-        movedAt = 0L; save(); app?.let { RideCard.clear(it) }
+        movedAt = 0L; save(); app?.let { RideCard.clear(it); RideTrace.clear(it) }
         LogBus.log("[METER] back to zero: $why")
     }
 
@@ -142,6 +142,7 @@ object RideMeter : LocationListener, SensorEventListener {
         savedAt = SystemClock.elapsedRealtime()
         prefs(c).edit().putLong("m", synchronized(sums) { sums.metres }.toRawBits()).putLong("ms", movingMs).putLong("at", movedAt).apply()
         if (RideCard.on(c)) RideCard.save(c)
+        if (RideTrace.on(c)) RideTrace.save(c)
         val more = synchronized(sums) { fresh.also { fresh = 0.0 } }
         if (Odometer.on(c)) Odometer.add(c, more)
     }
@@ -172,7 +173,7 @@ object RideMeter : LocationListener, SensorEventListener {
         }
         if (counted) {
             if (l.hasBearing()) bearing = l.bearing
-            app?.let { if (RideCard.on(it)) RideCard.add(it, l) }
+            app?.let { if (RideCard.on(it)) RideCard.add(it, l); RideTrace.add(it, l, synchronized(sums) { sums.metres }, if (leaning) smooth else 0f) }
         }
         last = l; lastAt = now; fixAt = now
         if (now - savedAt > SAVE_MS) save()

@@ -106,6 +106,10 @@ class TftLink(private val app: Context) : Tft.Link {
 
     override fun askAlways(from: Activity) = BackgroundLocationAsk.ask(from)
 
+    override fun film(full: Boolean): String = try { RideTrace.json(app, full).toString() } catch (e: Exception) { "{}" }
+
+    override fun setFilm(on: Boolean) = RideTrace.setOn(app, on)
+
     companion object {
         /** Back to Plancia's own screens. This section stays alive underneath: a connection in progress must not be cut. */
         fun toPocket(a: Activity, page: String? = null) {

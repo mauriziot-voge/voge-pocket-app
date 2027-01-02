@@ -403,6 +403,18 @@ final class Bridge {
     @JavascriptInterface public void proofList(String folder, String callback) { activity.dashcam.proofList(folder, callback); }
     @JavascriptInterface public void proofSave(String json, String callback) { activity.dashcam.proofSave(json, callback); }
     @JavascriptInterface public void proofSheet(String json, String callback) { activity.dashcam.proofSheet(json, callback); }
+    /** «Il film del giro»: what the last ride was like, and whether the next ones have to be remembered. */
+    @JavascriptInterface public String film(String full) { Tft.Link link = Tft.link; return link == null ? "{}" : link.film("true".equals(full)); }
+    @JavascriptInterface public void filmSet(String on) {
+        Tft.Link link = Tft.link;
+        if (link == null) return;
+        link.setFilm("true".equals(on));
+        if ("true".equals(on)) activity.runOnUiThread(() -> {
+            if (!activity.hasLocation()) activity.requestPermissions(new String[] {Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION}, MainActivity.REQ_GEO);
+            else if (!link.alwaysPosition()) link.askAlways(activity);
+        });
+    }
+    @JavascriptInterface public void filmLog(String text) { Tft.Link link = Tft.link; if (link != null && text != null) link.log("[FILM] " + text.substring(0, Math.min(300, text.length()))); }
     @JavascriptInterface public void proofDone() { activity.dashcam.proofDone(); }
     @JavascriptInterface public String proofDelete(String uris) { return activity.dashcam.proofDelete(uris); }
     @JavascriptInterface public void dcCancel() { activity.dashcam.cancel(); }
